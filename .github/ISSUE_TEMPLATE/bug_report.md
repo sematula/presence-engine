@@ -1,28 +1,16 @@
 ---
 name: Bug report
-about: Create a report to help us improve
+about: Create a report to help improve Presence
 title: ''
-labels: 'C: Bug'
+labels: ''
 assignees: ''
 
 ---
 
-<!--
-We would appreciated if you report a bug at our Gitea instance's issue page:
-https://git.joinplu.me/Plume/Plume/issues
-You can login to the Gitea with your GitHub account.
+<!-- Describe the bug, how to reproduce it, and what you expected. -->
 
-We welcome to receive bug reports here, GitHub, too.
--->
+<!-- Fill in what applies. -->
 
-
-
-<!-- Describe your bug, explaining how to reproduce it, and what was expected -->
-
-
-
-<!-- Please fill the following information when relevant (or remove them if not) -->
-
-- **Plume version:** You can find it in the footer of your instance. If you know the exact commit, please also add it.
+- **Presence revision:** the commit or version, and the footer string if an instance is running
 - **Operating system:**
-- **Web Browser:**
+- **Web browser:**

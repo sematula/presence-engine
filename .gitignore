@@ -21,3 +21,6 @@ __pycache__
 .vscode/
 *-journal
 .direnv/
+*.rock
+plume.env
+rocket-secret.txt

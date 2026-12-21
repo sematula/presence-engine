@@ -78,3 +78,8 @@ s3 = ["plume-models/s3"]
 
 [workspace]
 members = ["plume-api", "plume-cli", "plume-models", "plume-common", "plume-front", "plume-macro"]
+
+# crates.io corrected conv 0.3.3 metadata in 2024 and dropped the phantom
+# `std` feature that chomp still requests. Restore it locally so the lockfile resolves.
+[patch.crates-io]
+conv = { path = "vendor/conv-0.3.3" }

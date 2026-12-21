@@ -1,56 +1,45 @@
-<h1 align="center">
-  <img src="https://raw.githubusercontent.com/Plume-org/Plume/main/assets/icons/trwnh/feather/plumeFeather64.png" alt="Plume's logo">
-  Plume
-</h1>
-<p align="center">
-  <a href="https://github.com/Plume-org/Plume/"><img alt="CircleCI" src="https://img.shields.io/circleci/build/gh/Plume-org/Plume.svg"></a>
-  <a href="https://codecov.io/gh/Plume-org/Plume"><img src="https://codecov.io/gh/Plume-org/Plume/branch/main/graph/badge.svg" alt="Code coverage"></a>
-  <a title="Crowdin" target="_blank" href="https://crowdin.com/project/plume"><img src="https://d322cqt584bo4o.cloudfront.net/plume/localized.svg"></a>
-  <a href="https://hub.docker.com/r/plumeorg/plume"><img alt="Docker Pulls" src="https://img.shields.io/docker/pulls/plumeorg/plume.svg"></a>
-  <a href="https://liberapay.com/Plume"><img alt="Liberapay patrons" src="https://img.shields.io/liberapay/patrons/Plume.svg"></a>
-</p>
-<p align="center">
-  <a href="https://joinplu.me/">Website</a>
-  —
-  <a href="https://docs.joinplu.me/">Documentation</a>
-  —
-  <a href="https://docs.joinplu.me/contribute">Contribute</a>
-  —
-  <a href="https://joinplu.me/#instances">Instances list</a>
-</p>
+# Presence
 
-Plume is a **federated blogging engine**, based on *ActivityPub*. It is written in *Rust*, with the *Rocket* framework, and *Diesel* to interact with the database.
-The front-end uses *Ructe* templates, *WASM* and *SCSS*.
+Presence is a new publishing application. This repository is the working codebase for that application.
 
-## Features
+The starting tree is [Plume](https://github.com/Plume-org/Plume), the federated ActivityPub blogging engine written by the Plume contributors. Plume already runs, stores posts, serves an admin interface, and federates. Presence uses that running application as a functional basis from which features can be iterated.
 
-A lot of features are still missing, but what is already here should be quite stable. Current and planned features include:
+Credit for the inherited design, implementation, translations, documentation, and community work belongs to the original Plume authors and contributors. The upstream project, documentation, and history remain at [joinplu.me](https://joinplu.me/), [docs.joinplu.me](https://docs.joinplu.me/), and [Plume-org/Plume](https://github.com/Plume-org/Plume). This fork is licensed under the GNU Affero General Public License v3.0, the same license as Plume.
 
-- **A blog-centric approach**: you can create as much blogs as you want with your account, to keep your different publications separated.
-- **Media management**: you can upload pictures to illustrate your articles, but also audio files if you host a podcast, and manage them all from Plume.
-- **Federation**: Plume is part of a network of interconnected websites called the Fediverse. Each of these websites (often called *instances*) have their own
-rules and thematics, but they can all communicate with each other.
-- **Collaborative writing**: invite other people to your blogs, and write articles together. (Not implemented yet, but will be in 1.0)
+Presence has no long-term intent to maintain Plume's original design philosophy. The inherited architecture, product assumptions, and project identity are historical context for the current code. Presence will follow its own product direction as features are added and the application is reshaped.
 
-## Get involved
+## Inherited stack
 
-If you want to have regular news about the project, the best place is probably [our blog](https://fediverse.blog/~/PlumeDev), or our Matrix room: [`#plume-blog:matrix.org`](https://matrix.to/#/#plume-blog:matrix.org).
+The current tree is still the Plume application at `0.7.3-dev`:
 
-If you want to contribute more, a good first step is to read [our contribution guides](https://docs.joinplu.me/contribute). We accept all kind of contribution:
+- Rust, with the Rocket framework and Diesel for the database
+- Ructe templates, WebAssembly, and SCSS on the front end
+- ActivityPub federation
+- PostgreSQL-compatible storage, including the local YugabyteDB Compose stack in this repository
 
-- [Back-end or front-end development](https://docs.joinplu.me/contribute/development/)
-- [Translations](https://docs.joinplu.me/contribute/translations/)
-- [Documentation](https://docs.joinplu.me/contribute/documentation/)
-- UI and/or UX design (we don't have a dedicated guide yet, but [we can talk](https://docs.joinplu.me/contribute/discussion/) to see how we can work together!)
-- [Taking part in discussions](https://docs.joinplu.me/contribute/discussion/)
-- [Financial support](https://docs.joinplu.me/contribute/donations/)
+The binaries, environment variables, and on-disk layout still use Plume's names. That is the working system this application starts from.
 
-But this list is not exhaustive and if you want to contribute differently you are welcome too!
+## Local stack
 
-As we want the various spaces related to the project (GitHub, Matrix, Loomio, etc) to be as safe as possible for everyone, we adopted [a code of conduct](https://docs.joinplu.me/organization/code-of-conduct). Please read it and make sure you accept it before contributing.
+YugabyteDB and the application container run from this repository. Rockcraft builds the application image from this tree. Generate a Rocket secret with `openssl rand -base64 32`.
 
-## Starting your own instance
+```sh
+rockcraft pack
+rockcraft.skopeo --insecure-policy copy oci-archive:plume_0.7.3_amd64.rock docker-daemon:plume:latest
+cp plume.env.example plume.env
+# set ROCKET_SECRET_KEY in plume.env
+docker compose up -d yugabyte
+docker compose run --rm --entrypoint /bin/plm plume migration run
+docker compose run --rm --entrypoint /bin/plm plume search init
+docker compose run --rm --entrypoint /bin/plm plume instance new -d '127.0.0.1:7878' -n 'Presence' -l 'CC-BY-SA'
+docker compose run --rm --entrypoint /bin/plm plume users new -n 'admin' -N 'Admin' -b 'Local admin' -e 'admin@localhost' -p 'change-me' --admin
+docker compose up -d
+```
 
-We provide various way to install Plume: from source, with pre-built binaries, with Docker or with YunoHost.
-For detailed explanations, please refer to [the documentation](https://docs.joinplu.me/installation/).
+The app listens at `http://127.0.0.1:7878`. Yugabyte YSQL listens at `127.0.0.1:5433`.
 
+`plume.env` holds local secrets and is not committed. `plume.env.example` is the template.
+
+The Rockcraft build uses the inherited nightly toolchain and lockfile. It installs `wasm-pack` with the stable compiler first, then builds with `nightly-2022-07-19`. `vendor/conv-0.3.3` restores the `std` feature that `chomp` still requests after crates.io corrected the `conv` 0.3.3 metadata.
+
+On a first start, `plume` stops if migrations are pending. Run the `plm` commands above before leaving the application container up.

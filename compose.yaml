@@ -1,0 +1,66 @@
+name: presence
+
+services:
+  yugabyte:
+    image: yugabytedb/yugabyte:2026.1.3.3-b3
+    hostname: yugabyte
+    # The image's default user cannot create its data directory on a fresh volume.
+    user: "0:0"
+    command:
+      - bin/yugabyted
+      - start
+      - --base_dir=/home/yugabyte/yb_data
+      - --background=false
+    ports:
+      - "127.0.0.1:5433:5433"
+      - "127.0.0.1:15433:15433"
+      - "127.0.0.1:7000:7000"
+      - "127.0.0.1:9000:9000"
+    volumes:
+      - yugabyte_data:/home/yugabyte/yb_data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "bin/ysqlsh -h $$(hostname) -U yugabyte -d yugabyte -c 'select 1' || exit 1",
+        ]
+      interval: 5s
+      timeout: 10s
+      retries: 40
+      start_period: 30s
+    restart: unless-stopped
+
+  yugabyte-init:
+    image: yugabytedb/yugabyte:2026.1.3.3-b3
+    depends_on:
+      yugabyte:
+        condition: service_healthy
+    restart: "no"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        bin/ysqlsh -h yugabyte -U yugabyte -d yugabyte -c "CREATE DATABASE plume" || true
+
+  plume:
+    image: plume:latest
+    pull_policy: never
+    env_file: plume.env
+    depends_on:
+      yugabyte:
+        condition: service_healthy
+      yugabyte-init:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:7878:7878"
+    volumes:
+      - search_index:/app/search_index
+      - media:/app/static/media
+    restart: unless-stopped
+
+volumes:
+  yugabyte_data:
+    name: plume-stack_yugabyte_data
+  search_index:
+    name: plume-stack_search_index
+  media:
+    name: plume-stack_media
