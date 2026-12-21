@@ -19,12 +19,49 @@ The current tree is still the Plume application at `0.7.3-dev`:
 
 The binaries, environment variables, and on-disk layout still use Plume's names. That is the working system this application starts from.
 
+## Development compile
+
+Primary edit-compile cycles compile the Rust workspace on the host. A Rockcraft pack still starts LXD, refreshes the part tree, rebuilds the WASM frontend, runs two `cargo install`s, and writes the OCI image. That loop is for the container. Ordinary Rust changes compile with Cargo.
+
+Use the pinned toolchain in [`rust-toolchain`](rust-toolchain) (`1.100.1`), the `wasm32-unknown-unknown` target, and `wasm-pack`. The host also needs the same native build packages the rock uses: `build-essential`, `clang`, `gettext`, `libpq-dev`, `libssl-dev`, `openssl`, and `pkg-config`.
+
+```sh
+rustup target add wasm32-unknown-unknown
+cargo install wasm-pack --locked
+wasm-pack build --target web --release plume-front
+cargo build --locked --no-default-features --features postgres
+cargo build --locked -p plume-cli --no-default-features --features postgres
+```
+
+`build.rs` copies `plume-front/pkg` into `static/` during the native build, so the WASM frontend is built first. These commands write `target/` in this tree. Leave `~/.cache/dev-seanmatula/presence-rockcraft` for Rockcraft packs so the two caches stay separate.
+
+[`script/dev.sh`](script/dev.sh) wraps the same cargo commands with the environment below. `./script/dev.sh doctor` lists missing host packages, `check` and `build` compile, `test` runs the app tests, and `run` and `plm` start the app and the CLI.
+
+Pack with `./script/rockcraft-pack.sh` when the image is needed: runtime packages, Pebble, Compose, or a check that the rock still builds.
+
+## Run on the host
+
+Day-to-day work runs the host-built binary against the Yugabyte container. The `plume` container is not needed, and a second listener on port 7878 conflicts with it.
+
+```sh
+cp plume.env.example plume.env      # once; set ROCKET_SECRET_KEY
+docker compose up -d yugabyte yugabyte-init
+docker compose stop plume           # if the image container is running
+./script/dev.sh plm migration run
+./script/dev.sh plm search init     # once
+./script/dev.sh plm instance new -d '127.0.0.1:7878' -n 'Presence' -l 'CC-BY-SA'
+./script/dev.sh plm users new -n 'admin' -N 'Admin' -b 'Local admin' -e 'admin@localhost' -p 'change-me' --admin
+./script/dev.sh run
+```
+
+`script/dev.sh` loads `plume.env` and then points `DATABASE_URL` at `postgres://yugabyte:yugabyte@127.0.0.1:5433/plume` and `ROCKET_ADDRESS` at `127.0.0.1`. `plume.env` itself keeps the compose-network host `yugabyte` for the container. Export `DATABASE_URL` or `ROCKET_ADDRESS` before the command to override either. The script compiles in a synced copy at `~/.cache/dev-seanmatula/presence-host` (override with `DEV_BUILD_DIR`) rather than in place, because the parent repo's `Cargo.toml` makes `gettext-macros` look for `po/` in the parent directory; it copies `po/` back afterwards. Incremental builds still work. The binaries run with this directory as the working directory, so `static/`, `migrations/`, and `search_index` stay here. The first migration run after a Rocket or schema change applies to the same Yugabyte volume the container uses.
+
 ## Local stack
 
 YugabyteDB and the application container run from this repository. Rockcraft builds the application image from this tree. Generate a Rocket secret with `openssl rand -base64 32`.
 
 ```sh
-rockcraft pack
+./script/rockcraft-pack.sh
 rockcraft.skopeo --insecure-policy copy oci-archive:plume_0.7.3_amd64.rock docker-daemon:plume:latest
 cp plume.env.example plume.env
 # set ROCKET_SECRET_KEY in plume.env
@@ -40,6 +77,12 @@ The app listens at `http://127.0.0.1:7878`. Yugabyte YSQL listens at `127.0.0.1:
 
 `plume.env` holds local secrets and is not committed. `plume.env.example` is the template.
 
-The Rockcraft build uses the inherited nightly toolchain and lockfile. It installs `wasm-pack` with the stable compiler first, then builds with `nightly-2022-07-19`. `vendor/conv-0.3.3` restores the `std` feature that `chomp` still requests after crates.io corrected the `conv` 0.3.3 metadata.
+The Rockcraft build uses the pinned stable toolchain in [`rust-toolchain`](rust-toolchain) (`1.100.1`) and the lockfile. `script/rockcraft-pack.sh` keeps rustup, the Cargo registry, and `CARGO_TARGET_DIR` on the host under `~/.cache/dev-seanmatula/presence-rockcraft`, so a later pack reuses those compilers and artifacts.
+
+Rockcraft does not compile crates. Each pack re-runs the `override-build` in [`rockcraft.yaml`](rockcraft.yaml), and Cargo decides what is stale. Unchanged crates.io dependencies are reused when `CARGO_HOME` and `CARGO_TARGET_DIR` still hold matching fingerprints. A change in a local crate rebuilds that crate and the crates that depend on it. `cargo install --path` always builds the local package, and `--force` always reinstalls `plume` and `plm` into the rock. `rockcraft clean` deletes the LXD packing instance; the host cache is what survives that.
+
+`vendor/conv-0.3.3` restores the `std` feature that `chomp` still requests after crates.io corrected the `conv` 0.3.3 metadata.
+
+Crate-cache behaviour, Rockcraft rebuilds, and the host-compile recommendation are recorded in [`../docs/research/rockcraft-build-caches.md`](../docs/research/rockcraft-build-caches.md).
 
 On a first start, `plume` stops if migrations are pending. Run the `plm` commands above before leaving the application container up.

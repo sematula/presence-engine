@@ -34,14 +34,42 @@ parts:
     override-build: |
       set -eux
       export HOME=/root
-      curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable --profile minimal
-      . "$HOME/.cargo/env"
-      # The inherited rust-toolchain file would otherwise make rustup switch cargo to
-      # nightly-2022-07-19, which cannot parse modern wasm-pack lockfiles.
-      cargo +stable install wasm-pack --locked
-      rustup toolchain install nightly-2022-07-19 --profile minimal
-      rustup target add wasm32-unknown-unknown --toolchain nightly-2022-07-19
-      rustup default nightly-2022-07-19
+      export RUSTUP_HOME="${RUSTUP_HOME:-/root/.rustup}"
+      export CARGO_HOME="${CARGO_HOME:-/root/.cargo}"
+      # Keep compiled artifacts outside the recopied part build tree so a source
+      # refresh does not discard the compiler cache. script/rockcraft-pack.sh
+      # bind-mounts host directories onto these paths.
+      export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-/root/.cache/presence/target}"
+      mkdir -p "$RUSTUP_HOME" "$CARGO_HOME" "$CARGO_TARGET_DIR"
+      if [ ! -x "$CARGO_HOME/bin/rustup" ]; then
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable --profile minimal --no-modify-path
+      fi
+      . "$CARGO_HOME/env"
+      # Only touch the network when the cached toolchain is missing. Offline
+      # packs reuse the host-backed rustup and Cargo caches untouched.
+      if ! rustup toolchain list | grep -q '^1.100.1-'; then
+        rustup toolchain install 1.100.1 --profile minimal --no-self-update
+      fi
+      if ! rustup target list --installed --toolchain 1.100.1 | grep -qx wasm32-unknown-unknown; then
+        rustup target add wasm32-unknown-unknown --toolchain 1.100.1
+      fi
+      rustup default 1.100.1
+      if [ ! -x "$CARGO_HOME/bin/wasm-pack" ]; then
+        cargo install wasm-pack --locked
+      fi
+      # Resolve from the cache when possible; fall back to the network once for
+      # a cold cache, then build offline so git dependencies are not re-fetched.
+      cargo fetch --locked --offline || cargo fetch --locked
+      # wasm-pack needs a wasm-bindgen CLI that matches the locked crate. Install
+      # it once into the cached Cargo home instead of rebuilding it per pack.
+      wb_version="$(awk '/^name = "wasm-bindgen"$/ { getline; gsub(/[version =\"]/, ""); print; exit }' Cargo.lock)"
+      if ! command -v wasm-bindgen >/dev/null 2>&1 \
+        || [ "$(wasm-bindgen --version | awk '{ print $2 }')" != "$wb_version" ]; then
+        cargo install wasm-bindgen-cli --version "=$wb_version" --locked --force
+      fi
+      export CARGO_NET_OFFLINE=true
+      # Keep the wasm-bindgen CLI download inside the mounted Cargo cache.
+      export WASM_PACK_CACHE="$CARGO_HOME/wasm-pack-cache"
       wasm-pack build --target web --release plume-front
       cargo install --locked --path ./ --force --no-default-features --features postgres --root "$CRAFT_PART_INSTALL"
       cargo install --locked --path plume-cli --force --no-default-features --features postgres --root "$CRAFT_PART_INSTALL"
