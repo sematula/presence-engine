@@ -190,9 +190,11 @@ pub(crate) mod tests {
 
             assert!(matches!(
                 super::inbox(&conn, act),
-                Err(super::Error::Inbox(
-                    box plume_common::activity_pub::inbox::InboxError::InvalidObject(_),
-                ))
+                Err(super::Error::Inbox(err))
+                    if matches!(
+                        *err,
+                        plume_common::activity_pub::inbox::InboxError::InvalidObject(_)
+                    )
             ));
             Ok(())
         });
@@ -221,9 +223,11 @@ pub(crate) mod tests {
 
             assert!(matches!(
                 super::inbox(&conn, act),
-                Err(super::Error::Inbox(
-                    box plume_common::activity_pub::inbox::InboxError::InvalidObject(_),
-                ))
+                Err(super::Error::Inbox(err))
+                    if matches!(
+                        *err,
+                        plume_common::activity_pub::inbox::InboxError::InvalidObject(_)
+                    )
             ));
             Ok(())
         });
@@ -249,9 +253,11 @@ pub(crate) mod tests {
 
             assert!(matches!(
                 super::inbox(&conn, act),
-                Err(super::Error::Inbox(
-                    box plume_common::activity_pub::inbox::InboxError::InvalidObject(_),
-                ))
+                Err(super::Error::Inbox(err))
+                    if matches!(
+                        *err,
+                        plume_common::activity_pub::inbox::InboxError::InvalidObject(_)
+                    )
             ));
             Ok(())
         });
@@ -324,9 +330,11 @@ pub(crate) mod tests {
 
             assert!(matches!(
                 super::inbox(&conn, act),
-                Err(super::Error::Inbox(
-                    box plume_common::activity_pub::inbox::InboxError::InvalidObject(_),
-                ))
+                Err(super::Error::Inbox(err))
+                    if matches!(
+                        *err,
+                        plume_common::activity_pub::inbox::InboxError::InvalidObject(_)
+                    )
             ));
             Ok(())
         });
@@ -362,9 +370,11 @@ pub(crate) mod tests {
 
             assert!(matches!(
                 super::inbox(&conn, act),
-                Err(super::Error::Inbox(
-                    box plume_common::activity_pub::inbox::InboxError::InvalidObject(_),
-                ))
+                Err(super::Error::Inbox(err))
+                    if matches!(
+                        *err,
+                        plume_common::activity_pub::inbox::InboxError::InvalidObject(_)
+                    )
             ));
             Ok(())
         });
@@ -397,9 +407,11 @@ pub(crate) mod tests {
 
             assert!(matches!(
                 super::inbox(&conn, act),
-                Err(super::Error::Inbox(
-                    box plume_common::activity_pub::inbox::InboxError::InvalidObject(_),
-                ))
+                Err(super::Error::Inbox(err))
+                    if matches!(
+                        *err,
+                        plume_common::activity_pub::inbox::InboxError::InvalidObject(_)
+                    )
             ));
             Ok(())
         });

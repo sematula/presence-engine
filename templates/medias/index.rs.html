@@ -30,11 +30,11 @@
                   }
               </main>
               <footer>
-                <form action="@uri!(medias::delete: id = media.id)" class="inline" method="POST">
+                <form action="@uri!(medias::delete(id = media.id))" class="inline" method="POST">
                     <input type="submit" value="@i18n!(ctx.1, "Delete")"/>
                 </form>
                 &mdash;
-                <a href="@uri!(medias::details: id = media.id)">@i18n!(ctx.1, "Details")</a>
+                <a href="@uri!(medias::details(id = media.id))">@i18n!(ctx.1, "Details")</a>
               </footer>
           </div>
         }

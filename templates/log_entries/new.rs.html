@@ -1,0 +1,56 @@
+@use plume_models::blogs::Blog;
+@use plume_models::log_entries::LogEntry;
+@use plume_models::posts::Post;
+@use std::borrow::Cow;
+@use validator::{ValidationErrors, ValidationErrorsKind};
+@use crate::templates::base;
+@use crate::template_utils::*;
+@use crate::routes::log_entries::LogEntryForm;
+@use crate::routes::*;
+
+@(ctx: BaseContext, title: String, blog: Blog, editing: bool, entry: Option<LogEntry>, form: &LogEntryForm, errors: ValidationErrors, articles: Vec<Post>)
+
+@:base(ctx, title.clone(), {}, {
+    <a href="@uri!(blogs::details(name = &blog.fqn, page = _))" dir="auto">@blog.title</a>
+}, {
+    <h1 dir="auto">@title</h1>
+    @if editing {
+        <form method="post" action="@uri!(log_entries::update(blog = &blog.fqn, id = entry.as_ref().unwrap().id))">
+    } else {
+        <form method="post" action="@uri!(log_entries::create(blog = &blog.fqn))">
+    }
+        @(Input::new("statement", i18n!(ctx.1, "Statement"))
+            .default(&form.statement)
+            .error(&errors)
+            .set_prop("maxlength", 500)
+            .details(i18n!(ctx.1, "A short update that points at the real content"))
+            .html(ctx.1))
+        @(Input::new("url", i18n!(ctx.1, "URL"))
+            .default(form.url.clone().unwrap_or_default())
+            .error(&errors)
+            .optional()
+            .input_type("url")
+            .details(i18n!(ctx.1, "Link to a release, article, or other page"))
+            .html(ctx.1))
+
+        <label for="article_id" dir="auto">
+            @i18n!(ctx.1, "Article")
+            <small>@i18n!(ctx.1, "Optional")</small>
+        </label>
+        @if let Some(ValidationErrorsKind::Field(errs)) = errors.clone().errors().get("article_id") {
+            @format!(r#"<p class="error">{}</p>"#, errs[0].message.clone().unwrap_or_else(|| Cow::from("Unknown error")))
+        }
+        <select id="article_id" name="article_id" dir="auto">
+            <option value="">@i18n!(ctx.1, "None")</option>
+            @for article in articles {
+                <option value="@article.id" @if form.article_id == Some(article.id) { selected }>@article.title</option>
+            }
+        </select>
+
+        @if editing {
+            <input type="submit" value="@i18n!(ctx.1, "Update")" />
+        } else {
+            <input type="submit" value="@i18n!(ctx.1, "Publish")" />
+        }
+    </form>
+})

@@ -1,7 +1,3 @@
-#![feature(never_type)]
-#![feature(proc_macro_hygiene)]
-#![feature(box_patterns)]
-
 #[macro_use]
 extern crate diesel;
 #[macro_use]
@@ -421,10 +417,12 @@ pub mod db_conn;
 pub mod email_signups;
 pub mod follows;
 pub mod headers;
+pub mod i18n;
 pub mod inbox;
 pub mod instance;
 pub mod likes;
 pub mod lists;
+pub mod log_entries;
 pub mod medias;
 pub mod mentions;
 pub mod migrations;

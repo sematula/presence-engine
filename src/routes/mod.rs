@@ -6,14 +6,11 @@ use atom_syndication::{
 use chrono::{naive::NaiveDateTime, DateTime, Utc};
 use plume_models::{posts::Post, Connection, CONFIG, ITEMS_PER_PAGE};
 use rocket::{
-    http::{
-        hyper::header::{CacheControl, CacheDirective, ETag, EntityTag},
-        uri::{FromUriParam, Query},
-        RawStr, Status,
-    },
-    request::{self, FromFormValue, FromRequest, Request},
-    response::{self, Flash, NamedFile, Redirect, Responder, Response},
-    Outcome,
+    form::{FromFormField, Result as FormResult, ValueField},
+    fs::NamedFile,
+    http::{Header, Status},
+    request::{FromRequest, Outcome, Request},
+    response::{self, Flash, Redirect, Responder, Response},
 };
 use std::{
     collections::hash_map::DefaultHasher,
@@ -68,21 +65,14 @@ impl From<i32> for Page {
     }
 }
 
-impl<'v> FromFormValue<'v> for Page {
-    type Error = &'v RawStr;
-    fn from_form_value(form_value: &'v RawStr) -> Result<Page, &'v RawStr> {
-        match form_value.parse::<i32>() {
-            Ok(page) => Ok(Page(page)),
-            _ => Err(form_value),
-        }
-    }
-}
-
-impl FromUriParam<Query, Option<Page>> for Page {
-    type Target = Page;
-
-    fn from_uri_param(val: Option<Page>) -> Page {
-        val.unwrap_or_default()
+#[rocket::async_trait]
+impl<'v> FromFormField<'v> for Page {
+    fn from_value(field: ValueField<'v>) -> FormResult<'v, Self> {
+        field
+            .value
+            .parse::<i32>()
+            .map(Page)
+            .map_err(|_| field.unexpected().into())
     }
 }
 
@@ -104,13 +94,14 @@ impl Page {
 #[derive(Shrinkwrap)]
 pub struct ContentLen(pub u64);
 
-impl<'a, 'r> FromRequest<'a, 'r> for ContentLen {
+#[rocket::async_trait]
+impl<'r> FromRequest<'r> for ContentLen {
     type Error = ();
 
-    fn from_request(r: &'a Request<'r>) -> request::Outcome<Self, Self::Error> {
-        match r.limits().get("forms") {
-            Some(l) => Outcome::Success(ContentLen(l)),
-            None => Outcome::Failure((Status::InternalServerError, ())),
+    async fn from_request(r: &'r Request<'_>) -> Outcome<Self, Self::Error> {
+        match r.limits().get("form") {
+            Some(l) => Outcome::Success(ContentLen(l.as_u64())),
+            None => Outcome::Error((Status::InternalServerError, ())),
         }
     }
 }
@@ -196,6 +187,7 @@ pub mod email_signups;
 pub mod errors;
 pub mod instance;
 pub mod likes;
+pub mod log_entries;
 pub mod medias;
 pub mod notifications;
 pub mod posts;
@@ -214,18 +206,24 @@ enum FileKind {
     S3(Vec<u8>, ContentType),
 }
 
-#[derive(Responder)]
-#[response()]
 pub struct CachedFile {
     inner: FileKind,
-    cache_control: CacheControl,
+    cache_control: &'static str,
+}
+
+impl<'r, 'o: 'r> Responder<'r, 'o> for CachedFile {
+    fn respond_to(self, req: &'r Request<'_>) -> response::Result<'o> {
+        Response::build_from(self.inner.respond_to(req)?)
+            .raw_header("Cache-Control", self.cache_control)
+            .ok()
+    }
 }
 
 #[derive(Debug)]
 pub struct ThemeFile(NamedFile);
 
-impl<'r> Responder<'r> for ThemeFile {
-    fn respond_to(self, r: &Request<'_>) -> response::Result<'r> {
+impl<'r, 'o: 'r> Responder<'r, 'o> for ThemeFile {
+    fn respond_to(self, r: &'r Request<'_>) -> response::Result<'o> {
         let contents = std::fs::read(self.0.path()).map_err(|_| Status::InternalServerError)?;
 
         let mut hasher = DefaultHasher::new();
@@ -234,35 +232,37 @@ impl<'r> Responder<'r> for ThemeFile {
 
         if r.headers()
             .get("If-None-Match")
-            .any(|s| s[1..s.len() - 1] == etag)
+            .any(|s| s.len() > 2 && &s[1..s.len() - 1] == etag)
         {
             Response::build()
                 .status(Status::NotModified)
-                .header(ETag(EntityTag::strong(etag)))
+                .header(Header::new("ETag", format!("\"{}\"", etag)))
                 .ok()
         } else {
-            Response::build()
-                .merge(self.0.respond_to(r)?)
-                .header(ETag(EntityTag::strong(etag)))
+            Response::build_from(self.0.respond_to(r)?)
+                .header(Header::new("ETag", format!("\"{}\"", etag)))
                 .ok()
         }
     }
 }
 
+const STATIC_CACHE: &str = "max-age=2592000";
+
 #[get("/static/cached/<_build_id>/css/<file..>", rank = 1)]
-pub fn theme_files(file: PathBuf, _build_id: &RawStr) -> Option<ThemeFile> {
+pub async fn theme_files(file: PathBuf, _build_id: &str) -> Option<ThemeFile> {
     NamedFile::open(Path::new("static/css/").join(file))
+        .await
         .ok()
         .map(ThemeFile)
 }
 
 #[allow(unused_variables)]
 #[get("/static/cached/<build_id>/<file..>", rank = 2)]
-pub fn plume_static_files(file: PathBuf, build_id: &RawStr) -> Option<CachedFile> {
-    static_files(file)
+pub async fn plume_static_files(file: PathBuf, build_id: &str) -> Option<CachedFile> {
+    static_files(file).await
 }
 #[get("/static/media/<file..>")]
-pub fn plume_media_files(file: PathBuf) -> Option<CachedFile> {
+pub async fn plume_media_files(file: PathBuf) -> Option<CachedFile> {
     if CONFIG.s3.is_some() {
         #[cfg(not(feature="s3"))]
         unreachable!();
@@ -280,24 +280,26 @@ pub fn plume_media_files(file: PathBuf) -> Option<CachedFile> {
 
             Some(CachedFile {
                 inner: FileKind::S3(data.to_vec(), ct),
-                cache_control: CacheControl(vec![CacheDirective::MaxAge(60 * 60 * 24 * 30)]),
+                cache_control: STATIC_CACHE,
             })
         }
     } else {
         NamedFile::open(Path::new(&CONFIG.media_directory).join(file))
+            .await
             .ok()
             .map(|f| CachedFile {
                 inner: FileKind::Local(f),
-                cache_control: CacheControl(vec![CacheDirective::MaxAge(60 * 60 * 24 * 30)]),
+                cache_control: STATIC_CACHE,
             })
     }
 }
 #[get("/static/<file..>", rank = 3)]
-pub fn static_files(file: PathBuf) -> Option<CachedFile> {
+pub async fn static_files(file: PathBuf) -> Option<CachedFile> {
     NamedFile::open(Path::new("static/").join(file))
+        .await
         .ok()
         .map(|f| CachedFile {
             inner: FileKind::Local(f),
-            cache_control: CacheControl(vec![CacheDirective::MaxAge(60 * 60 * 24 * 30)]),
+            cache_control: STATIC_CACHE,
         })
 }

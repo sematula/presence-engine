@@ -1,7 +1,9 @@
+use serde_derive::Serialize;
 use crate::search::TokenizerKind as SearchTokenizer;
 use crate::signups::Strategy as SignupStrategy;
 use crate::smtp::{SMTP_PORT, SUBMISSIONS_PORT, SUBMISSION_PORT};
-use rocket::config::Limits;
+use rocket::config::SecretKey;
+use rocket::data::{Limits, ToByteUnit};
 use rocket::Config as RocketConfig;
 use std::collections::HashSet;
 use std::env::{self, var};
@@ -54,15 +56,32 @@ pub enum InvalidRocketConfig {
     SecretKey,
 }
 
-fn get_rocket_config() -> Result<RocketConfig, InvalidRocketConfig> {
-    let mut c = RocketConfig::active().map_err(|_| InvalidRocketConfig::Env)?;
+fn parse_secret_key(secret_key: &str) -> Result<SecretKey, InvalidRocketConfig> {
+    if secret_key.is_empty() {
+        return Err(InvalidRocketConfig::SecretKey);
+    }
+    // Derive a 256-bit key from the configured secret so both Rocket 0.5
+    // base64 keys and older free-form values keep private cookies working.
+    let digest = openssl::sha::sha256(secret_key.as_bytes());
+    Ok(SecretKey::derive_from(&digest))
+}
 
-    let address = var("ROCKET_ADDRESS").unwrap_or_else(|_| "localhost".to_owned());
+fn get_rocket_config() -> Result<RocketConfig, InvalidRocketConfig> {
+    let address = var("ROCKET_ADDRESS").unwrap_or_else(|_| "127.0.0.1".to_owned());
+    let address = if address == "localhost" {
+        "127.0.0.1".to_owned()
+    } else {
+        address
+    };
+    let address = address
+        .parse()
+        .map_err(|_| InvalidRocketConfig::Address)?;
     let port = var("ROCKET_PORT")
         .ok()
         .map(|s| s.parse::<u16>().unwrap())
         .unwrap_or(7878);
     let secret_key = var("ROCKET_SECRET_KEY").map_err(|_| InvalidRocketConfig::SecretKey)?;
+    let secret_key = parse_secret_key(&secret_key)?;
     let form_size = var("FORM_SIZE")
         .unwrap_or_else(|_| "128".to_owned())
         .parse::<u64>()
@@ -72,19 +91,16 @@ fn get_rocket_config() -> Result<RocketConfig, InvalidRocketConfig> {
         .parse::<u64>()
         .unwrap();
 
-    c.set_address(address)
-        .map_err(|_| InvalidRocketConfig::Address)?;
-    c.set_port(port);
-    c.set_secret_key(secret_key)
-        .map_err(|_| InvalidRocketConfig::SecretKey)?;
-
-    c.set_limits(
-        Limits::new()
-            .limit("forms", form_size * 1024)
-            .limit("json", activity_size * 1024),
-    );
-
-    Ok(c)
+    Ok(RocketConfig {
+        address,
+        port,
+        secret_key,
+        limits: Limits::default()
+            .limit("form", (form_size * 1024).bytes())
+            .limit("data-form", (form_size * 1024).bytes())
+            .limit("json", (activity_size * 1024).bytes()),
+        ..RocketConfig::default()
+    })
 }
 
 pub struct LogoConfig {

@@ -45,6 +45,11 @@ msgstr "{0} makaleni destekledi."
 msgid "Your feed"
 msgstr "Özet akışınız"
 
+# src/template_utils.rs:118
+#, fuzzy
+msgid "My feed"
+msgstr "Özet akışınız"
+
 # src/template_utils.rs:119
 msgid "Local feed"
 msgstr "Yerel özet akışı"
@@ -126,8 +131,11 @@ msgid "Here is the link for registration: {0}"
 msgstr ""
 
 # src/routes/email_signups.rs:219
-msgid "Your account has been created. Now you just need to log in, before you can use it."
-msgstr "Hesabınız oluşturuldu. Şimdi kullanabilmeniz için giriş yapmanız yeterlidir."
+msgid ""
+"Your account has been created. Now you just need to log in, before you can "
+"use it."
+msgstr ""
+"Hesabınız oluşturuldu. Şimdi kullanabilmeniz için giriş yapmanız yeterlidir."
 
 # src/routes/instance.rs:117
 msgid "Instance settings have been saved."
@@ -169,6 +177,50 @@ msgstr ""
 msgid "To like a post, you need to be logged in"
 msgstr "Bir yazıyı beğenmek için, giriş yapman lazım"
 
+# src/routes/posts.rs:147
+msgid "You are not an author of this blog."
+msgstr "Bu günlüğün sahibi değilsin."
+
+msgid "You need to be logged in to write a log entry."
+msgstr ""
+
+# src/routes/posts.rs:126
+#, fuzzy
+msgid "To write a log entry, you need to be logged in"
+msgstr "Yeni bir yazı yazmak için, giriş yapman lazım"
+
+#, fuzzy
+msgid "New log entry"
+msgstr "Yeni Günlük"
+
+# src/routes/comments.rs:100
+#, fuzzy
+msgid "Your log entry has been published."
+msgstr "Yorumun yayınlandı."
+
+# src/routes/likes.rs:58
+#, fuzzy
+msgid "To edit a log entry, you need to be logged in"
+msgstr "Bir yazıyı beğenmek için, giriş yapman lazım"
+
+msgid "Edit log entry"
+msgstr ""
+
+# src/routes/medias.rs:175
+#, fuzzy
+msgid "Your log entry has been updated."
+msgstr "Avatarın güncellendi."
+
+# src/routes/blogs.rs:174
+#, fuzzy
+msgid "You are not allowed to delete this log entry."
+msgstr "Bu günlüğü silmeye iznin yok."
+
+# src/routes/comments.rs:177
+#, fuzzy
+msgid "Your log entry has been deleted."
+msgstr "Yorumun silindi."
+
 # src/routes/medias.rs:153
 msgid "Your media have been deleted."
 msgstr "Dosyan silindi."
@@ -196,10 +248,6 @@ msgstr "Bu gönderi henüz yayınlanmamış."
 # src/routes/posts.rs:126
 msgid "To write a new post, you need to be logged in"
 msgstr "Yeni bir yazı yazmak için, giriş yapman lazım"
-
-# src/routes/posts.rs:147
-msgid "You are not an author of this blog."
-msgstr "Bu günlüğün sahibi değilsin."
 
 # src/routes/posts.rs:154
 msgid "New post"
@@ -234,12 +282,20 @@ msgid "Your article has been deleted."
 msgstr "Makalen silindi."
 
 # src/routes/posts.rs:631
-msgid "It looks like the article you tried to delete doesn't exist. Maybe it is already gone?"
-msgstr "Görünüşe göre silmek istediğin makale mevcut değil. Belki de zaten silinmiştir?"
+msgid ""
+"It looks like the article you tried to delete doesn't exist. Maybe it is "
+"already gone?"
+msgstr ""
+"Görünüşe göre silmek istediğin makale mevcut değil. Belki de zaten "
+"silinmiştir?"
 
 # src/routes/posts.rs:673
-msgid "Couldn't obtain enough information about your account. Please make sure your username is correct."
-msgstr "Hesabın hakkında yeterli bilgi edinemedik. Lütfen kullanıcı adını doğru yazdığından emin ol."
+msgid ""
+"Couldn't obtain enough information about your account. Please make sure your "
+"username is correct."
+msgstr ""
+"Hesabın hakkında yeterli bilgi edinemedik. Lütfen kullanıcı adını doğru "
+"yazdığından emin ol."
 
 # src/routes/reshares.rs:58
 msgid "To reshare a post, you need to be logged in"
@@ -297,167 +353,30 @@ msgstr "Hesabınız silindi."
 msgid "You can't delete someone else's account."
 msgstr "Başka birisinin hesabını silemezsiniz."
 
-msgid "Create your account"
-msgstr "Hesabınızı oluşturun"
+msgid "Your Dashboard"
+msgstr "Yönetim Panelin"
 
-msgid "Create an account"
-msgstr "Bir hesap oluştur"
+msgid "Your Blogs"
+msgstr "Günlüklerin"
 
-msgid "Email"
-msgstr "E-posta"
-
-msgid "Email confirmation"
+msgid "You don't have any blog yet. Create your own, or ask to join one."
 msgstr ""
+"Henüz hiç günlüğün yok :( Bir tane yarat veya birine katılmak için izin al."
 
-msgid "Apologies, but registrations are closed on this particular instance. You can, however, find a different one."
-msgstr "Özür dileriz, ancak bu örnek kayıt olmaya kapalıdır. Ama farklı bir tane bulabilirsiniz."
+msgid "Start a new blog"
+msgstr "Yeni bir günlük başlat"
 
-msgid "Registration"
-msgstr ""
-
-msgid "Check your inbox!"
-msgstr "Gelen kutunuzu kontrol edin!"
-
-msgid "We sent a mail to the address you gave us, with a link for registration."
-msgstr ""
-
-msgid "Username"
-msgstr "Kullanıcı adı"
-
-msgid "Password"
-msgstr "Parola"
-
-msgid "Password confirmation"
-msgstr "Parola doğrulama"
-
-msgid "Media upload"
-msgstr "Medya karşıya yükleme"
-
-msgid "Description"
-msgstr "Açıklama"
-
-msgid "Useful for visually impaired people, as well as licensing information"
-msgstr "Görme engelli kişiler ve lisanslama bilgileri için kullanışlıdır"
-
-msgid "Content warning"
-msgstr "İçerik uyarısı"
-
-msgid "Leave it empty, if none is needed"
-msgstr "Gerekmiyorsa boş bırakın"
-
-msgid "File"
-msgstr "Dosya"
-
-msgid "Send"
-msgstr "Gönder"
+msgid "Your Drafts"
+msgstr "Taslakların"
 
 msgid "Your media"
 msgstr "Medyanız"
 
-msgid "Upload"
-msgstr "Karşıya yükle"
+msgid "Go to your gallery"
+msgstr "Galerine git"
 
-msgid "You don't have any media yet."
-msgstr "Henüz medyanız yok."
-
-msgid "Content warning: {0}"
-msgstr "İçerik uyarısı: {0}"
-
-msgid "Delete"
-msgstr "Sil"
-
-msgid "Details"
-msgstr "Detaylar"
-
-msgid "Media details"
-msgstr "Medya detayları"
-
-msgid "Go back to the gallery"
-msgstr "Galeriye geri dön"
-
-msgid "Markdown syntax"
-msgstr "Markdown sözdizimi"
-
-msgid "Copy it into your articles, to insert this media:"
-msgstr "Bu medya ögesini makalelerine eklemek için, bunu kopyala:"
-
-msgid "Use as an avatar"
-msgstr "Avatar olarak kullan"
-
-msgid "Plume"
-msgstr "Plume"
-
-msgid "Menu"
-msgstr "Menü"
-
-msgid "Search"
-msgstr "Ara"
-
-msgid "Dashboard"
-msgstr "Yönetim paneli"
-
-msgid "Notifications"
-msgstr "Bildirimler"
-
-msgid "Log Out"
-msgstr "Çıkış Yap"
-
-msgid "My account"
-msgstr "Hesabım"
-
-msgid "Log In"
-msgstr "Giriş Yap"
-
-msgid "Register"
-msgstr "Kayıt Ol"
-
-msgid "About this instance"
-msgstr "Bu örnek hakkında"
-
-msgid "Privacy policy"
-msgstr "Gizlilik politikası"
-
-msgid "Administration"
-msgstr "Yönetim"
-
-msgid "Documentation"
-msgstr "Dokümantasyon"
-
-msgid "Source code"
-msgstr "Kaynak kodu"
-
-msgid "Matrix room"
-msgstr "Matrix odası"
-
-msgid "Admin"
-msgstr "Yönetici"
-
-msgid "It is you"
-msgstr "Bu sizsiniz"
-
-msgid "Edit your profile"
-msgstr "Profilinizi düzenleyin"
-
-msgid "Open on {0}"
-msgstr "{0}'da Aç"
-
-msgid "Unsubscribe"
-msgstr "Abonelikten Çık"
-
-msgid "Subscribe"
-msgstr "Abone Ol"
-
-msgid "Follow {}"
-msgstr "Takip et: {}"
-
-msgid "Log in to follow"
-msgstr "Takip etmek için giriş yapın"
-
-msgid "Enter your full username handle to follow"
-msgstr "Takip etmek için kullanıcı adınızın tamamını girin"
-
-msgid "{0}'s subscribers"
-msgstr "{0}'in aboneleri"
+msgid "{0}'s subscriptions"
+msgstr "{0}'in abonelikleri"
 
 msgid "Articles"
 msgstr "Makaleler"
@@ -468,26 +387,42 @@ msgstr "Aboneler"
 msgid "Subscriptions"
 msgstr "Abonelikler"
 
-msgid "{0}'s subscriptions"
-msgstr "{0}'in abonelikleri"
+msgid "{0}'s subscribers"
+msgstr "{0}'in aboneleri"
 
-msgid "Your Dashboard"
-msgstr "Yönetim Panelin"
+msgid "Latest articles"
+msgstr "Son makaleler"
 
-msgid "Your Blogs"
-msgstr "Günlüklerin"
+msgid "Atom feed"
+msgstr "Atom haber akışı"
 
-msgid "You don't have any blog yet. Create your own, or ask to join one."
-msgstr "Henüz hiç günlüğün yok :( Bir tane yarat veya birine katılmak için izin al."
+msgid "Recently boosted"
+msgstr "Yakın zamanda desteklenler"
 
-msgid "Start a new blog"
-msgstr "Yeni bir günlük başlat"
+msgid "Create your account"
+msgstr "Hesabınızı oluşturun"
 
-msgid "Your Drafts"
-msgstr "Taslakların"
+msgid "Create an account"
+msgstr "Bir hesap oluştur"
 
-msgid "Go to your gallery"
-msgstr "Galerine git"
+msgid "Username"
+msgstr "Kullanıcı adı"
+
+msgid "Email"
+msgstr "E-posta"
+
+msgid "Password"
+msgstr "Parola"
+
+msgid "Password confirmation"
+msgstr "Parola doğrulama"
+
+msgid ""
+"Apologies, but registrations are closed on this particular instance. You "
+"can, however, find a different one."
+msgstr ""
+"Özür dileriz, ancak bu örnek kayıt olmaya kapalıdır. Ama farklı bir tane "
+"bulabilirsiniz."
 
 msgid "Edit your account"
 msgstr "Hesabınızı düzenleyin"
@@ -495,8 +430,10 @@ msgstr "Hesabınızı düzenleyin"
 msgid "Your Profile"
 msgstr "Profiliniz"
 
-msgid "To change your avatar, upload it to your gallery and then select from there."
-msgstr "Avatarınızı değiştirmek için galerinize yükleyin ve ardından oradan seçin."
+msgid ""
+"To change your avatar, upload it to your gallery and then select from there."
+msgstr ""
+"Avatarınızı değiştirmek için galerinize yükleyin ve ardından oradan seçin."
 
 msgid "Upload an avatar"
 msgstr "Bir avatar yükle"
@@ -534,200 +471,80 @@ msgstr "Hesabını Sil"
 msgid "Sorry, but as an admin, you can't leave your own instance."
 msgstr "Üzgünüm ama bir yönetici olarak kendi oluşumundan çıkamazsın."
 
-msgid "Latest articles"
-msgstr "Son makaleler"
+msgid "Admin"
+msgstr "Yönetici"
 
-msgid "Atom feed"
-msgstr "Atom haber akışı"
+msgid "It is you"
+msgstr "Bu sizsiniz"
 
-msgid "Recently boosted"
-msgstr "Yakın zamanda desteklenler"
+msgid "Edit your profile"
+msgstr "Profilinizi düzenleyin"
 
-msgid "Articles tagged \"{0}\""
-msgstr "\"{0}\" etiketine sahip makaleler"
+msgid "Open on {0}"
+msgstr "{0}'da Aç"
 
-msgid "There are currently no articles with such a tag"
-msgstr "Öyle bir etikete sahip bir makale henüz yok"
+msgid "Unsubscribe"
+msgstr "Abonelikten Çık"
 
-msgid "The content you sent can't be processed."
-msgstr "Gönderdiğiniz içerik işlenemiyor."
+msgid "Subscribe"
+msgstr "Abone Ol"
 
-msgid "Maybe it was too long."
-msgstr "Belki çok uzundu."
+msgid "Follow {}"
+msgstr "Takip et: {}"
 
-msgid "Internal server error"
-msgstr "İç sunucu hatası"
+msgid "Log in to follow"
+msgstr "Takip etmek için giriş yapın"
 
-msgid "Something broke on our side."
-msgstr "Bizim tarafımızda bir şeyler bozuldu."
+msgid "Enter your full username handle to follow"
+msgstr "Takip etmek için kullanıcı adınızın tamamını girin"
 
-msgid "Sorry about that. If you think this is a bug, please report it."
-msgstr "Bunun için üzgünüz. Bunun bir hata olduğunu düşünüyorsanız, lütfen bildirin."
+msgid "Plume"
+msgstr "Plume"
 
-msgid "Invalid CSRF token"
-msgstr "Geçersiz CSRF belirteci"
+msgid "Menu"
+msgstr "Menü"
 
-msgid "Something is wrong with your CSRF token. Make sure cookies are enabled in you browser, and try reloading this page. If you continue to see this error message, please report it."
-msgstr "CSRF belirtecinizle ilgili bir sorun var. Tarayıcınızda çerezlerin etkinleştirildiğinden emin olun ve bu sayfayı yeniden yüklemeyi deneyin. Bu hata mesajını görmeye devam ederseniz, lütfen bildirin."
+msgid "Search"
+msgstr "Ara"
 
-msgid "You are not authorized."
-msgstr "Yetkiniz yok."
+msgid "Dashboard"
+msgstr "Yönetim paneli"
 
-msgid "Page not found"
-msgstr "Sayfa bulunamadı"
+msgid "Notifications"
+msgstr "Bildirimler"
 
-msgid "We couldn't find this page."
-msgstr "Bu sayfayı bulamadık."
+msgid "Log Out"
+msgstr "Çıkış Yap"
 
-msgid "The link that led you here may be broken."
-msgstr "Seni buraya getiren bağlantı bozuk olabilir."
+msgid "My account"
+msgstr "Hesabım"
 
-msgid "Users"
-msgstr "Kullanıcılar"
+msgid "Log In"
+msgstr "Giriş Yap"
 
-msgid "Configuration"
-msgstr "Yapılandırma"
+msgid "Register"
+msgstr "Kayıt Ol"
 
-msgid "Instances"
-msgstr "Örnekler"
+msgid "About this instance"
+msgstr "Bu örnek hakkında"
 
-msgid "Email blocklist"
-msgstr ""
+msgid "Privacy policy"
+msgstr "Gizlilik politikası"
 
-msgid "Grant admin rights"
-msgstr ""
-
-msgid "Revoke admin rights"
-msgstr ""
-
-msgid "Grant moderator rights"
-msgstr ""
-
-msgid "Revoke moderator rights"
-msgstr ""
-
-msgid "Ban"
-msgstr "Yasakla"
-
-msgid "Run on selected users"
-msgstr ""
-
-msgid "Moderator"
-msgstr ""
+msgid "Administration"
+msgstr "Yönetim"
 
 msgid "Moderation"
 msgstr ""
 
-msgid "Home"
-msgstr ""
+msgid "Documentation"
+msgstr "Dokümantasyon"
 
-msgid "Administration of {0}"
-msgstr "{0} yönetimi"
+msgid "Source code"
+msgstr "Kaynak kodu"
 
-msgid "Unblock"
-msgstr "Engellemeyi kaldır"
-
-msgid "Block"
-msgstr "Engelle"
-
-msgid "Name"
-msgstr "İsim"
-
-msgid "Allow anyone to register here"
-msgstr "Herkesin buraya kaydolmasına izin ver"
-
-msgid "Short description"
-msgstr "Kısa açıklama"
-
-msgid "Markdown syntax is supported"
-msgstr "Markdown kullanabilirsin"
-
-msgid "Long description"
-msgstr "Uzun açıklama"
-
-msgid "Default article license"
-msgstr "Varsayılan makale lisansı"
-
-msgid "Save these settings"
-msgstr "Bu ayarları kaydet"
-
-msgid "If you are browsing this site as a visitor, no data about you is collected."
-msgstr "Bu siteye ziyaretçi olarak göz atıyorsanız, hakkınızda veri toplanmamaktadır."
-
-msgid "As a registered user, you have to provide your username (which does not have to be your real name), your functional email address and a password, in order to be able to log in, write articles and comment. The content you submit is stored until you delete it."
-msgstr "Kayıtlı bir kullanıcı olarak, giriş yapmak, makale yazmak ve yorum yapmak için bir kullanıcı adına (ki bu kullanıcı adının senin gerçek adın olması gerekmiyor), kullanabildiğin bir e-posta adresine ve bir şifreye ihtiyacın var. Girdiğin bilgiler sen hesabını silene dek depolanır."
-
-msgid "When you log in, we store two cookies, one to keep your session open, the second to prevent other people to act on your behalf. We don't store any other cookies."
-msgstr "Giriş yaptığınızda; biri oturumunuzu açık tutmak için, ikincisi başkalarının sizin adınıza hareket etmesini önlemek için iki çerez saklamaktayız. Başka çerez saklamıyoruz."
-
-msgid "Blocklisted Emails"
-msgstr ""
-
-msgid "Email address"
-msgstr ""
-
-msgid "The email address you wish to block. In order to block domains, you can use globbing syntax, for example '*@example.com' blocks all addresses from example.com"
-msgstr ""
-
-msgid "Note"
-msgstr ""
-
-msgid "Notify the user?"
-msgstr ""
-
-msgid "Optional, shows a message to the user when they attempt to create an account with that address"
-msgstr ""
-
-msgid "Blocklisting notification"
-msgstr ""
-
-msgid "The message to be shown when the user attempts to create an account with this email address"
-msgstr ""
-
-msgid "Add blocklisted address"
-msgstr ""
-
-msgid "There are no blocked emails on your instance"
-msgstr ""
-
-msgid "Delete selected emails"
-msgstr ""
-
-msgid "Email address:"
-msgstr ""
-
-msgid "Blocklisted for:"
-msgstr ""
-
-msgid "Will notify them on account creation with this message:"
-msgstr ""
-
-msgid "The user will be silently prevented from making an account"
-msgstr ""
-
-msgid "Welcome to {}"
-msgstr "{}'e hoş geldiniz"
-
-msgid "View all"
-msgstr "Hepsini görüntüle"
-
-msgid "About {0}"
-msgstr "{0} hakkında"
-
-msgid "Runs Plume {0}"
-msgstr "Plume {0} kullanır"
-
-msgid "Home to <em>{0}</em> people"
-msgstr "<em>{0}</em> kişinin evi"
-
-msgid "Who wrote <em>{0}</em> articles"
-msgstr "Makale yazan <em>{0}</em> yazar"
-
-msgid "And are connected to <em>{0}</em> other instances"
-msgstr "Ve diğer <em>{0}</em> örneğe bağlı"
-
-msgid "Administred by"
-msgstr "Yönetenler"
+msgid "Matrix room"
+msgstr "Matrix odası"
 
 msgid "Interact with {}"
 msgstr "{} ile etkileşime geç"
@@ -737,48 +554,6 @@ msgstr "Etkileşime geçmek için giriş yap"
 
 msgid "Enter your full username to interact"
 msgstr "Etkileşim için tam kullanıcı adınızı girin"
-
-msgid "Publish"
-msgstr "Yayınla"
-
-msgid "Classic editor (any changes will be lost)"
-msgstr "Klasik editör (bir değişiklik yaparsan kaydedilmeyecek)"
-
-msgid "Title"
-msgstr "Başlık"
-
-msgid "Subtitle"
-msgstr "Altyazı"
-
-msgid "Content"
-msgstr "İçerik"
-
-msgid "You can upload media to your gallery, and then copy their Markdown code into your articles to insert them."
-msgstr "Galerine bir resim ekleyebilir, daha sonra makalene eklemek için resmin Markdown kodunu kopyalayabilirsin."
-
-msgid "Upload media"
-msgstr "Medyayı karşıya yükle"
-
-msgid "Tags, separated by commas"
-msgstr "Etiketler, virgül ile ayrılmış"
-
-msgid "License"
-msgstr "Lisans"
-
-msgid "Illustration"
-msgstr "İllüstrasyon"
-
-msgid "This is a draft, don't publish it yet."
-msgstr "Bu bir taslak, henüz yayınlama."
-
-msgid "Update"
-msgstr "Güncelle"
-
-msgid "Update, or publish"
-msgstr "Güncelle, ya da yayınla"
-
-msgid "Publish your post"
-msgstr "Gönderinizi yayınlayın"
 
 msgid "Written by {0}"
 msgstr "{0} tarafından yazıldı"
@@ -811,11 +586,18 @@ msgstr "Bunu artık desteklemek istemiyorum"
 msgid "Boost"
 msgstr "Destekle"
 
-msgid "{0}Log in{1}, or {2}use your Fediverse account{3} to interact with this article"
-msgstr "{0}Giriş yaparak{1}, ya da {2}Fediverse hesabını kullanarak{3} bu makaleyle iletişime geç"
+msgid ""
+"{0}Log in{1}, or {2}use your Fediverse account{3} to interact with this "
+"article"
+msgstr ""
+"{0}Giriş yaparak{1}, ya da {2}Fediverse hesabını kullanarak{3} bu makaleyle "
+"iletişime geç"
 
 msgid "Comments"
 msgstr "Yorumlar"
+
+msgid "Content warning"
+msgstr "İçerik uyarısı"
 
 msgid "Your comment"
 msgstr "Yorumunuz"
@@ -829,32 +611,130 @@ msgstr "Henüz yorum yok. İlk tepki veren siz olun!"
 msgid "Are you sure?"
 msgstr "Emin misiniz?"
 
+msgid "Delete"
+msgstr "Sil"
+
 msgid "This article is still a draft. Only you and other authors can see it."
-msgstr "Bu makale hâlâ bir taslak. Yalnızca sen ve diğer yazarlar bunu görebilir."
+msgstr ""
+"Bu makale hâlâ bir taslak. Yalnızca sen ve diğer yazarlar bunu görebilir."
 
 msgid "Only you and other authors can edit this article."
 msgstr "Sadece sen ve diğer yazarlar bu makaleyi düzenleyebilir."
 
+msgid "Publish"
+msgstr "Yayınla"
+
 msgid "Edit"
 msgstr "Düzenle"
 
-msgid "I'm from this instance"
-msgstr "Ben bu oluşumdanım!"
+msgid "Classic editor (any changes will be lost)"
+msgstr "Klasik editör (bir değişiklik yaparsan kaydedilmeyecek)"
 
-msgid "Username, or email"
-msgstr "Kullanıcı adı veya e-posta"
+msgid "Title"
+msgstr "Başlık"
 
-msgid "Log in"
-msgstr "Oturum aç"
+msgid "Subtitle"
+msgstr "Altyazı"
 
-msgid "I'm from another instance"
-msgstr "Başka bir oluşumdanım ben!"
+msgid "Content"
+msgstr "İçerik"
 
-msgid "Continue to your instance"
-msgstr "Oluşumuna devam et"
+msgid "Markdown syntax is supported"
+msgstr "Markdown kullanabilirsin"
+
+msgid ""
+"You can upload media to your gallery, and then copy their Markdown code into "
+"your articles to insert them."
+msgstr ""
+"Galerine bir resim ekleyebilir, daha sonra makalene eklemek için resmin "
+"Markdown kodunu kopyalayabilirsin."
+
+msgid "Upload media"
+msgstr "Medyayı karşıya yükle"
+
+msgid "Tags, separated by commas"
+msgstr "Etiketler, virgül ile ayrılmış"
+
+msgid "License"
+msgstr "Lisans"
+
+msgid "Illustration"
+msgstr "İllüstrasyon"
+
+msgid "This is a draft, don't publish it yet."
+msgstr "Bu bir taslak, henüz yayınlama."
+
+msgid "Update"
+msgstr "Güncelle"
+
+msgid "Update, or publish"
+msgstr "Güncelle, ya da yayınla"
+
+msgid "Publish your post"
+msgstr "Gönderinizi yayınlayın"
+
+msgid "Invalid CSRF token"
+msgstr "Geçersiz CSRF belirteci"
+
+msgid ""
+"Something is wrong with your CSRF token. Make sure cookies are enabled in "
+"you browser, and try reloading this page. If you continue to see this error "
+"message, please report it."
+msgstr ""
+"CSRF belirtecinizle ilgili bir sorun var. Tarayıcınızda çerezlerin "
+"etkinleştirildiğinden emin olun ve bu sayfayı yeniden yüklemeyi deneyin. Bu "
+"hata mesajını görmeye devam ederseniz, lütfen bildirin."
+
+msgid "Internal server error"
+msgstr "İç sunucu hatası"
+
+msgid "Something broke on our side."
+msgstr "Bizim tarafımızda bir şeyler bozuldu."
+
+msgid "Sorry about that. If you think this is a bug, please report it."
+msgstr ""
+"Bunun için üzgünüz. Bunun bir hata olduğunu düşünüyorsanız, lütfen bildirin."
+
+msgid "You are not authorized."
+msgstr "Yetkiniz yok."
+
+msgid "Page not found"
+msgstr "Sayfa bulunamadı"
+
+msgid "We couldn't find this page."
+msgstr "Bu sayfayı bulamadık."
+
+msgid "The link that led you here may be broken."
+msgstr "Seni buraya getiren bağlantı bozuk olabilir."
+
+msgid "The content you sent can't be processed."
+msgstr "Gönderdiğiniz içerik işlenemiyor."
+
+msgid "Maybe it was too long."
+msgstr "Belki çok uzundu."
+
+msgid "Check your inbox!"
+msgstr "Gelen kutunuzu kontrol edin!"
+
+msgid ""
+"We sent a mail to the address you gave us, with a link to reset your "
+"password."
+msgstr ""
+"Bize verdiğiniz adrese, parola sıfırlama linki içeren bir e-posta gönderdik."
 
 msgid "Reset your password"
 msgstr "Parolanızı sıfırlayın"
+
+msgid "Send password reset link"
+msgstr "Parola sıfırlama linki gönder"
+
+msgid "This token has expired"
+msgstr ""
+
+msgid ""
+"Please start the process again by clicking <a href=\"/password-reset\">here</"
+"a>."
+msgstr ""
 
 msgid "New password"
 msgstr "Yeni parola"
@@ -865,32 +745,282 @@ msgstr "Doğrulama"
 msgid "Update password"
 msgstr "Parolayı güncelle"
 
-msgid "We sent a mail to the address you gave us, with a link to reset your password."
-msgstr "Bize verdiğiniz adrese, parola sıfırlama linki içeren bir e-posta gönderdik."
+msgid "Log in"
+msgstr "Oturum aç"
 
-msgid "Send password reset link"
-msgstr "Parola sıfırlama linki gönder"
+msgid "Username, or email"
+msgstr "Kullanıcı adı veya e-posta"
 
-msgid "This token has expired"
+msgid "Nothing to see here yet."
 msgstr ""
 
-msgid "Please start the process again by clicking <a href=\"/password-reset\">here</a>."
+msgid "I'm from this instance"
+msgstr "Ben bu oluşumdanım!"
+
+msgid "I'm from another instance"
+msgstr "Başka bir oluşumdanım ben!"
+
+msgid "Continue to your instance"
+msgstr "Oluşumuna devam et"
+
+msgid "Articles tagged \"{0}\""
+msgstr "\"{0}\" etiketine sahip makaleler"
+
+msgid "There are currently no articles with such a tag"
+msgstr "Öyle bir etikete sahip bir makale henüz yok"
+
+msgid "Upload"
+msgstr "Karşıya yükle"
+
+msgid "You don't have any media yet."
+msgstr "Henüz medyanız yok."
+
+msgid "Content warning: {0}"
+msgstr "İçerik uyarısı: {0}"
+
+msgid "Details"
+msgstr "Detaylar"
+
+msgid "Media details"
+msgstr "Medya detayları"
+
+msgid "Go back to the gallery"
+msgstr "Galeriye geri dön"
+
+msgid "Markdown syntax"
+msgstr "Markdown sözdizimi"
+
+msgid "Copy it into your articles, to insert this media:"
+msgstr "Bu medya ögesini makalelerine eklemek için, bunu kopyala:"
+
+msgid "Use as an avatar"
+msgstr "Avatar olarak kullan"
+
+msgid "Media upload"
+msgstr "Medya karşıya yükleme"
+
+msgid "Description"
+msgstr "Açıklama"
+
+msgid "Useful for visually impaired people, as well as licensing information"
+msgstr "Görme engelli kişiler ve lisanslama bilgileri için kullanışlıdır"
+
+msgid "Leave it empty, if none is needed"
+msgstr "Gerekmiyorsa boş bırakın"
+
+msgid "File"
+msgstr "Dosya"
+
+msgid "Send"
+msgstr "Gönder"
+
+msgid "What is Plume?"
+msgstr "Plume Nedir?"
+
+msgid "Plume is a decentralized blogging engine."
+msgstr "Plume merkezi olmayan bir internet günlüğü yazma motorudur."
+
+msgid "Authors can manage multiple blogs, each as its own website."
+msgstr "Yazarlar her biri farklı sitedeki birden çok günlüğü yönetebilirler."
+
+msgid ""
+"Articles are also visible on other Plume instances, and you can interact "
+"with them directly from other platforms like Mastodon."
+msgstr ""
+"Makaleler ayrıca diğer Plume oluşumlarında da görünür. Mastodon gibi "
+"platformlardan yazılarla doğrudan etkileşime geçebilirsin."
+
+msgid "About {0}"
+msgstr "{0} hakkında"
+
+msgid "Home to <em>{0}</em> people"
+msgstr "<em>{0}</em> kişinin evi"
+
+msgid "Who wrote <em>{0}</em> articles"
+msgstr "Makale yazan <em>{0}</em> yazar"
+
+msgid "Read the detailed rules"
+msgstr "Detaylı kuralları oku"
+
+msgid "Respond"
+msgstr "Yanıtla"
+
+msgid "Delete this comment"
+msgstr "Bu yorumu sil"
+
+msgid "None"
+msgstr "Resim ayarlanmamış"
+
+msgid "No description"
+msgstr "Açıklama yok"
+
+msgid "By {0}"
+msgstr "{0} tarafından"
+
+msgid "Draft"
+msgstr "Taslak"
+
+msgid "Runs Plume {0}"
+msgstr "Plume {0} kullanır"
+
+msgid "And are connected to <em>{0}</em> other instances"
+msgstr "Ve diğer <em>{0}</em> örneğe bağlı"
+
+msgid "Administred by"
+msgstr "Yönetenler"
+
+msgid "Administration of {0}"
+msgstr "{0} yönetimi"
+
+msgid "Unblock"
+msgstr "Engellemeyi kaldır"
+
+msgid "Block"
+msgstr "Engelle"
+
+msgid "Configuration"
+msgstr "Yapılandırma"
+
+msgid "Instances"
+msgstr "Örnekler"
+
+msgid "Users"
+msgstr "Kullanıcılar"
+
+msgid "Email blocklist"
 msgstr ""
 
-msgid "New Blog"
-msgstr "Yeni Günlük"
+msgid "Blocklisted Emails"
+msgstr ""
 
-msgid "Create a blog"
-msgstr "Bir günlük oluştur"
+msgid "Email address"
+msgstr ""
 
-msgid "Create blog"
-msgstr "Günlük oluştur"
+msgid ""
+"The email address you wish to block. In order to block domains, you can use "
+"globbing syntax, for example '*@example.com' blocks all addresses from "
+"example.com"
+msgstr ""
+
+msgid "Note"
+msgstr ""
+
+msgid "Notify the user?"
+msgstr ""
+
+msgid ""
+"Optional, shows a message to the user when they attempt to create an account "
+"with that address"
+msgstr ""
+
+msgid "Blocklisting notification"
+msgstr ""
+
+msgid ""
+"The message to be shown when the user attempts to create an account with "
+"this email address"
+msgstr ""
+
+msgid "Add blocklisted address"
+msgstr ""
+
+msgid "There are no blocked emails on your instance"
+msgstr ""
+
+msgid "Delete selected emails"
+msgstr ""
+
+msgid "Email address:"
+msgstr ""
+
+msgid "Blocklisted for:"
+msgstr ""
+
+msgid "Will notify them on account creation with this message:"
+msgstr ""
+
+msgid "The user will be silently prevented from making an account"
+msgstr ""
+
+#, fuzzy
+msgid "Search users"
+msgstr "Ara"
+
+msgid "Grant admin rights"
+msgstr ""
+
+msgid "Revoke admin rights"
+msgstr ""
+
+msgid "Grant moderator rights"
+msgstr ""
+
+msgid "Revoke moderator rights"
+msgstr ""
+
+msgid "Ban"
+msgstr "Yasakla"
+
+msgid "Run on selected users"
+msgstr ""
+
+msgid "Moderator"
+msgstr ""
+
+msgid "Welcome to {}"
+msgstr "{}'e hoş geldiniz"
+
+msgid "Name"
+msgstr "İsim"
+
+msgid "Allow anyone to register here"
+msgstr "Herkesin buraya kaydolmasına izin ver"
+
+msgid "Short description"
+msgstr "Kısa açıklama"
+
+msgid "Long description"
+msgstr "Uzun açıklama"
+
+msgid "Default article license"
+msgstr "Varsayılan makale lisansı"
+
+msgid "Save these settings"
+msgstr "Bu ayarları kaydet"
+
+msgid ""
+"If you are browsing this site as a visitor, no data about you is collected."
+msgstr ""
+"Bu siteye ziyaretçi olarak göz atıyorsanız, hakkınızda veri toplanmamaktadır."
+
+msgid ""
+"As a registered user, you have to provide your username (which does not have "
+"to be your real name), your functional email address and a password, in "
+"order to be able to log in, write articles and comment. The content you "
+"submit is stored until you delete it."
+msgstr ""
+"Kayıtlı bir kullanıcı olarak, giriş yapmak, makale yazmak ve yorum yapmak "
+"için bir kullanıcı adına (ki bu kullanıcı adının senin gerçek adın olması "
+"gerekmiyor), kullanabildiğin bir e-posta adresine ve bir şifreye ihtiyacın "
+"var. Girdiğin bilgiler sen hesabını silene dek depolanır."
+
+msgid ""
+"When you log in, we store two cookies, one to keep your session open, the "
+"second to prevent other people to act on your behalf. We don't store any "
+"other cookies."
+msgstr ""
+"Giriş yaptığınızda; biri oturumunuzu açık tutmak için, ikincisi başkalarının "
+"sizin adınıza hareket etmesini önlemek için iki çerez saklamaktayız. Başka "
+"çerez saklamıyoruz."
 
 msgid "Edit \"{}\""
 msgstr "Düzenle: \"{}\""
 
-msgid "You can upload images to your gallery, to use them as blog icons, or banners."
-msgstr "Günlük simgeleri veya manşeti olarak kullanmak için resimleri galerinize yükleyebilirsiniz."
+msgid ""
+"You can upload images to your gallery, to use them as blog icons, or banners."
+msgstr ""
+"Günlük simgeleri veya manşeti olarak kullanmak için resimleri galerinize "
+"yükleyebilirsiniz."
 
 msgid "Upload images"
 msgstr "Resimleri karşıya yükle"
@@ -927,41 +1057,63 @@ msgstr[1] "Bu günlükte {0} tane yazar bulunmaktadır: "
 msgid "No posts to see here yet."
 msgstr "Burada henüz görülecek gönderi yok."
 
-msgid "Nothing to see here yet."
+#, fuzzy
+msgid "Log"
+msgstr "Giriş Yap"
+
+msgid "Full log"
 msgstr ""
 
-msgid "None"
-msgstr "Resim ayarlanmamış"
+#, fuzzy
+msgid "No log entries to see here yet."
+msgstr "Burada henüz görülecek gönderi yok."
 
-msgid "No description"
-msgstr "Açıklama yok"
+msgid "New Blog"
+msgstr "Yeni Günlük"
 
-msgid "Respond"
-msgstr "Yanıtla"
+msgid "Create a blog"
+msgstr "Bir günlük oluştur"
 
-msgid "Delete this comment"
-msgstr "Bu yorumu sil"
+msgid "Create blog"
+msgstr "Günlük oluştur"
 
-msgid "What is Plume?"
-msgstr "Plume Nedir?"
+msgid "Email confirmation"
+msgstr ""
 
-msgid "Plume is a decentralized blogging engine."
-msgstr "Plume merkezi olmayan bir internet günlüğü yazma motorudur."
+msgid ""
+"An email will be sent to provided email. You can continue signing-up via the "
+"email."
+msgstr ""
 
-msgid "Authors can manage multiple blogs, each as its own website."
-msgstr "Yazarlar her biri farklı sitedeki birden çok günlüğü yönetebilirler."
+msgid "Registration"
+msgstr ""
 
-msgid "Articles are also visible on other Plume instances, and you can interact with them directly from other platforms like Mastodon."
-msgstr "Makaleler ayrıca diğer Plume oluşumlarında da görünür. Mastodon gibi platformlardan yazılarla doğrudan etkileşime geçebilirsin."
+msgid ""
+"We sent a mail to the address you gave us, with a link for registration."
+msgstr ""
 
-msgid "Read the detailed rules"
-msgstr "Detaylı kuralları oku"
+#, fuzzy
+msgid "Back to the log"
+msgstr "Galeriye geri dön"
 
-msgid "By {0}"
-msgstr "{0} tarafından"
+msgid "Log ⋅ {0}"
+msgstr ""
 
-msgid "Draft"
-msgstr "Taslak"
+msgid "Statement"
+msgstr ""
+
+msgid "A short update that points at the real content"
+msgstr ""
+
+msgid "URL"
+msgstr ""
+
+msgid "Link to a release, article, or other page"
+msgstr ""
+
+#, fuzzy
+msgid "Article"
+msgstr "Makaleler"
 
 msgid "Search result(s) for \"{0}\""
 msgstr "\"{0}\" için arama sonuçları"
@@ -1032,3 +1184,5 @@ msgstr "Bu lisans altında yayınlanan"
 msgid "Article license"
 msgstr "Makale lisansı"
 
+#~ msgid "View all"
+#~ msgstr "Hepsini görüntüle"

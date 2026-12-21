@@ -2,10 +2,9 @@ use plume_models::{db_conn::DbConn, notifications::*, users::User, Connection, P
 
 use crate::templates::Html;
 use gettext::Catalog;
-use rocket::http::hyper::header::{ETag, EntityTag};
-use rocket::http::{Method, Status};
+use rocket::http::{Header, Method, Status};
 use rocket::request::Request;
-use rocket::response::{self, content::Html as HtmlCt, Responder, Response};
+use rocket::response::{self, content::RawHtml, Responder, Response};
 use std::collections::{btree_map::BTreeMap, hash_map::DefaultHasher};
 use std::hash::Hasher;
 
@@ -52,11 +51,11 @@ impl IntoContext for (&DbConn, &PlumeRocket) {
 #[derive(Debug)]
 pub struct Ructe(pub Vec<u8>);
 
-impl<'r> Responder<'r> for Ructe {
-    fn respond_to(self, r: &Request<'_>) -> response::Result<'r> {
+impl<'r, 'o: 'r> Responder<'r, 'o> for Ructe {
+    fn respond_to(self, r: &'r Request<'_>) -> response::Result<'o> {
         //if method is not Get or page contain a form, no caching
         if r.method() != Method::Get || self.0.windows(6).any(|w| w == b"<form ") {
-            return HtmlCt(self.0).respond_to(r);
+            return RawHtml(self.0).respond_to(r);
         }
         let mut hasher = DefaultHasher::new();
         hasher.write(&self.0);
@@ -66,16 +65,18 @@ impl<'r> Responder<'r> for Ructe {
             // This check matches both weak and strong ETags
             // NGINX (and maybe other software) sometimes sends ETags with a
             // "W/" prefix, that we ignore here
-            .any(|s| s[1..s.len() - 1] == etag || s[3..s.len() - 1] == etag)
+            .any(|s| {
+                s.len() > 2
+                    && (&s[1..s.len() - 1] == etag || (s.len() > 4 && &s[3..s.len() - 1] == etag))
+            })
         {
             Response::build()
                 .status(Status::NotModified)
-                .header(ETag(EntityTag::strong(etag)))
+                .header(Header::new("ETag", format!("\"{}\"", etag)))
                 .ok()
         } else {
-            Response::build()
-                .merge(HtmlCt(self.0).respond_to(r)?)
-                .header(ETag(EntityTag::strong(etag)))
+            Response::build_from(RawHtml(self.0).respond_to(r)?)
+                .header(Header::new("ETag", format!("\"{}\"", etag)))
                 .ok()
         }
     }

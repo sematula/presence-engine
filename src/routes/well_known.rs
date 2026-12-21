@@ -1,12 +1,11 @@
 use rocket::http::ContentType;
-use rocket::response::Content;
-use webfinger::*;
+use ::webfinger::{Prefix, Resolver, ResolverError, Webfinger};
 
 use plume_models::{ap_url, blogs::Blog, db_conn::DbConn, users::User, CONFIG};
 
 #[get("/.well-known/nodeinfo")]
-pub fn nodeinfo() -> Content<String> {
-    Content(
+pub fn nodeinfo() -> (ContentType, String) {
+    (
         ContentType::new("application", "jrd+json"),
         json!({
             "links": [
@@ -61,12 +60,12 @@ impl Resolver<DbConn> for WebfingerResolver {
 }
 
 #[get("/.well-known/webfinger?<resource>")]
-pub fn webfinger(resource: String, conn: DbConn) -> Content<String> {
+pub fn webfinger(resource: String, conn: DbConn) -> (ContentType, String) {
     match WebfingerResolver::endpoint(resource, conn)
         .and_then(|wf| serde_json::to_string(&wf).map_err(|_| ResolverError::NotFound))
     {
-        Ok(wf) => Content(ContentType::new("application", "jrd+json"), wf),
-        Err(err) => Content(
+        Ok(wf) => (ContentType::new("application", "jrd+json"), wf),
+        Err(err) => (
             ContentType::new("text", "plain"),
             String::from(match err {
                 ResolverError::InvalidResource => {

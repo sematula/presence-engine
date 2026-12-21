@@ -45,6 +45,11 @@ msgstr "{0} povýšil/a váš článek."
 msgid "Your feed"
 msgstr "Vaše zdroje"
 
+# src/template_utils.rs:118
+#, fuzzy
+msgid "My feed"
+msgstr "Vaše zdroje"
+
 # src/template_utils.rs:119
 msgid "Local feed"
 msgstr "Místní zdroje"
@@ -126,8 +131,12 @@ msgid "Here is the link for registration: {0}"
 msgstr "Zde je odkaz k registraci: {0}"
 
 # src/routes/email_signups.rs:219
-msgid "Your account has been created. Now you just need to log in, before you can use it."
-msgstr "Váš účet byl vytvořen. Nyní se stačí jenom přihlásit, než ho budete moci používat."
+msgid ""
+"Your account has been created. Now you just need to log in, before you can "
+"use it."
+msgstr ""
+"Váš účet byl vytvořen. Nyní se stačí jenom přihlásit, než ho budete moci "
+"používat."
 
 # src/routes/instance.rs:117
 msgid "Instance settings have been saved."
@@ -169,6 +178,50 @@ msgstr "Hotovo."
 msgid "To like a post, you need to be logged in"
 msgstr "Pro oblíbení příspěvku musíte být přihlášen/a"
 
+# src/routes/posts.rs:147
+msgid "You are not an author of this blog."
+msgstr "Nejste autorem tohto blogu."
+
+msgid "You need to be logged in to write a log entry."
+msgstr ""
+
+# src/routes/posts.rs:126
+#, fuzzy
+msgid "To write a log entry, you need to be logged in"
+msgstr "K napsaní nového příspěvku musíte být přihlášeni"
+
+#, fuzzy
+msgid "New log entry"
+msgstr "Nový Blog"
+
+# src/routes/comments.rs:100
+#, fuzzy
+msgid "Your log entry has been published."
+msgstr "Váš komentář byl zveřejněn."
+
+# src/routes/likes.rs:58
+#, fuzzy
+msgid "To edit a log entry, you need to be logged in"
+msgstr "Pro oblíbení příspěvku musíte být přihlášen/a"
+
+msgid "Edit log entry"
+msgstr ""
+
+# src/routes/medias.rs:175
+#, fuzzy
+msgid "Your log entry has been updated."
+msgstr "Váš avatar byl aktualizován."
+
+# src/routes/blogs.rs:174
+#, fuzzy
+msgid "You are not allowed to delete this log entry."
+msgstr "Nemáte oprávnění zmazat tento blog."
+
+# src/routes/comments.rs:177
+#, fuzzy
+msgid "Your log entry has been deleted."
+msgstr "Váš komentář byl odstraněn."
+
 # src/routes/medias.rs:153
 msgid "Your media have been deleted."
 msgstr "Vaše média byla smazána."
@@ -196,10 +249,6 @@ msgstr "Tento příspěvek ještě není zveřejněn."
 # src/routes/posts.rs:126
 msgid "To write a new post, you need to be logged in"
 msgstr "K napsaní nového příspěvku musíte být přihlášeni"
-
-# src/routes/posts.rs:147
-msgid "You are not an author of this blog."
-msgstr "Nejste autorem tohto blogu."
 
 # src/routes/posts.rs:154
 msgid "New post"
@@ -234,12 +283,20 @@ msgid "Your article has been deleted."
 msgstr "Váš článek byl smazán."
 
 # src/routes/posts.rs:631
-msgid "It looks like the article you tried to delete doesn't exist. Maybe it is already gone?"
-msgstr "Zdá se, že článek, který jste se snažili smazat, neexistuje, možná je již pryč?"
+msgid ""
+"It looks like the article you tried to delete doesn't exist. Maybe it is "
+"already gone?"
+msgstr ""
+"Zdá se, že článek, který jste se snažili smazat, neexistuje, možná je již "
+"pryč?"
 
 # src/routes/posts.rs:673
-msgid "Couldn't obtain enough information about your account. Please make sure your username is correct."
-msgstr "Nemohli jsme zjistit dostatečné množství informací ohledne vašeho účtu. Prosím ověřte si, že vaše předzývka je správná."
+msgid ""
+"Couldn't obtain enough information about your account. Please make sure your "
+"username is correct."
+msgstr ""
+"Nemohli jsme zjistit dostatečné množství informací ohledne vašeho účtu. "
+"Prosím ověřte si, že vaše předzývka je správná."
 
 # src/routes/reshares.rs:58
 msgid "To reshare a post, you need to be logged in"
@@ -297,32 +354,64 @@ msgstr "Váš účet byl odstraněn."
 msgid "You can't delete someone else's account."
 msgstr "Nemůžete smazat účet někoho jiného."
 
+msgid "Your Dashboard"
+msgstr "Vaše nástěnka"
+
+msgid "Your Blogs"
+msgstr "Vaše Blogy"
+
+msgid "You don't have any blog yet. Create your own, or ask to join one."
+msgstr ""
+"Zatím nemáte žádný blog. Vytvořte si vlastní, nebo požádejte v nejakém o "
+"členství."
+
+msgid "Start a new blog"
+msgstr "Začít nový blog"
+
+msgid "Your Drafts"
+msgstr "Váše návrhy"
+
+msgid "Your media"
+msgstr "Vaše média"
+
+msgid "Go to your gallery"
+msgstr "Přejít do galerie"
+
+msgid "{0}'s subscriptions"
+msgstr "Odběry uživatele {0}"
+
+msgid "Articles"
+msgstr "Články"
+
+msgid "Subscribers"
+msgstr "Odběratelé"
+
+msgid "Subscriptions"
+msgstr "Odběry"
+
+msgid "{0}'s subscribers"
+msgstr "Odběratelé uživatele {0}"
+
+msgid "Latest articles"
+msgstr "Nejposlednejší články"
+
+msgid "Atom feed"
+msgstr "Atom kanál"
+
+msgid "Recently boosted"
+msgstr "Nedávno podpořené"
+
 msgid "Create your account"
 msgstr "Vytvořit váš účet"
 
 msgid "Create an account"
 msgstr "Vytvořit účet"
 
-msgid "Email"
-msgstr "Email"
-
-msgid "Email confirmation"
-msgstr "Potvrzení emailem"
-
-msgid "Apologies, but registrations are closed on this particular instance. You can, however, find a different one."
-msgstr "Omlouváme se, ale registrace je uzavřena na této konkrétní instanci. Můžete však najít jinou."
-
-msgid "Registration"
-msgstr "Registrace"
-
-msgid "Check your inbox!"
-msgstr "Zkontrolujte svou příchozí poštu!"
-
-msgid "We sent a mail to the address you gave us, with a link for registration."
-msgstr ""
-
 msgid "Username"
 msgstr "Uživatelské jméno"
+
+msgid "Email"
+msgstr "Email"
 
 msgid "Password"
 msgstr "Heslo"
@@ -330,59 +419,89 @@ msgstr "Heslo"
 msgid "Password confirmation"
 msgstr "Potvrzení hesla"
 
-msgid "Media upload"
-msgstr "Nahrávaní médií"
+msgid ""
+"Apologies, but registrations are closed on this particular instance. You "
+"can, however, find a different one."
+msgstr ""
+"Omlouváme se, ale registrace je uzavřena na této konkrétní instanci. Můžete "
+"však najít jinou."
 
-msgid "Description"
-msgstr "Popis"
+msgid "Edit your account"
+msgstr "Upravit váš účet"
 
-msgid "Useful for visually impaired people, as well as licensing information"
-msgstr "Užitečné pro zrakově postižené lidi a také pro informace o licencování"
+msgid "Your Profile"
+msgstr "Váš profil"
 
-msgid "Content warning"
-msgstr "Varování o obsahu"
+msgid ""
+"To change your avatar, upload it to your gallery and then select from there."
+msgstr ""
+"Chcete-li změnit svůj avatar, nahrejte ho do své galérie a pak ho odtud "
+"zvolte."
 
-msgid "Leave it empty, if none is needed"
-msgstr "Ponechte prázdne, pokud žádné není potřeba"
+msgid "Upload an avatar"
+msgstr "Nahrát avatara"
 
-msgid "File"
-msgstr "Soubor"
+msgid "Display name"
+msgstr "Zobrazované jméno"
 
-msgid "Send"
-msgstr "Odeslat"
+msgid "Summary"
+msgstr "Souhrn"
 
-msgid "Your media"
-msgstr "Vaše média"
+msgid "Theme"
+msgstr "Motiv"
 
-msgid "Upload"
-msgstr "Nahrát"
+msgid "Default theme"
+msgstr "Výchozí motiv"
 
-msgid "You don't have any media yet."
-msgstr "Zatím nemáte nahrané žádné média."
+msgid "Error while loading theme selector."
+msgstr ""
 
-msgid "Content warning: {0}"
-msgstr "Upozornení na obsah: {0}"
+msgid "Never load blogs custom themes"
+msgstr ""
 
-msgid "Delete"
-msgstr "Smazat"
+msgid "Update account"
+msgstr "Aktualizovat účet"
 
-msgid "Details"
-msgstr "Podrobnosti"
+msgid "Danger zone"
+msgstr "Nebezpečná zóna"
 
-msgid "Media details"
-msgstr "Podrobnosti média"
+msgid "Be very careful, any action taken here can't be cancelled."
+msgstr ""
+"Buďte velmi opatrný/á, jakákoliv zde provedená akce nemůže být zrušena."
 
-msgid "Go back to the gallery"
-msgstr "Přejít zpět do galerie"
+msgid "Delete your account"
+msgstr "Smazat váš účet"
 
-msgid "Markdown syntax"
-msgstr "Markdown syntaxe"
+msgid "Sorry, but as an admin, you can't leave your own instance."
+msgstr ""
+"Omlouváme se, ale jako administrátor nemůžete opustit svou vlastní instanci."
 
-msgid "Copy it into your articles, to insert this media:"
-msgstr "Pro vložení tohoto média zkopírujte tento kód do vašich článků:"
+msgid "Admin"
+msgstr "Správce"
 
-msgid "Use as an avatar"
-msgstr "Použít jak avatar"
+msgid "It is you"
+msgstr "To jste vy"
+
+msgid "Edit your profile"
+msgstr "Upravit profil"
+
+msgid "Open on {0}"
+msgstr "Otevřít na {0}"
+
+msgid "Unsubscribe"
+msgstr "Odhlásit se z odběru"
+
+msgid "Subscribe"
+msgstr "Přihlásit se k odběru"
+
+msgid "Follow {}"
+msgstr "Následovat {}"
+
+msgid "Log in to follow"
+msgstr "Pro následování se přihlášte"
+
+msgid "Enter your full username handle to follow"
+msgstr "Pro následovaní zadejte své úplné uživatelské jméno"
 
 msgid "Plume"
 msgstr "Plume"
@@ -420,6 +539,9 @@ msgstr "Zásady soukromí"
 msgid "Administration"
 msgstr "Správa"
 
+msgid "Moderation"
+msgstr ""
+
 msgid "Documentation"
 msgstr "Dokumentace"
 
@@ -429,306 +551,6 @@ msgstr "Zdrojový kód"
 msgid "Matrix room"
 msgstr "Matrix místnost"
 
-msgid "Admin"
-msgstr "Správce"
-
-msgid "It is you"
-msgstr "To jste vy"
-
-msgid "Edit your profile"
-msgstr "Upravit profil"
-
-msgid "Open on {0}"
-msgstr "Otevřít na {0}"
-
-msgid "Unsubscribe"
-msgstr "Odhlásit se z odběru"
-
-msgid "Subscribe"
-msgstr "Přihlásit se k odběru"
-
-msgid "Follow {}"
-msgstr "Následovat {}"
-
-msgid "Log in to follow"
-msgstr "Pro následování se přihlášte"
-
-msgid "Enter your full username handle to follow"
-msgstr "Pro následovaní zadejte své úplné uživatelské jméno"
-
-msgid "{0}'s subscribers"
-msgstr "Odběratelé uživatele {0}"
-
-msgid "Articles"
-msgstr "Články"
-
-msgid "Subscribers"
-msgstr "Odběratelé"
-
-msgid "Subscriptions"
-msgstr "Odběry"
-
-msgid "{0}'s subscriptions"
-msgstr "Odběry uživatele {0}"
-
-msgid "Your Dashboard"
-msgstr "Vaše nástěnka"
-
-msgid "Your Blogs"
-msgstr "Vaše Blogy"
-
-msgid "You don't have any blog yet. Create your own, or ask to join one."
-msgstr "Zatím nemáte žádný blog. Vytvořte si vlastní, nebo požádejte v nejakém o členství."
-
-msgid "Start a new blog"
-msgstr "Začít nový blog"
-
-msgid "Your Drafts"
-msgstr "Váše návrhy"
-
-msgid "Go to your gallery"
-msgstr "Přejít do galerie"
-
-msgid "Edit your account"
-msgstr "Upravit váš účet"
-
-msgid "Your Profile"
-msgstr "Váš profil"
-
-msgid "To change your avatar, upload it to your gallery and then select from there."
-msgstr "Chcete-li změnit svůj avatar, nahrejte ho do své galérie a pak ho odtud zvolte."
-
-msgid "Upload an avatar"
-msgstr "Nahrát avatara"
-
-msgid "Display name"
-msgstr "Zobrazované jméno"
-
-msgid "Summary"
-msgstr "Souhrn"
-
-msgid "Theme"
-msgstr "Motiv"
-
-msgid "Default theme"
-msgstr "Výchozí motiv"
-
-msgid "Error while loading theme selector."
-msgstr ""
-
-msgid "Never load blogs custom themes"
-msgstr ""
-
-msgid "Update account"
-msgstr "Aktualizovat účet"
-
-msgid "Danger zone"
-msgstr "Nebezpečná zóna"
-
-msgid "Be very careful, any action taken here can't be cancelled."
-msgstr "Buďte velmi opatrný/á, jakákoliv zde provedená akce nemůže být zrušena."
-
-msgid "Delete your account"
-msgstr "Smazat váš účet"
-
-msgid "Sorry, but as an admin, you can't leave your own instance."
-msgstr "Omlouváme se, ale jako administrátor nemůžete opustit svou vlastní instanci."
-
-msgid "Latest articles"
-msgstr "Nejposlednejší články"
-
-msgid "Atom feed"
-msgstr "Atom kanál"
-
-msgid "Recently boosted"
-msgstr "Nedávno podpořené"
-
-msgid "Articles tagged \"{0}\""
-msgstr "Články pod štítkem \"{0}\""
-
-msgid "There are currently no articles with such a tag"
-msgstr "Zatím tu nejsou žádné články s takovým štítkem"
-
-msgid "The content you sent can't be processed."
-msgstr "Obsah, který jste poslali, nelze zpracovat."
-
-msgid "Maybe it was too long."
-msgstr "Možná to bylo příliš dlouhé."
-
-msgid "Internal server error"
-msgstr "Vnitřní chyba serveru"
-
-msgid "Something broke on our side."
-msgstr "Neco se pokazilo na naší strane."
-
-msgid "Sorry about that. If you think this is a bug, please report it."
-msgstr "Omlouváme se. Pokud si myslíte, že jde o chybu, prosím nahlašte ji."
-
-msgid "Invalid CSRF token"
-msgstr "Neplatný CSRF token"
-
-msgid "Something is wrong with your CSRF token. Make sure cookies are enabled in you browser, and try reloading this page. If you continue to see this error message, please report it."
-msgstr "S vaším tokenem CSRF něco není v pořádku. Ujistěte se, že máte v prohlížeči povolené cookies a zkuste obnovit stránku. Pokud tuto chybovou zprávu budete nadále vidět, prosím nahlašte ji."
-
-msgid "You are not authorized."
-msgstr "Nemáte oprávnění."
-
-msgid "Page not found"
-msgstr "Stránka nenalezena"
-
-msgid "We couldn't find this page."
-msgstr "Tu stránku jsme nemohli najít."
-
-msgid "The link that led you here may be broken."
-msgstr "Odkaz, který vás sem přivedl je asi porušen."
-
-msgid "Users"
-msgstr "Uživatelé"
-
-msgid "Configuration"
-msgstr "Nastavení"
-
-msgid "Instances"
-msgstr "Instance"
-
-msgid "Email blocklist"
-msgstr ""
-
-msgid "Grant admin rights"
-msgstr ""
-
-msgid "Revoke admin rights"
-msgstr ""
-
-msgid "Grant moderator rights"
-msgstr ""
-
-msgid "Revoke moderator rights"
-msgstr ""
-
-msgid "Ban"
-msgstr "Zakázat"
-
-msgid "Run on selected users"
-msgstr ""
-
-msgid "Moderator"
-msgstr "Moderátor"
-
-msgid "Moderation"
-msgstr ""
-
-msgid "Home"
-msgstr "Domů"
-
-msgid "Administration of {0}"
-msgstr "Správa {0}"
-
-msgid "Unblock"
-msgstr "Odblokovat"
-
-msgid "Block"
-msgstr "Blokovat"
-
-msgid "Name"
-msgstr "Pojmenování"
-
-msgid "Allow anyone to register here"
-msgstr "Povolit komukoli se zde zaregistrovat"
-
-msgid "Short description"
-msgstr "Stručný popis"
-
-msgid "Markdown syntax is supported"
-msgstr "Markdown syntaxe je podporována"
-
-msgid "Long description"
-msgstr "Detailní popis"
-
-msgid "Default article license"
-msgstr "Výchozí licence článků"
-
-msgid "Save these settings"
-msgstr "Uložit tyhle nastavení"
-
-msgid "If you are browsing this site as a visitor, no data about you is collected."
-msgstr "Pokud si tuto stránku prohlížete jako návštěvník, žádné údaje o vás nejsou shromažďovány."
-
-msgid "As a registered user, you have to provide your username (which does not have to be your real name), your functional email address and a password, in order to be able to log in, write articles and comment. The content you submit is stored until you delete it."
-msgstr "Jako registrovaný uživatel musíte poskytnout uživatelské jméno (které nemusí být vaším skutečným jménem), funkční e-mailovou adresu a heslo, aby jste se mohl přihlásit, psát články a komentář."
-
-msgid "When you log in, we store two cookies, one to keep your session open, the second to prevent other people to act on your behalf. We don't store any other cookies."
-msgstr "Když se přihlásíte, ukládáme dvě cookies, jedno, aby bylo možné udržet vaše zasedání otevřené, druhé, aby se zabránilo jiným lidem jednat ve vašem jméně. Žádné další cookies neukládáme."
-
-msgid "Blocklisted Emails"
-msgstr ""
-
-msgid "Email address"
-msgstr "Emailová adresa"
-
-msgid "The email address you wish to block. In order to block domains, you can use globbing syntax, for example '*@example.com' blocks all addresses from example.com"
-msgstr ""
-
-msgid "Note"
-msgstr "Poznámka"
-
-msgid "Notify the user?"
-msgstr "Upozornit uživatele?"
-
-msgid "Optional, shows a message to the user when they attempt to create an account with that address"
-msgstr ""
-
-msgid "Blocklisting notification"
-msgstr ""
-
-msgid "The message to be shown when the user attempts to create an account with this email address"
-msgstr ""
-
-msgid "Add blocklisted address"
-msgstr ""
-
-msgid "There are no blocked emails on your instance"
-msgstr ""
-
-msgid "Delete selected emails"
-msgstr "Smazat vybrané emaily"
-
-msgid "Email address:"
-msgstr "Emailová adresa:"
-
-msgid "Blocklisted for:"
-msgstr "Blokováno pro:"
-
-msgid "Will notify them on account creation with this message:"
-msgstr ""
-
-msgid "The user will be silently prevented from making an account"
-msgstr ""
-
-msgid "Welcome to {}"
-msgstr "Vítejte na {}"
-
-msgid "View all"
-msgstr "Zobrazit všechny"
-
-msgid "About {0}"
-msgstr "O {0}"
-
-msgid "Runs Plume {0}"
-msgstr "Beží na Plume {0}"
-
-msgid "Home to <em>{0}</em> people"
-msgstr "Domov pro <em>{0}</em> lidí"
-
-msgid "Who wrote <em>{0}</em> articles"
-msgstr "Co napsali <em>{0}</em> článků"
-
-msgid "And are connected to <em>{0}</em> other instances"
-msgstr "A jsou napojeni na <em>{0}</em> dalších instancí"
-
-msgid "Administred by"
-msgstr "Správcem je"
-
 msgid "Interact with {}"
 msgstr "Interagujte s {}"
 
@@ -737,48 +559,6 @@ msgstr "Pro interakci se přihlaste"
 
 msgid "Enter your full username to interact"
 msgstr "Pro interakci zadejte své úplné uživatelské jméno"
-
-msgid "Publish"
-msgstr "Zveřejnit"
-
-msgid "Classic editor (any changes will be lost)"
-msgstr "Klasický editor (jakékoli změny budou ztraceny)"
-
-msgid "Title"
-msgstr "Nadpis"
-
-msgid "Subtitle"
-msgstr "Podtitul"
-
-msgid "Content"
-msgstr "Obsah"
-
-msgid "You can upload media to your gallery, and then copy their Markdown code into your articles to insert them."
-msgstr "Můžete nahrát média do své galerie, a pak zkopírovat jejich kód Markdown do vašich článků, pro vložení."
-
-msgid "Upload media"
-msgstr "Nahrát média"
-
-msgid "Tags, separated by commas"
-msgstr "Štítky, oddělené čárkami"
-
-msgid "License"
-msgstr "Licence"
-
-msgid "Illustration"
-msgstr "Ilustrace"
-
-msgid "This is a draft, don't publish it yet."
-msgstr "Tohle je koncept, ještě ho nezveřejňovat."
-
-msgid "Update"
-msgstr "Aktualizovat"
-
-msgid "Update, or publish"
-msgstr "Aktualizovat, nebo zveřejnit"
-
-msgid "Publish your post"
-msgstr "Zveřejnit váš příspěvek"
 
 msgid "Written by {0}"
 msgstr "Napsal/a {0}"
@@ -815,11 +595,18 @@ msgstr "Už to nechci dále boostovat"
 msgid "Boost"
 msgstr "Boostnout"
 
-msgid "{0}Log in{1}, or {2}use your Fediverse account{3} to interact with this article"
-msgstr "{0}Přihlasit se{1}, nebo {2}použít váš Fediverse účet{3} k interakci s tímto článkem"
+msgid ""
+"{0}Log in{1}, or {2}use your Fediverse account{3} to interact with this "
+"article"
+msgstr ""
+"{0}Přihlasit se{1}, nebo {2}použít váš Fediverse účet{3} k interakci s tímto "
+"článkem"
 
 msgid "Comments"
 msgstr "Komentáře"
+
+msgid "Content warning"
+msgstr "Varování o obsahu"
 
 msgid "Your comment"
 msgstr "Váš komentář"
@@ -833,32 +620,130 @@ msgstr "Zatím bez komentáře. Buďte první, kdo zareaguje!"
 msgid "Are you sure?"
 msgstr "Jste si jisti?"
 
+msgid "Delete"
+msgstr "Smazat"
+
 msgid "This article is still a draft. Only you and other authors can see it."
-msgstr "Tento článek je stále konceptem. Jenom vy, a další autoři ho mohou vidět."
+msgstr ""
+"Tento článek je stále konceptem. Jenom vy, a další autoři ho mohou vidět."
 
 msgid "Only you and other authors can edit this article."
 msgstr "Jenom vy, a další autoři mohou upravovat tento článek."
 
+msgid "Publish"
+msgstr "Zveřejnit"
+
 msgid "Edit"
 msgstr "Upravit"
 
-msgid "I'm from this instance"
-msgstr "Jsem z téhle instance"
+msgid "Classic editor (any changes will be lost)"
+msgstr "Klasický editor (jakékoli změny budou ztraceny)"
 
-msgid "Username, or email"
-msgstr "Uživatelské jméno, nebo email"
+msgid "Title"
+msgstr "Nadpis"
 
-msgid "Log in"
-msgstr "Přihlásit se"
+msgid "Subtitle"
+msgstr "Podtitul"
 
-msgid "I'm from another instance"
-msgstr "Jsem z jiné instance"
+msgid "Content"
+msgstr "Obsah"
 
-msgid "Continue to your instance"
-msgstr "Pokračujte na vaši instanci"
+msgid "Markdown syntax is supported"
+msgstr "Markdown syntaxe je podporována"
+
+msgid ""
+"You can upload media to your gallery, and then copy their Markdown code into "
+"your articles to insert them."
+msgstr ""
+"Můžete nahrát média do své galerie, a pak zkopírovat jejich kód Markdown do "
+"vašich článků, pro vložení."
+
+msgid "Upload media"
+msgstr "Nahrát média"
+
+msgid "Tags, separated by commas"
+msgstr "Štítky, oddělené čárkami"
+
+msgid "License"
+msgstr "Licence"
+
+msgid "Illustration"
+msgstr "Ilustrace"
+
+msgid "This is a draft, don't publish it yet."
+msgstr "Tohle je koncept, ještě ho nezveřejňovat."
+
+msgid "Update"
+msgstr "Aktualizovat"
+
+msgid "Update, or publish"
+msgstr "Aktualizovat, nebo zveřejnit"
+
+msgid "Publish your post"
+msgstr "Zveřejnit váš příspěvek"
+
+msgid "Invalid CSRF token"
+msgstr "Neplatný CSRF token"
+
+msgid ""
+"Something is wrong with your CSRF token. Make sure cookies are enabled in "
+"you browser, and try reloading this page. If you continue to see this error "
+"message, please report it."
+msgstr ""
+"S vaším tokenem CSRF něco není v pořádku. Ujistěte se, že máte v prohlížeči "
+"povolené cookies a zkuste obnovit stránku. Pokud tuto chybovou zprávu budete "
+"nadále vidět, prosím nahlašte ji."
+
+msgid "Internal server error"
+msgstr "Vnitřní chyba serveru"
+
+msgid "Something broke on our side."
+msgstr "Neco se pokazilo na naší strane."
+
+msgid "Sorry about that. If you think this is a bug, please report it."
+msgstr "Omlouváme se. Pokud si myslíte, že jde o chybu, prosím nahlašte ji."
+
+msgid "You are not authorized."
+msgstr "Nemáte oprávnění."
+
+msgid "Page not found"
+msgstr "Stránka nenalezena"
+
+msgid "We couldn't find this page."
+msgstr "Tu stránku jsme nemohli najít."
+
+msgid "The link that led you here may be broken."
+msgstr "Odkaz, který vás sem přivedl je asi porušen."
+
+msgid "The content you sent can't be processed."
+msgstr "Obsah, který jste poslali, nelze zpracovat."
+
+msgid "Maybe it was too long."
+msgstr "Možná to bylo příliš dlouhé."
+
+msgid "Check your inbox!"
+msgstr "Zkontrolujte svou příchozí poštu!"
+
+msgid ""
+"We sent a mail to the address you gave us, with a link to reset your "
+"password."
+msgstr ""
+"Zaslali jsme email na adresu, kterou jste nám dodali, s odkazem na obnovu "
+"vášho hesla."
 
 msgid "Reset your password"
 msgstr "Obnovte své heslo"
+
+msgid "Send password reset link"
+msgstr "Poslat odkaz na obnovení hesla"
+
+msgid "This token has expired"
+msgstr ""
+
+msgid ""
+"Please start the process again by clicking <a href=\"/password-reset\">here</"
+"a>."
+msgstr ""
 
 msgid "New password"
 msgstr "Nové heslo"
@@ -869,32 +754,282 @@ msgstr "Potvrzení"
 msgid "Update password"
 msgstr "Aktualizovat heslo"
 
-msgid "We sent a mail to the address you gave us, with a link to reset your password."
-msgstr "Zaslali jsme email na adresu, kterou jste nám dodali, s odkazem na obnovu vášho hesla."
+msgid "Log in"
+msgstr "Přihlásit se"
 
-msgid "Send password reset link"
-msgstr "Poslat odkaz na obnovení hesla"
+msgid "Username, or email"
+msgstr "Uživatelské jméno, nebo email"
 
-msgid "This token has expired"
+msgid "Nothing to see here yet."
 msgstr ""
 
-msgid "Please start the process again by clicking <a href=\"/password-reset\">here</a>."
+msgid "I'm from this instance"
+msgstr "Jsem z téhle instance"
+
+msgid "I'm from another instance"
+msgstr "Jsem z jiné instance"
+
+msgid "Continue to your instance"
+msgstr "Pokračujte na vaši instanci"
+
+msgid "Articles tagged \"{0}\""
+msgstr "Články pod štítkem \"{0}\""
+
+msgid "There are currently no articles with such a tag"
+msgstr "Zatím tu nejsou žádné články s takovým štítkem"
+
+msgid "Upload"
+msgstr "Nahrát"
+
+msgid "You don't have any media yet."
+msgstr "Zatím nemáte nahrané žádné média."
+
+msgid "Content warning: {0}"
+msgstr "Upozornení na obsah: {0}"
+
+msgid "Details"
+msgstr "Podrobnosti"
+
+msgid "Media details"
+msgstr "Podrobnosti média"
+
+msgid "Go back to the gallery"
+msgstr "Přejít zpět do galerie"
+
+msgid "Markdown syntax"
+msgstr "Markdown syntaxe"
+
+msgid "Copy it into your articles, to insert this media:"
+msgstr "Pro vložení tohoto média zkopírujte tento kód do vašich článků:"
+
+msgid "Use as an avatar"
+msgstr "Použít jak avatar"
+
+msgid "Media upload"
+msgstr "Nahrávaní médií"
+
+msgid "Description"
+msgstr "Popis"
+
+msgid "Useful for visually impaired people, as well as licensing information"
+msgstr "Užitečné pro zrakově postižené lidi a také pro informace o licencování"
+
+msgid "Leave it empty, if none is needed"
+msgstr "Ponechte prázdne, pokud žádné není potřeba"
+
+msgid "File"
+msgstr "Soubor"
+
+msgid "Send"
+msgstr "Odeslat"
+
+msgid "What is Plume?"
+msgstr "Co je Plume?"
+
+msgid "Plume is a decentralized blogging engine."
+msgstr "Plume je decentralizovaný blogování systém."
+
+msgid "Authors can manage multiple blogs, each as its own website."
+msgstr "Autoři mohou spravovat vícero blogů, každý jako svou vlastní stránku."
+
+msgid ""
+"Articles are also visible on other Plume instances, and you can interact "
+"with them directly from other platforms like Mastodon."
+msgstr ""
+"Články jsou viditelné také na ostatních Plume instancích, a můžete s nimi "
+"narábět přímo i v rámci jiných platforem, jako je Mastodon."
+
+msgid "About {0}"
+msgstr "O {0}"
+
+msgid "Home to <em>{0}</em> people"
+msgstr "Domov pro <em>{0}</em> lidí"
+
+msgid "Who wrote <em>{0}</em> articles"
+msgstr "Co napsali <em>{0}</em> článků"
+
+msgid "Read the detailed rules"
+msgstr "Přečtěte si podrobná pravidla"
+
+msgid "Respond"
+msgstr "Odpovědět"
+
+msgid "Delete this comment"
+msgstr "Odstranit tento komentář"
+
+msgid "None"
+msgstr "Žádné"
+
+msgid "No description"
+msgstr "Bez popisu"
+
+msgid "By {0}"
+msgstr "Od {0}"
+
+msgid "Draft"
+msgstr "Koncept"
+
+msgid "Runs Plume {0}"
+msgstr "Beží na Plume {0}"
+
+msgid "And are connected to <em>{0}</em> other instances"
+msgstr "A jsou napojeni na <em>{0}</em> dalších instancí"
+
+msgid "Administred by"
+msgstr "Správcem je"
+
+msgid "Administration of {0}"
+msgstr "Správa {0}"
+
+msgid "Unblock"
+msgstr "Odblokovat"
+
+msgid "Block"
+msgstr "Blokovat"
+
+msgid "Configuration"
+msgstr "Nastavení"
+
+msgid "Instances"
+msgstr "Instance"
+
+msgid "Users"
+msgstr "Uživatelé"
+
+msgid "Email blocklist"
 msgstr ""
 
-msgid "New Blog"
-msgstr "Nový Blog"
+msgid "Blocklisted Emails"
+msgstr ""
 
-msgid "Create a blog"
-msgstr "Vytvořit blog"
+msgid "Email address"
+msgstr "Emailová adresa"
 
-msgid "Create blog"
-msgstr "Vytvořit blog"
+msgid ""
+"The email address you wish to block. In order to block domains, you can use "
+"globbing syntax, for example '*@example.com' blocks all addresses from "
+"example.com"
+msgstr ""
+
+msgid "Note"
+msgstr "Poznámka"
+
+msgid "Notify the user?"
+msgstr "Upozornit uživatele?"
+
+msgid ""
+"Optional, shows a message to the user when they attempt to create an account "
+"with that address"
+msgstr ""
+
+msgid "Blocklisting notification"
+msgstr ""
+
+msgid ""
+"The message to be shown when the user attempts to create an account with "
+"this email address"
+msgstr ""
+
+msgid "Add blocklisted address"
+msgstr ""
+
+msgid "There are no blocked emails on your instance"
+msgstr ""
+
+msgid "Delete selected emails"
+msgstr "Smazat vybrané emaily"
+
+msgid "Email address:"
+msgstr "Emailová adresa:"
+
+msgid "Blocklisted for:"
+msgstr "Blokováno pro:"
+
+msgid "Will notify them on account creation with this message:"
+msgstr ""
+
+msgid "The user will be silently prevented from making an account"
+msgstr ""
+
+#, fuzzy
+msgid "Search users"
+msgstr "Hledat"
+
+msgid "Grant admin rights"
+msgstr ""
+
+msgid "Revoke admin rights"
+msgstr ""
+
+msgid "Grant moderator rights"
+msgstr ""
+
+msgid "Revoke moderator rights"
+msgstr ""
+
+msgid "Ban"
+msgstr "Zakázat"
+
+msgid "Run on selected users"
+msgstr ""
+
+msgid "Moderator"
+msgstr "Moderátor"
+
+msgid "Welcome to {}"
+msgstr "Vítejte na {}"
+
+msgid "Name"
+msgstr "Pojmenování"
+
+msgid "Allow anyone to register here"
+msgstr "Povolit komukoli se zde zaregistrovat"
+
+msgid "Short description"
+msgstr "Stručný popis"
+
+msgid "Long description"
+msgstr "Detailní popis"
+
+msgid "Default article license"
+msgstr "Výchozí licence článků"
+
+msgid "Save these settings"
+msgstr "Uložit tyhle nastavení"
+
+msgid ""
+"If you are browsing this site as a visitor, no data about you is collected."
+msgstr ""
+"Pokud si tuto stránku prohlížete jako návštěvník, žádné údaje o vás nejsou "
+"shromažďovány."
+
+msgid ""
+"As a registered user, you have to provide your username (which does not have "
+"to be your real name), your functional email address and a password, in "
+"order to be able to log in, write articles and comment. The content you "
+"submit is stored until you delete it."
+msgstr ""
+"Jako registrovaný uživatel musíte poskytnout uživatelské jméno (které nemusí "
+"být vaším skutečným jménem), funkční e-mailovou adresu a heslo, aby jste se "
+"mohl přihlásit, psát články a komentář."
+
+msgid ""
+"When you log in, we store two cookies, one to keep your session open, the "
+"second to prevent other people to act on your behalf. We don't store any "
+"other cookies."
+msgstr ""
+"Když se přihlásíte, ukládáme dvě cookies, jedno, aby bylo možné udržet vaše "
+"zasedání otevřené, druhé, aby se zabránilo jiným lidem jednat ve vašem "
+"jméně. Žádné další cookies neukládáme."
 
 msgid "Edit \"{}\""
 msgstr "Upravit \"{}\""
 
-msgid "You can upload images to your gallery, to use them as blog icons, or banners."
-msgstr "Můžete nahrát obrázky do své galerie, aby je šlo použít jako ikony blogu, nebo bannery."
+msgid ""
+"You can upload images to your gallery, to use them as blog icons, or banners."
+msgstr ""
+"Můžete nahrát obrázky do své galerie, aby je šlo použít jako ikony blogu, "
+"nebo bannery."
 
 msgid "Upload images"
 msgstr "Nahrát obrázky"
@@ -912,7 +1047,8 @@ msgid "Update blog"
 msgstr "Aktualizovat blog"
 
 msgid "Be very careful, any action taken here can't be reversed."
-msgstr "Buďte velmi opatrný/á, jakákoliv zde provedená akce nemůže být vrácena."
+msgstr ""
+"Buďte velmi opatrný/á, jakákoliv zde provedená akce nemůže být vrácena."
 
 msgid "Are you sure that you want to permanently delete this blog?"
 msgstr ""
@@ -933,41 +1069,63 @@ msgstr[3] "Tento blog má {0} autorů: "
 msgid "No posts to see here yet."
 msgstr "Ještě zde nejsou k vidění žádné příspěvky."
 
-msgid "Nothing to see here yet."
+#, fuzzy
+msgid "Log"
+msgstr "Přihlásit se"
+
+msgid "Full log"
 msgstr ""
 
-msgid "None"
-msgstr "Žádné"
+#, fuzzy
+msgid "No log entries to see here yet."
+msgstr "Ještě zde nejsou k vidění žádné příspěvky."
 
-msgid "No description"
-msgstr "Bez popisu"
+msgid "New Blog"
+msgstr "Nový Blog"
 
-msgid "Respond"
-msgstr "Odpovědět"
+msgid "Create a blog"
+msgstr "Vytvořit blog"
 
-msgid "Delete this comment"
-msgstr "Odstranit tento komentář"
+msgid "Create blog"
+msgstr "Vytvořit blog"
 
-msgid "What is Plume?"
-msgstr "Co je Plume?"
+msgid "Email confirmation"
+msgstr "Potvrzení emailem"
 
-msgid "Plume is a decentralized blogging engine."
-msgstr "Plume je decentralizovaný blogování systém."
+msgid ""
+"An email will be sent to provided email. You can continue signing-up via the "
+"email."
+msgstr ""
 
-msgid "Authors can manage multiple blogs, each as its own website."
-msgstr "Autoři mohou spravovat vícero blogů, každý jako svou vlastní stránku."
+msgid "Registration"
+msgstr "Registrace"
 
-msgid "Articles are also visible on other Plume instances, and you can interact with them directly from other platforms like Mastodon."
-msgstr "Články jsou viditelné také na ostatních Plume instancích, a můžete s nimi narábět přímo i v rámci jiných platforem, jako je Mastodon."
+msgid ""
+"We sent a mail to the address you gave us, with a link for registration."
+msgstr ""
 
-msgid "Read the detailed rules"
-msgstr "Přečtěte si podrobná pravidla"
+#, fuzzy
+msgid "Back to the log"
+msgstr "Přejít zpět do galerie"
 
-msgid "By {0}"
-msgstr "Od {0}"
+msgid "Log ⋅ {0}"
+msgstr ""
 
-msgid "Draft"
-msgstr "Koncept"
+msgid "Statement"
+msgstr ""
+
+msgid "A short update that points at the real content"
+msgstr ""
+
+msgid "URL"
+msgstr ""
+
+msgid "Link to a release, article, or other page"
+msgstr ""
+
+#, fuzzy
+msgid "Article"
+msgstr "Články"
 
 msgid "Search result(s) for \"{0}\""
 msgstr "Výsledky hledání pro \"{0}\""
@@ -1038,3 +1196,8 @@ msgstr "Zveřejněn pod touto licenci"
 msgid "Article license"
 msgstr "Licence článku"
 
+#~ msgid "Home"
+#~ msgstr "Domů"
+
+#~ msgid "View all"
+#~ msgstr "Zobrazit všechny"

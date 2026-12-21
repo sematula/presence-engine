@@ -21,9 +21,9 @@
       </header>
     </div>
     @if let Some(article) = article {
-	    <form id="plume-fallback-editor" class="new-post" method="post" action="@uri!(posts::update: blog = blog.actor_id, slug = &article.slug)" content-size="@content_len">
+	    <form id="plume-fallback-editor" class="new-post" method="post" action="@uri!(posts::update(blog = blog.actor_id, slug = &article.slug))" content-size="@content_len">
     } else {
-	    <form id="plume-fallback-editor" class="new-post" method="post" action="@uri!(posts::new: blog = blog.actor_id)" content-size="@content_len">
+	    <form id="plume-fallback-editor" class="new-post" method="post" action="@uri!(posts::new(blog = blog.actor_id))" content-size="@content_len">
     }
         @(Input::new("title", i18n!(ctx.1, "Title"))
             .default(&form.title)

@@ -1,13 +1,13 @@
 use crate::routes::RespondOrRedirect;
 use plume_models::lettre::Transport;
-use rocket::http::ext::IntoOwned;
+use rocket::http::{ext::IntoOwned, uri::Origin};
 use rocket::{
-    http::{uri::Uri, Cookie, Cookies, SameSite},
-    request::LenientForm,
+    http::{Cookie, CookieJar, SameSite},
+    form::Form,
     response::{Flash, Redirect},
     State,
 };
-use rocket_i18n::I18n;
+use plume_models::i18n::I18n;
 use std::{
     borrow::Cow,
     sync::{Arc, Mutex},
@@ -45,8 +45,8 @@ pub struct LoginForm {
 
 #[post("/login", data = "<form>")]
 pub fn create(
-    form: LenientForm<LoginForm>,
-    mut cookies: Cookies<'_>,
+    form: Form<LoginForm>,
+    cookies: &CookieJar<'_>,
     conn: DbConn,
     rockets: PlumeRocket,
 ) -> RespondOrRedirect {
@@ -71,9 +71,9 @@ pub fn create(
     };
 
     cookies.add_private(
-        Cookie::build(AUTH_COOKIE, user_id)
+        Cookie::build((AUTH_COOKIE, user_id))
             .same_site(SameSite::Lax)
-            .finish(),
+            .build(),
     );
     let destination = rockets
         .flash_msg
@@ -89,7 +89,7 @@ pub fn create(
         )
         .unwrap_or_else(|| "/".to_owned());
 
-    if let Ok(uri) = Uri::parse(&destination).map(IntoOwned::into_owned) {
+    if let Ok(uri) = Origin::parse(&destination).map(IntoOwned::into_owned) {
         Flash::success(
             Redirect::to(uri),
             i18n!(&rockets.intl.catalog, "You are now connected."),
@@ -107,7 +107,7 @@ pub fn create(
 }
 
 #[get("/logout")]
-pub fn delete(mut cookies: Cookies<'_>, intl: I18n) -> Flash<Redirect> {
+pub fn delete(cookies: &CookieJar<'_>, intl: I18n) -> Flash<Redirect> {
     if let Some(cookie) = cookies.get_private(AUTH_COOKIE) {
         cookies.remove_private(cookie);
     }
@@ -147,8 +147,8 @@ pub struct ResetForm {
 
 #[post("/password-reset", data = "<form>")]
 pub fn password_reset_request(
-    mail: State<'_, Arc<Mutex<Mailer>>>,
-    form: LenientForm<ResetForm>,
+    mail: &State<Arc<Mutex<Mailer>>>,
+    form: Form<ResetForm>,
     conn: DbConn,
     rockets: PlumeRocket,
 ) -> Ructe {
@@ -212,7 +212,7 @@ fn passwords_match(form: &NewPasswordForm) -> Result<(), ValidationError> {
 #[post("/password-reset/<token>", data = "<form>")]
 pub fn password_reset(
     token: String,
-    form: LenientForm<NewPasswordForm>,
+    form: Form<NewPasswordForm>,
     conn: DbConn,
     rockets: PlumeRocket,
 ) -> Result<Flash<Redirect>, Ructe> {
@@ -230,7 +230,7 @@ pub fn password_reset(
         .map_err(|err| password_reset_error_response(err, &conn, &rockets))?;
 
     Ok(Flash::success(
-        Redirect::to(uri!(new: m = _)),
+        Redirect::to(uri!(new(m = _))),
         i18n!(
             rockets.intl.catalog,
             "Your password was successfully reset."

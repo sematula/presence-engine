@@ -1,5 +1,5 @@
 use rocket::response::{Flash, Redirect};
-use rocket_i18n::I18n;
+use plume_models::i18n::I18n;
 
 use crate::routes::{errors::ErrorPage, Page};
 use crate::template_utils::{IntoContext, Ructe};
@@ -29,6 +29,6 @@ pub fn notifications_auth(i18n: I18n, page: Option<Page>) -> Flash<Redirect> {
             i18n.catalog,
             "To see your notifications, you need to be logged in"
         ),
-        uri!(notifications: page = page),
+        uri!(notifications(page = page)),
     )
 }

@@ -1,3 +1,4 @@
+use rocket::outcome::try_outcome;
 use crate::{
     ap_url, blocklisted_emails::BlocklistedEmail, blogs::Blog, comments::Comment, db_conn::DbConn,
     follows::Follow, instance::*, medias::Media, notifications::Notification,
@@ -39,7 +40,7 @@ use plume_common::{
 use riker::actors::{Publish, Tell};
 use rocket::{
     outcome::IntoOutcome,
-    request::{self, FromRequest, Request},
+    request::{self, FromRequest, Outcome, Request},
 };
 use std::{
     cmp::PartialEq,
@@ -933,17 +934,18 @@ impl User {
     }
 }
 
-impl<'a, 'r> FromRequest<'a, 'r> for User {
+#[rocket::async_trait]
+impl<'r> FromRequest<'r> for User {
     type Error = ();
 
-    fn from_request(request: &'a Request<'r>) -> request::Outcome<User, ()> {
-        let conn = request.guard::<DbConn>()?;
+    async fn from_request(request: &'r Request<'_>) -> request::Outcome<User, ()> {
+        let conn = try_outcome!(request.guard::<DbConn>().await);
         request
             .cookies()
             .get_private(AUTH_COOKIE)
             .and_then(|cookie| cookie.value().parse().ok())
             .and_then(|id| User::get(&conn, id).ok())
-            .or_forward(())
+            .or_forward(rocket::http::Status::Unauthorized)
     }
 }
 

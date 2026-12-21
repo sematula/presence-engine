@@ -1,8 +1,7 @@
 use plume_models::{self, api_tokens::ApiToken};
 use rocket::{
     http::Status,
-    request::{self, FromRequest, Request},
-    Outcome,
+    request::{FromRequest, Outcome, Request},
 };
 use std::marker::PhantomData;
 
@@ -35,23 +34,24 @@ impl Scope for plume_models::posts::Post {
 
 pub struct Authorization<A, S>(pub ApiToken, PhantomData<(A, S)>);
 
-impl<'a, 'r, A, S> FromRequest<'a, 'r> for Authorization<A, S>
+#[rocket::async_trait]
+impl<'r, A, S> FromRequest<'r> for Authorization<A, S>
 where
-    A: Action,
-    S: Scope,
+    A: Action + Send + Sync,
+    S: Scope + Send + Sync,
 {
     type Error = ();
 
-    fn from_request(request: &'a Request<'r>) -> request::Outcome<Authorization<A, S>, ()> {
-        request
-            .guard::<ApiToken>()
-            .map_failure(|_| (Status::Unauthorized, ()))
-            .and_then(|token| {
+    async fn from_request(request: &'r Request<'_>) -> Outcome<Authorization<A, S>, ()> {
+        match request.guard::<ApiToken>().await {
+            Outcome::Success(token) => {
                 if token.can(A::to_str(), S::to_str()) {
                     Outcome::Success(Authorization(token, PhantomData))
                 } else {
-                    Outcome::Failure((Status::Unauthorized, ()))
+                    Outcome::Error((Status::Unauthorized, ()))
                 }
-            })
+            }
+            _ => Outcome::Error((Status::Unauthorized, ())),
+        }
     }
 }

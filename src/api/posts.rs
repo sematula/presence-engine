@@ -1,5 +1,5 @@
 use chrono::NaiveDateTime;
-use rocket_contrib::json::Json;
+use rocket::serde::json::Json;
 
 use crate::api::{authorization::*, Api, ApiError};
 use plume_api::posts::*;

@@ -26,7 +26,7 @@
         <div>
             <p>@i18n!(ctx.1, "Administred by")</p>
             @avatar(ctx.0, &admin, Size::Small, false, ctx.1)
-            <p><a href="@uri!(user::details: name = &admin.fqn)">@admin.name()</a><small>@@@admin.fqn</small></p>
+            <p><a href="@uri!(user::details(name = &admin.fqn))">@admin.name()</a><small>@@@admin.fqn</small></p>
         </div>
         </section>
     </div>

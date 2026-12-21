@@ -45,6 +45,11 @@ msgstr "{0} compartilhou seu artigo."
 msgid "Your feed"
 msgstr "Seu feed"
 
+# src/template_utils.rs:118
+#, fuzzy
+msgid "My feed"
+msgstr "Seu feed"
+
 # src/template_utils.rs:119
 msgid "Local feed"
 msgstr "Feed local"
@@ -126,7 +131,9 @@ msgid "Here is the link for registration: {0}"
 msgstr ""
 
 # src/routes/email_signups.rs:219
-msgid "Your account has been created. Now you just need to log in, before you can use it."
+msgid ""
+"Your account has been created. Now you just need to log in, before you can "
+"use it."
 msgstr "Sua conta foi criada. Agora você só precisa entrar para poder usá-la."
 
 # src/routes/instance.rs:117
@@ -169,6 +176,50 @@ msgstr "Feito."
 msgid "To like a post, you need to be logged in"
 msgstr "Para curtir um artigo, você precisa entrar"
 
+# src/routes/posts.rs:147
+msgid "You are not an author of this blog."
+msgstr "Você não é um autor deste blog."
+
+msgid "You need to be logged in to write a log entry."
+msgstr ""
+
+# src/routes/posts.rs:126
+#, fuzzy
+msgid "To write a log entry, you need to be logged in"
+msgstr "Para escrever um novo artigo, você precisa entrar"
+
+#, fuzzy
+msgid "New log entry"
+msgstr "Novo Blog"
+
+# src/routes/comments.rs:100
+#, fuzzy
+msgid "Your log entry has been published."
+msgstr "Seu comentário foi publicado."
+
+# src/routes/likes.rs:58
+#, fuzzy
+msgid "To edit a log entry, you need to be logged in"
+msgstr "Para curtir um artigo, você precisa entrar"
+
+msgid "Edit log entry"
+msgstr ""
+
+# src/routes/medias.rs:175
+#, fuzzy
+msgid "Your log entry has been updated."
+msgstr "Sua imagem de perfil foi atualizada."
+
+# src/routes/blogs.rs:174
+#, fuzzy
+msgid "You are not allowed to delete this log entry."
+msgstr "Você não tem permissão para excluir este blog."
+
+# src/routes/comments.rs:177
+#, fuzzy
+msgid "Your log entry has been deleted."
+msgstr "Seu comentário foi excluído."
+
 # src/routes/medias.rs:153
 msgid "Your media have been deleted."
 msgstr "Sua mídia foi excluída."
@@ -196,10 +247,6 @@ msgstr "Este artigo ainda não foi publicado."
 # src/routes/posts.rs:126
 msgid "To write a new post, you need to be logged in"
 msgstr "Para escrever um novo artigo, você precisa entrar"
-
-# src/routes/posts.rs:147
-msgid "You are not an author of this blog."
-msgstr "Você não é um autor deste blog."
 
 # src/routes/posts.rs:154
 msgid "New post"
@@ -234,12 +281,20 @@ msgid "Your article has been deleted."
 msgstr "Seu artigo foi excluído."
 
 # src/routes/posts.rs:631
-msgid "It looks like the article you tried to delete doesn't exist. Maybe it is already gone?"
-msgstr "Parece que o artigo que você tentou excluir não existe. Talvez ele já tenha sido excluído?"
+msgid ""
+"It looks like the article you tried to delete doesn't exist. Maybe it is "
+"already gone?"
+msgstr ""
+"Parece que o artigo que você tentou excluir não existe. Talvez ele já tenha "
+"sido excluído?"
 
 # src/routes/posts.rs:673
-msgid "Couldn't obtain enough information about your account. Please make sure your username is correct."
-msgstr "Não foi possível obter informações sobre sua conta. Por favor, certifique-se de que seu nome de usuário completo está certo."
+msgid ""
+"Couldn't obtain enough information about your account. Please make sure your "
+"username is correct."
+msgstr ""
+"Não foi possível obter informações sobre sua conta. Por favor, certifique-se "
+"de que seu nome de usuário completo está certo."
 
 # src/routes/reshares.rs:58
 msgid "To reshare a post, you need to be logged in"
@@ -297,32 +352,62 @@ msgstr "Sua conta foi excluída."
 msgid "You can't delete someone else's account."
 msgstr "Você não pode excluir a conta de outra pessoa."
 
+msgid "Your Dashboard"
+msgstr "Seu Painel"
+
+msgid "Your Blogs"
+msgstr "Seus Blogs"
+
+msgid "You don't have any blog yet. Create your own, or ask to join one."
+msgstr "Você ainda não tem nenhum blog. Crie o seu ou entre em um."
+
+msgid "Start a new blog"
+msgstr "Criar um novo blog"
+
+msgid "Your Drafts"
+msgstr "Seus rascunhos"
+
+msgid "Your media"
+msgstr "Sua mídia"
+
+msgid "Go to your gallery"
+msgstr "Ir para a sua galeria"
+
+msgid "{0}'s subscriptions"
+msgstr "Inscrições de {0}"
+
+msgid "Articles"
+msgstr "Artigos"
+
+msgid "Subscribers"
+msgstr "Inscritos"
+
+msgid "Subscriptions"
+msgstr "Inscrições"
+
+msgid "{0}'s subscribers"
+msgstr "Inscritos de {0}"
+
+msgid "Latest articles"
+msgstr "Artigos recentes"
+
+msgid "Atom feed"
+msgstr "Feed Atom"
+
+msgid "Recently boosted"
+msgstr "Recentemente compartilhado"
+
 msgid "Create your account"
 msgstr "Criar sua conta"
 
 msgid "Create an account"
 msgstr "Criar uma conta"
 
-msgid "Email"
-msgstr "E-mail"
-
-msgid "Email confirmation"
-msgstr ""
-
-msgid "Apologies, but registrations are closed on this particular instance. You can, however, find a different one."
-msgstr "Desculpe, mas os registros estão fechados nesta instância. Você pode, no entanto, procurar outra."
-
-msgid "Registration"
-msgstr ""
-
-msgid "Check your inbox!"
-msgstr "Verifique sua caixa de entrada!"
-
-msgid "We sent a mail to the address you gave us, with a link for registration."
-msgstr ""
-
 msgid "Username"
 msgstr "Nome de usuário"
+
+msgid "Email"
+msgstr "E-mail"
 
 msgid "Password"
 msgstr "Senha"
@@ -330,59 +415,88 @@ msgstr "Senha"
 msgid "Password confirmation"
 msgstr "Confirmação de senha"
 
-msgid "Media upload"
-msgstr "Envio de mídia"
+msgid ""
+"Apologies, but registrations are closed on this particular instance. You "
+"can, however, find a different one."
+msgstr ""
+"Desculpe, mas os registros estão fechados nesta instância. Você pode, no "
+"entanto, procurar outra."
 
-msgid "Description"
-msgstr "Descrição"
+msgid "Edit your account"
+msgstr "Editar sua conta"
 
-msgid "Useful for visually impaired people, as well as licensing information"
-msgstr "Útil para pessoas com deficiência visual e para informações de licenciamento"
+msgid "Your Profile"
+msgstr "Seu Perfil"
 
-msgid "Content warning"
-msgstr "Alerta de conteúdo"
+msgid ""
+"To change your avatar, upload it to your gallery and then select from there."
+msgstr "Para mudar sua imagem de perfil, selecione uma nova na galeria."
 
-msgid "Leave it empty, if none is needed"
-msgstr "Deixe vazio se nenhum for necessário"
+msgid "Upload an avatar"
+msgstr "Enviar uma imagem de perfil"
 
-msgid "File"
-msgstr "Arquivo"
+msgid "Display name"
+msgstr "Nome de exibição"
 
-msgid "Send"
-msgstr "Enviar"
+msgid "Summary"
+msgstr "Resumo"
 
-msgid "Your media"
-msgstr "Sua mídia"
+msgid "Theme"
+msgstr " Tema"
 
-msgid "Upload"
-msgstr "Enviar"
+msgid "Default theme"
+msgstr "Tema padrão"
 
-msgid "You don't have any media yet."
-msgstr "Sem mídia."
+msgid "Error while loading theme selector."
+msgstr "Erro ao carregar o seletor de tema."
 
-msgid "Content warning: {0}"
-msgstr "Alerta de conteúdo: {0}"
+msgid "Never load blogs custom themes"
+msgstr "Nunca carregar temas personalizados de blogs"
 
-msgid "Delete"
-msgstr "Excluir"
+msgid "Update account"
+msgstr "Atualizar conta"
 
-msgid "Details"
-msgstr "Detalhes"
+msgid "Danger zone"
+msgstr "Zona de risco"
 
-msgid "Media details"
-msgstr "Detalhes da mídia"
+msgid "Be very careful, any action taken here can't be cancelled."
+msgstr ""
+"Tenha muito cuidado, qualquer ação tomada aqui não poderá ser desfeita."
 
-msgid "Go back to the gallery"
-msgstr "Voltar para a galeria"
+msgid "Delete your account"
+msgstr "Excluir sua conta"
 
-msgid "Markdown syntax"
-msgstr "Sintaxe Markdown"
+msgid "Sorry, but as an admin, you can't leave your own instance."
+msgstr ""
+"Desculpe, mas como administrador(a), você não pode sair da sua própria "
+"instância."
 
-msgid "Copy it into your articles, to insert this media:"
-msgstr "Para inserir esta mídia, copie isso para o artigo:"
+msgid "Admin"
+msgstr "Administrador"
 
-msgid "Use as an avatar"
-msgstr "Usar como imagem de perfil"
+msgid "It is you"
+msgstr "Este é você"
+
+msgid "Edit your profile"
+msgstr "Editar seu perfil"
+
+msgid "Open on {0}"
+msgstr "Abrir em {0}"
+
+msgid "Unsubscribe"
+msgstr "Cancelar inscrição"
+
+msgid "Subscribe"
+msgstr "Inscrever-se"
+
+msgid "Follow {}"
+msgstr "Seguir {}"
+
+msgid "Log in to follow"
+msgstr "Entre para seguir"
+
+msgid "Enter your full username handle to follow"
+msgstr "Digite seu nome de usuário completo para seguir"
 
 msgid "Plume"
 msgstr "Plume"
@@ -420,6 +534,9 @@ msgstr "Política de privacidade"
 msgid "Administration"
 msgstr "Administração"
 
+msgid "Moderation"
+msgstr "Moderação"
+
 msgid "Documentation"
 msgstr "Documentação"
 
@@ -429,306 +546,6 @@ msgstr "Código fonte"
 msgid "Matrix room"
 msgstr "Sala Matrix"
 
-msgid "Admin"
-msgstr "Administrador"
-
-msgid "It is you"
-msgstr "Este é você"
-
-msgid "Edit your profile"
-msgstr "Editar seu perfil"
-
-msgid "Open on {0}"
-msgstr "Abrir em {0}"
-
-msgid "Unsubscribe"
-msgstr "Cancelar inscrição"
-
-msgid "Subscribe"
-msgstr "Inscrever-se"
-
-msgid "Follow {}"
-msgstr "Seguir {}"
-
-msgid "Log in to follow"
-msgstr "Entre para seguir"
-
-msgid "Enter your full username handle to follow"
-msgstr "Digite seu nome de usuário completo para seguir"
-
-msgid "{0}'s subscribers"
-msgstr "Inscritos de {0}"
-
-msgid "Articles"
-msgstr "Artigos"
-
-msgid "Subscribers"
-msgstr "Inscritos"
-
-msgid "Subscriptions"
-msgstr "Inscrições"
-
-msgid "{0}'s subscriptions"
-msgstr "Inscrições de {0}"
-
-msgid "Your Dashboard"
-msgstr "Seu Painel"
-
-msgid "Your Blogs"
-msgstr "Seus Blogs"
-
-msgid "You don't have any blog yet. Create your own, or ask to join one."
-msgstr "Você ainda não tem nenhum blog. Crie o seu ou entre em um."
-
-msgid "Start a new blog"
-msgstr "Criar um novo blog"
-
-msgid "Your Drafts"
-msgstr "Seus rascunhos"
-
-msgid "Go to your gallery"
-msgstr "Ir para a sua galeria"
-
-msgid "Edit your account"
-msgstr "Editar sua conta"
-
-msgid "Your Profile"
-msgstr "Seu Perfil"
-
-msgid "To change your avatar, upload it to your gallery and then select from there."
-msgstr "Para mudar sua imagem de perfil, selecione uma nova na galeria."
-
-msgid "Upload an avatar"
-msgstr "Enviar uma imagem de perfil"
-
-msgid "Display name"
-msgstr "Nome de exibição"
-
-msgid "Summary"
-msgstr "Resumo"
-
-msgid "Theme"
-msgstr " Tema"
-
-msgid "Default theme"
-msgstr "Tema padrão"
-
-msgid "Error while loading theme selector."
-msgstr "Erro ao carregar o seletor de tema."
-
-msgid "Never load blogs custom themes"
-msgstr "Nunca carregar temas personalizados de blogs"
-
-msgid "Update account"
-msgstr "Atualizar conta"
-
-msgid "Danger zone"
-msgstr "Zona de risco"
-
-msgid "Be very careful, any action taken here can't be cancelled."
-msgstr "Tenha muito cuidado, qualquer ação tomada aqui não poderá ser desfeita."
-
-msgid "Delete your account"
-msgstr "Excluir sua conta"
-
-msgid "Sorry, but as an admin, you can't leave your own instance."
-msgstr "Desculpe, mas como administrador(a), você não pode sair da sua própria instância."
-
-msgid "Latest articles"
-msgstr "Artigos recentes"
-
-msgid "Atom feed"
-msgstr "Feed Atom"
-
-msgid "Recently boosted"
-msgstr "Recentemente compartilhado"
-
-msgid "Articles tagged \"{0}\""
-msgstr "Artigos com a tag \"{0}\""
-
-msgid "There are currently no articles with such a tag"
-msgstr "Não há artigos com a tag ainda"
-
-msgid "The content you sent can't be processed."
-msgstr "O conteúdo que você enviou não pôde ser processado."
-
-msgid "Maybe it was too long."
-msgstr "Talvez tenha sido longo demais."
-
-msgid "Internal server error"
-msgstr "Erro interno do servidor"
-
-msgid "Something broke on our side."
-msgstr "Algo deu errado aqui."
-
-msgid "Sorry about that. If you think this is a bug, please report it."
-msgstr "Desculpe por isso. Se você acha que é um bug, por favor, reporte-o."
-
-msgid "Invalid CSRF token"
-msgstr "Token CSRF inválido"
-
-msgid "Something is wrong with your CSRF token. Make sure cookies are enabled in you browser, and try reloading this page. If you continue to see this error message, please report it."
-msgstr "Algo está errado com seu token CSRF. Certifique-se de que os cookies estão habilitados no seu navegador e tente atualizar esta página. Se você continuar vendo esta mensagem de erro, por favor reporte-a."
-
-msgid "You are not authorized."
-msgstr "Você não tem permissão."
-
-msgid "Page not found"
-msgstr "Página não encontrada"
-
-msgid "We couldn't find this page."
-msgstr "Não foi possível encontrar esta página."
-
-msgid "The link that led you here may be broken."
-msgstr "O link que você usou pode estar quebrado."
-
-msgid "Users"
-msgstr "Usuários"
-
-msgid "Configuration"
-msgstr "Configuração"
-
-msgid "Instances"
-msgstr "Instâncias"
-
-msgid "Email blocklist"
-msgstr "Lista de bloqueio de e-mails"
-
-msgid "Grant admin rights"
-msgstr "Conceder permissão de administração"
-
-msgid "Revoke admin rights"
-msgstr "Revogar permissão de administração"
-
-msgid "Grant moderator rights"
-msgstr "Conceder permissão de moderação"
-
-msgid "Revoke moderator rights"
-msgstr "Revogar permissão de moderação"
-
-msgid "Ban"
-msgstr "Banir"
-
-msgid "Run on selected users"
-msgstr "Executar em usuários selecionados"
-
-msgid "Moderator"
-msgstr "Moderador(a)"
-
-msgid "Moderation"
-msgstr "Moderação"
-
-msgid "Home"
-msgstr "Página Inicial"
-
-msgid "Administration of {0}"
-msgstr "Administração de {0}"
-
-msgid "Unblock"
-msgstr "Desbloquear"
-
-msgid "Block"
-msgstr "Bloquear"
-
-msgid "Name"
-msgstr "Nome"
-
-msgid "Allow anyone to register here"
-msgstr "Permitir que qualquer um se registre aqui"
-
-msgid "Short description"
-msgstr "Descrição breve"
-
-msgid "Markdown syntax is supported"
-msgstr "Suporta sintaxe Markdown"
-
-msgid "Long description"
-msgstr "Descrição longa"
-
-msgid "Default article license"
-msgstr "Licença padrão do artigo"
-
-msgid "Save these settings"
-msgstr "Salvar estas configurações"
-
-msgid "If you are browsing this site as a visitor, no data about you is collected."
-msgstr "Se você está navegando neste site como um visitante, nenhum dado sobre você é coletado."
-
-msgid "As a registered user, you have to provide your username (which does not have to be your real name), your functional email address and a password, in order to be able to log in, write articles and comment. The content you submit is stored until you delete it."
-msgstr "Como usuário registrado, você deve fornecer seu nome de usuário (que não precisa ser seu nome real), seu endereço de e-mail funcional e uma senha, para poder entrar, escrever artigos e comentários. O conteúdo que você enviar é armazenado até que você o exclua."
-
-msgid "When you log in, we store two cookies, one to keep your session open, the second to prevent other people to act on your behalf. We don't store any other cookies."
-msgstr "Quando você entra, armazenamos dois cookies, um para manter a sua sessão aberta e o outro para impedir outras pessoas de agirem em seu nome. Não armazenamos nenhum outro cookies."
-
-msgid "Blocklisted Emails"
-msgstr "E-mails Bloqueados"
-
-msgid "Email address"
-msgstr "Endereço de e-mail"
-
-msgid "The email address you wish to block. In order to block domains, you can use globbing syntax, for example '*@example.com' blocks all addresses from example.com"
-msgstr "O endereço de e-mail que você deseja bloquear. Para bloquear domínios, você pode usar sintaxe global, por exemplo, '*@exemplo.com' bloqueia todos os endereços de exemplo.com"
-
-msgid "Note"
-msgstr "Nota"
-
-msgid "Notify the user?"
-msgstr "Notificar o usuário?"
-
-msgid "Optional, shows a message to the user when they attempt to create an account with that address"
-msgstr "Opcional, mostra uma mensagem para o usuário quando ele tenta criar uma conta com este endereço de e-mail"
-
-msgid "Blocklisting notification"
-msgstr "Notificação de bloqueio"
-
-msgid "The message to be shown when the user attempts to create an account with this email address"
-msgstr "A mensagem a ser mostrada quando o usuário tenta criar uma conta com este endereço de e-mail"
-
-msgid "Add blocklisted address"
-msgstr "Adicionar endereço bloqueado"
-
-msgid "There are no blocked emails on your instance"
-msgstr "Não há e-mails bloqueados na sua instância"
-
-msgid "Delete selected emails"
-msgstr "Excluir email(s) selecionado(s)"
-
-msgid "Email address:"
-msgstr "E-mail:"
-
-msgid "Blocklisted for:"
-msgstr "Bloqueado por:"
-
-msgid "Will notify them on account creation with this message:"
-msgstr "Irá notificá-los na criação da conta com esta mensagem:"
-
-msgid "The user will be silently prevented from making an account"
-msgstr "O usuário será impedido de criar uma conta silenciosamente"
-
-msgid "Welcome to {}"
-msgstr "Boas vindas ao {}"
-
-msgid "View all"
-msgstr "Ver tudo"
-
-msgid "About {0}"
-msgstr "Sobre {0}"
-
-msgid "Runs Plume {0}"
-msgstr "Roda Plume {0}"
-
-msgid "Home to <em>{0}</em> people"
-msgstr "Lar de <em>{0}</em> usuários"
-
-msgid "Who wrote <em>{0}</em> articles"
-msgstr "Que escreveu <em>{0}</em> artigos"
-
-msgid "And are connected to <em>{0}</em> other instances"
-msgstr "E federa com <em>{0}</em> outras instâncias"
-
-msgid "Administred by"
-msgstr "Administrado por"
-
 msgid "Interact with {}"
 msgstr "Interagir com {}"
 
@@ -737,48 +554,6 @@ msgstr "Entre para interagir"
 
 msgid "Enter your full username to interact"
 msgstr "Digite seu nome de usuário completo para interagir"
-
-msgid "Publish"
-msgstr "Publicar"
-
-msgid "Classic editor (any changes will be lost)"
-msgstr "Editor clássico (quaisquer alterações serão perdidas)"
-
-msgid "Title"
-msgstr "Título"
-
-msgid "Subtitle"
-msgstr "Subtítulo"
-
-msgid "Content"
-msgstr "Conteúdo"
-
-msgid "You can upload media to your gallery, and then copy their Markdown code into your articles to insert them."
-msgstr "Você pode enviar mídia da sua galeria e inserí-la no artigo usando o código Markdown."
-
-msgid "Upload media"
-msgstr "Enviar mídia"
-
-msgid "Tags, separated by commas"
-msgstr "Tags, separadas por vírgulas"
-
-msgid "License"
-msgstr "Licença"
-
-msgid "Illustration"
-msgstr "Ilustração"
-
-msgid "This is a draft, don't publish it yet."
-msgstr "É um rascunho, não publique ainda."
-
-msgid "Update"
-msgstr "Atualizar"
-
-msgid "Update, or publish"
-msgstr "Atualizar ou publicar"
-
-msgid "Publish your post"
-msgstr "Publicar seu artigo"
 
 msgid "Written by {0}"
 msgstr "Escrito por {0}"
@@ -811,11 +586,18 @@ msgstr "Não quero mais compartilhar isso"
 msgid "Boost"
 msgstr "Compartilhar"
 
-msgid "{0}Log in{1}, or {2}use your Fediverse account{3} to interact with this article"
-msgstr "{0}Entrar{1}, ou {2}usar sua conta do Fediverso{3} para interagir com este artigo"
+msgid ""
+"{0}Log in{1}, or {2}use your Fediverse account{3} to interact with this "
+"article"
+msgstr ""
+"{0}Entrar{1}, ou {2}usar sua conta do Fediverso{3} para interagir com este "
+"artigo"
 
 msgid "Comments"
 msgstr "Comentários"
+
+msgid "Content warning"
+msgstr "Alerta de conteúdo"
 
 msgid "Your comment"
 msgstr "Seu comentário"
@@ -829,32 +611,130 @@ msgstr "Sem comentários ainda. Seja o primeiro!"
 msgid "Are you sure?"
 msgstr "Você tem certeza?"
 
+msgid "Delete"
+msgstr "Excluir"
+
 msgid "This article is still a draft. Only you and other authors can see it."
-msgstr "Este artigo ainda é um rascunho. Apenas você e outros autores podem vê-lo."
+msgstr ""
+"Este artigo ainda é um rascunho. Apenas você e outros autores podem vê-lo."
 
 msgid "Only you and other authors can edit this article."
 msgstr "Apenas você e outros autores podem editar este artigo."
 
+msgid "Publish"
+msgstr "Publicar"
+
 msgid "Edit"
 msgstr "Editar"
 
-msgid "I'm from this instance"
-msgstr "Eu sou dessa instância"
+msgid "Classic editor (any changes will be lost)"
+msgstr "Editor clássico (quaisquer alterações serão perdidas)"
 
-msgid "Username, or email"
-msgstr "Nome de usuário ou e-mail"
+msgid "Title"
+msgstr "Título"
 
-msgid "Log in"
-msgstr "Entrar"
+msgid "Subtitle"
+msgstr "Subtítulo"
 
-msgid "I'm from another instance"
-msgstr "Eu sou de outra instância"
+msgid "Content"
+msgstr "Conteúdo"
 
-msgid "Continue to your instance"
-msgstr "Continuar para sua instância"
+msgid "Markdown syntax is supported"
+msgstr "Suporta sintaxe Markdown"
+
+msgid ""
+"You can upload media to your gallery, and then copy their Markdown code into "
+"your articles to insert them."
+msgstr ""
+"Você pode enviar mídia da sua galeria e inserí-la no artigo usando o código "
+"Markdown."
+
+msgid "Upload media"
+msgstr "Enviar mídia"
+
+msgid "Tags, separated by commas"
+msgstr "Tags, separadas por vírgulas"
+
+msgid "License"
+msgstr "Licença"
+
+msgid "Illustration"
+msgstr "Ilustração"
+
+msgid "This is a draft, don't publish it yet."
+msgstr "É um rascunho, não publique ainda."
+
+msgid "Update"
+msgstr "Atualizar"
+
+msgid "Update, or publish"
+msgstr "Atualizar ou publicar"
+
+msgid "Publish your post"
+msgstr "Publicar seu artigo"
+
+msgid "Invalid CSRF token"
+msgstr "Token CSRF inválido"
+
+msgid ""
+"Something is wrong with your CSRF token. Make sure cookies are enabled in "
+"you browser, and try reloading this page. If you continue to see this error "
+"message, please report it."
+msgstr ""
+"Algo está errado com seu token CSRF. Certifique-se de que os cookies estão "
+"habilitados no seu navegador e tente atualizar esta página. Se você "
+"continuar vendo esta mensagem de erro, por favor reporte-a."
+
+msgid "Internal server error"
+msgstr "Erro interno do servidor"
+
+msgid "Something broke on our side."
+msgstr "Algo deu errado aqui."
+
+msgid "Sorry about that. If you think this is a bug, please report it."
+msgstr "Desculpe por isso. Se você acha que é um bug, por favor, reporte-o."
+
+msgid "You are not authorized."
+msgstr "Você não tem permissão."
+
+msgid "Page not found"
+msgstr "Página não encontrada"
+
+msgid "We couldn't find this page."
+msgstr "Não foi possível encontrar esta página."
+
+msgid "The link that led you here may be broken."
+msgstr "O link que você usou pode estar quebrado."
+
+msgid "The content you sent can't be processed."
+msgstr "O conteúdo que você enviou não pôde ser processado."
+
+msgid "Maybe it was too long."
+msgstr "Talvez tenha sido longo demais."
+
+msgid "Check your inbox!"
+msgstr "Verifique sua caixa de entrada!"
+
+msgid ""
+"We sent a mail to the address you gave us, with a link to reset your "
+"password."
+msgstr "Enviamos para você um e-mail com um link para redefinir sua senha."
 
 msgid "Reset your password"
 msgstr "Redefinir sua senha"
+
+msgid "Send password reset link"
+msgstr "Enviar link para redefinir senha"
+
+msgid "This token has expired"
+msgstr "Este token expirou"
+
+msgid ""
+"Please start the process again by clicking <a href=\"/password-reset\">here</"
+"a>."
+msgstr ""
+"Por favor, inicie o processo novamente clicando em <a href=\"/password-"
+"reset\">aqui</a>."
 
 msgid "New password"
 msgstr "Nova senha"
@@ -865,32 +745,291 @@ msgstr "Confirmação"
 msgid "Update password"
 msgstr "Atualizar senha"
 
-msgid "We sent a mail to the address you gave us, with a link to reset your password."
-msgstr "Enviamos para você um e-mail com um link para redefinir sua senha."
+msgid "Log in"
+msgstr "Entrar"
 
-msgid "Send password reset link"
-msgstr "Enviar link para redefinir senha"
+msgid "Username, or email"
+msgstr "Nome de usuário ou e-mail"
 
-msgid "This token has expired"
-msgstr "Este token expirou"
+msgid "Nothing to see here yet."
+msgstr "Nada para ver aqui ainda."
 
-msgid "Please start the process again by clicking <a href=\"/password-reset\">here</a>."
-msgstr "Por favor, inicie o processo novamente clicando em <a href=\"/password-reset\">aqui</a>."
+msgid "I'm from this instance"
+msgstr "Eu sou dessa instância"
 
-msgid "New Blog"
-msgstr "Novo Blog"
+msgid "I'm from another instance"
+msgstr "Eu sou de outra instância"
 
-msgid "Create a blog"
-msgstr "Criar um blog"
+msgid "Continue to your instance"
+msgstr "Continuar para sua instância"
 
-msgid "Create blog"
-msgstr "Criar blog"
+msgid "Articles tagged \"{0}\""
+msgstr "Artigos com a tag \"{0}\""
+
+msgid "There are currently no articles with such a tag"
+msgstr "Não há artigos com a tag ainda"
+
+msgid "Upload"
+msgstr "Enviar"
+
+msgid "You don't have any media yet."
+msgstr "Sem mídia."
+
+msgid "Content warning: {0}"
+msgstr "Alerta de conteúdo: {0}"
+
+msgid "Details"
+msgstr "Detalhes"
+
+msgid "Media details"
+msgstr "Detalhes da mídia"
+
+msgid "Go back to the gallery"
+msgstr "Voltar para a galeria"
+
+msgid "Markdown syntax"
+msgstr "Sintaxe Markdown"
+
+msgid "Copy it into your articles, to insert this media:"
+msgstr "Para inserir esta mídia, copie isso para o artigo:"
+
+msgid "Use as an avatar"
+msgstr "Usar como imagem de perfil"
+
+msgid "Media upload"
+msgstr "Envio de mídia"
+
+msgid "Description"
+msgstr "Descrição"
+
+msgid "Useful for visually impaired people, as well as licensing information"
+msgstr ""
+"Útil para pessoas com deficiência visual e para informações de licenciamento"
+
+msgid "Leave it empty, if none is needed"
+msgstr "Deixe vazio se nenhum for necessário"
+
+msgid "File"
+msgstr "Arquivo"
+
+msgid "Send"
+msgstr "Enviar"
+
+msgid "What is Plume?"
+msgstr "O que é Plume?"
+
+msgid "Plume is a decentralized blogging engine."
+msgstr "Plume é um motor de blogs descentralizado."
+
+msgid "Authors can manage multiple blogs, each as its own website."
+msgstr "Autores podem gerenciar vários blogs, cada um como seu próprio site."
+
+msgid ""
+"Articles are also visible on other Plume instances, and you can interact "
+"with them directly from other platforms like Mastodon."
+msgstr ""
+"Os artigos também são visíveis em outras instâncias Plume, e você pode "
+"interagir com elas diretamente de outras plataformas como o Mastodon."
+
+msgid "About {0}"
+msgstr "Sobre {0}"
+
+msgid "Home to <em>{0}</em> people"
+msgstr "Lar de <em>{0}</em> usuários"
+
+msgid "Who wrote <em>{0}</em> articles"
+msgstr "Que escreveu <em>{0}</em> artigos"
+
+msgid "Read the detailed rules"
+msgstr "Leia as regras detalhadas"
+
+msgid "Respond"
+msgstr "Responder"
+
+msgid "Delete this comment"
+msgstr "Excluir este comentário"
+
+msgid "None"
+msgstr "Nenhum"
+
+msgid "No description"
+msgstr "Sem descrição"
+
+msgid "By {0}"
+msgstr "Por {0}"
+
+msgid "Draft"
+msgstr "Rascunho"
+
+msgid "Runs Plume {0}"
+msgstr "Roda Plume {0}"
+
+msgid "And are connected to <em>{0}</em> other instances"
+msgstr "E federa com <em>{0}</em> outras instâncias"
+
+msgid "Administred by"
+msgstr "Administrado por"
+
+msgid "Administration of {0}"
+msgstr "Administração de {0}"
+
+msgid "Unblock"
+msgstr "Desbloquear"
+
+msgid "Block"
+msgstr "Bloquear"
+
+msgid "Configuration"
+msgstr "Configuração"
+
+msgid "Instances"
+msgstr "Instâncias"
+
+msgid "Users"
+msgstr "Usuários"
+
+msgid "Email blocklist"
+msgstr "Lista de bloqueio de e-mails"
+
+msgid "Blocklisted Emails"
+msgstr "E-mails Bloqueados"
+
+msgid "Email address"
+msgstr "Endereço de e-mail"
+
+msgid ""
+"The email address you wish to block. In order to block domains, you can use "
+"globbing syntax, for example '*@example.com' blocks all addresses from "
+"example.com"
+msgstr ""
+"O endereço de e-mail que você deseja bloquear. Para bloquear domínios, você "
+"pode usar sintaxe global, por exemplo, '*@exemplo.com' bloqueia todos os "
+"endereços de exemplo.com"
+
+msgid "Note"
+msgstr "Nota"
+
+msgid "Notify the user?"
+msgstr "Notificar o usuário?"
+
+msgid ""
+"Optional, shows a message to the user when they attempt to create an account "
+"with that address"
+msgstr ""
+"Opcional, mostra uma mensagem para o usuário quando ele tenta criar uma "
+"conta com este endereço de e-mail"
+
+msgid "Blocklisting notification"
+msgstr "Notificação de bloqueio"
+
+msgid ""
+"The message to be shown when the user attempts to create an account with "
+"this email address"
+msgstr ""
+"A mensagem a ser mostrada quando o usuário tenta criar uma conta com este "
+"endereço de e-mail"
+
+msgid "Add blocklisted address"
+msgstr "Adicionar endereço bloqueado"
+
+msgid "There are no blocked emails on your instance"
+msgstr "Não há e-mails bloqueados na sua instância"
+
+msgid "Delete selected emails"
+msgstr "Excluir email(s) selecionado(s)"
+
+msgid "Email address:"
+msgstr "E-mail:"
+
+msgid "Blocklisted for:"
+msgstr "Bloqueado por:"
+
+msgid "Will notify them on account creation with this message:"
+msgstr "Irá notificá-los na criação da conta com esta mensagem:"
+
+msgid "The user will be silently prevented from making an account"
+msgstr "O usuário será impedido de criar uma conta silenciosamente"
+
+#, fuzzy
+msgid "Search users"
+msgstr "Pesquisar"
+
+msgid "Grant admin rights"
+msgstr "Conceder permissão de administração"
+
+msgid "Revoke admin rights"
+msgstr "Revogar permissão de administração"
+
+msgid "Grant moderator rights"
+msgstr "Conceder permissão de moderação"
+
+msgid "Revoke moderator rights"
+msgstr "Revogar permissão de moderação"
+
+msgid "Ban"
+msgstr "Banir"
+
+msgid "Run on selected users"
+msgstr "Executar em usuários selecionados"
+
+msgid "Moderator"
+msgstr "Moderador(a)"
+
+msgid "Welcome to {}"
+msgstr "Boas vindas ao {}"
+
+msgid "Name"
+msgstr "Nome"
+
+msgid "Allow anyone to register here"
+msgstr "Permitir que qualquer um se registre aqui"
+
+msgid "Short description"
+msgstr "Descrição breve"
+
+msgid "Long description"
+msgstr "Descrição longa"
+
+msgid "Default article license"
+msgstr "Licença padrão do artigo"
+
+msgid "Save these settings"
+msgstr "Salvar estas configurações"
+
+msgid ""
+"If you are browsing this site as a visitor, no data about you is collected."
+msgstr ""
+"Se você está navegando neste site como um visitante, nenhum dado sobre você "
+"é coletado."
+
+msgid ""
+"As a registered user, you have to provide your username (which does not have "
+"to be your real name), your functional email address and a password, in "
+"order to be able to log in, write articles and comment. The content you "
+"submit is stored until you delete it."
+msgstr ""
+"Como usuário registrado, você deve fornecer seu nome de usuário (que não "
+"precisa ser seu nome real), seu endereço de e-mail funcional e uma senha, "
+"para poder entrar, escrever artigos e comentários. O conteúdo que você "
+"enviar é armazenado até que você o exclua."
+
+msgid ""
+"When you log in, we store two cookies, one to keep your session open, the "
+"second to prevent other people to act on your behalf. We don't store any "
+"other cookies."
+msgstr ""
+"Quando você entra, armazenamos dois cookies, um para manter a sua sessão "
+"aberta e o outro para impedir outras pessoas de agirem em seu nome. Não "
+"armazenamos nenhum outro cookies."
 
 msgid "Edit \"{}\""
 msgstr "Editar \"{}\""
 
-msgid "You can upload images to your gallery, to use them as blog icons, or banners."
-msgstr "Você pode enviar imagens da sua galeria, para usá-las como ícones ou capas do blog."
+msgid ""
+"You can upload images to your gallery, to use them as blog icons, or banners."
+msgstr ""
+"Você pode enviar imagens da sua galeria, para usá-las como ícones ou capas "
+"do blog."
 
 msgid "Upload images"
 msgstr "Enviar imagens"
@@ -908,7 +1047,8 @@ msgid "Update blog"
 msgstr "Atualizar blog"
 
 msgid "Be very careful, any action taken here can't be reversed."
-msgstr "Tenha muito cuidado, qualquer ação tomada aqui não poderá ser desfeita."
+msgstr ""
+"Tenha muito cuidado, qualquer ação tomada aqui não poderá ser desfeita."
 
 msgid "Are you sure that you want to permanently delete this blog?"
 msgstr "Tem certeza que deseja apagar permanentemente este blog?"
@@ -927,41 +1067,63 @@ msgstr[1] "Há {0} autores neste blog: "
 msgid "No posts to see here yet."
 msgstr "Sem artigos ainda."
 
-msgid "Nothing to see here yet."
-msgstr "Nada para ver aqui ainda."
+#, fuzzy
+msgid "Log"
+msgstr "Entrar"
 
-msgid "None"
-msgstr "Nenhum"
+msgid "Full log"
+msgstr ""
 
-msgid "No description"
-msgstr "Sem descrição"
+#, fuzzy
+msgid "No log entries to see here yet."
+msgstr "Sem artigos ainda."
 
-msgid "Respond"
-msgstr "Responder"
+msgid "New Blog"
+msgstr "Novo Blog"
 
-msgid "Delete this comment"
-msgstr "Excluir este comentário"
+msgid "Create a blog"
+msgstr "Criar um blog"
 
-msgid "What is Plume?"
-msgstr "O que é Plume?"
+msgid "Create blog"
+msgstr "Criar blog"
 
-msgid "Plume is a decentralized blogging engine."
-msgstr "Plume é um motor de blogs descentralizado."
+msgid "Email confirmation"
+msgstr ""
 
-msgid "Authors can manage multiple blogs, each as its own website."
-msgstr "Autores podem gerenciar vários blogs, cada um como seu próprio site."
+msgid ""
+"An email will be sent to provided email. You can continue signing-up via the "
+"email."
+msgstr ""
 
-msgid "Articles are also visible on other Plume instances, and you can interact with them directly from other platforms like Mastodon."
-msgstr "Os artigos também são visíveis em outras instâncias Plume, e você pode interagir com elas diretamente de outras plataformas como o Mastodon."
+msgid "Registration"
+msgstr ""
 
-msgid "Read the detailed rules"
-msgstr "Leia as regras detalhadas"
+msgid ""
+"We sent a mail to the address you gave us, with a link for registration."
+msgstr ""
 
-msgid "By {0}"
-msgstr "Por {0}"
+#, fuzzy
+msgid "Back to the log"
+msgstr "Voltar para a galeria"
 
-msgid "Draft"
-msgstr "Rascunho"
+msgid "Log ⋅ {0}"
+msgstr ""
+
+msgid "Statement"
+msgstr ""
+
+msgid "A short update that points at the real content"
+msgstr ""
+
+msgid "URL"
+msgstr ""
+
+msgid "Link to a release, article, or other page"
+msgstr ""
+
+#, fuzzy
+msgid "Article"
+msgstr "Artigos"
 
 msgid "Search result(s) for \"{0}\""
 msgstr "Resultado da pesquisa para \"{0}\""
@@ -1032,3 +1194,8 @@ msgstr "Publicado sob esta licença"
 msgid "Article license"
 msgstr "Licença do artigo"
 
+#~ msgid "Home"
+#~ msgstr "Página Inicial"
+
+#~ msgid "View all"
+#~ msgstr "Ver tudo"

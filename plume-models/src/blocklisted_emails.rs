@@ -1,6 +1,7 @@
 use crate::{schema::email_blocklist, Connection, Error, Result};
 use diesel::{self, ExpressionMethods, QueryDsl, RunQueryDsl, TextExpressionMethods};
 use glob::Pattern;
+use rocket::form::FromForm;
 
 #[derive(Clone, Queryable, Identifiable)]
 #[table_name = "email_blocklist"]

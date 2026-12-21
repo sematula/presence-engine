@@ -5,15 +5,15 @@ use activitystreams::{
 };
 use diesel::SaveChangesDsl;
 use rocket::{
-    http::{uri::Uri, ContentType, Cookies},
-    request::LenientForm,
-    response::{status, Content, Flash, Redirect},
+    http::{CookieJar, ContentType},
+    form::Form,
+    response::{status, Flash, Redirect},
 };
-use rocket_i18n::I18n;
+use plume_models::i18n::I18n;
 use std::{borrow::Cow, collections::HashMap};
 use validator::{Validate, ValidationError, ValidationErrors};
 
-use crate::inbox;
+use crate::inbox as ap_inbox;
 use crate::routes::{
     email_signups::EmailSignupForm, errors::ErrorPage, Page, RemoteForm, RespondOrRedirect,
 };
@@ -40,7 +40,7 @@ use plume_models::{
 #[get("/me")]
 pub fn me(user: Option<User>) -> RespondOrRedirect {
     match user {
-        Some(user) => Redirect::to(uri!(details: name = user.username)).into(),
+        Some(user) => Redirect::to(uri!(details(name = user.username))).into(),
         None => requires_login("", uri!(me)).into(),
     }
 }
@@ -134,7 +134,7 @@ pub fn follow(
         msg
     };
     Ok(Flash::success(
-        Redirect::to(uri!(details: name = name)),
+        Redirect::to(uri!(details(name = name))),
         message,
     ))
 }
@@ -144,17 +144,17 @@ pub fn follow_not_connected(
     conn: DbConn,
     rockets: PlumeRocket,
     name: String,
-    remote_form: Option<LenientForm<RemoteForm>>,
+    remote_form: Option<Form<RemoteForm>>,
     i18n: I18n,
 ) -> Result<RespondOrRedirect, ErrorPage> {
     let target = User::find_by_fqn(&conn, &name)?;
     if let Some(remote_form) = remote_form {
-        if let Some(uri) = User::fetch_remote_interact_uri(&remote_form)
+        if let Some(uri) = User::fetch_remote_interact_uri(&remote_form.remote)
             .ok()
             .and_then(|uri| {
                 Some(uri.replace(
                     "{uri}",
-                    &Uri::percent_encode(&target.acct_authority(&conn).ok()?),
+                    &plume_common::utils::percent_encode(&target.acct_authority(&conn).ok()?),
                 ))
             })
         {
@@ -178,7 +178,7 @@ pub fn follow_not_connected(
                     err
                 )),
                 "callback",
-                uri!(follow: name = name).to_string(),
+                uri!(follow(name = name)).to_string(),
             )
             .into())
         }
@@ -194,7 +194,7 @@ pub fn follow_not_connected(
                 ValidationErrors::default()
             )),
             "callback",
-            uri!(follow: name = name).to_string(),
+            uri!(follow(name = name)).to_string(),
         )
         .into())
     }
@@ -207,7 +207,7 @@ pub fn follow_auth(name: String, i18n: I18n) -> Flash<Redirect> {
             i18n.catalog,
             "To subscribe to someone, you need to be logged in"
         ),
-        uri!(follow: name = name),
+        uri!(follow(name = name)),
     )
 }
 
@@ -327,7 +327,7 @@ pub fn edit_auth(name: String, i18n: I18n) -> Flash<Redirect> {
             i18n.catalog,
             "To edit your profile, you need to be logged in"
         ),
-        uri!(edit: name = name),
+        uri!(edit(name = name)),
     )
 }
 
@@ -346,7 +346,7 @@ pub fn update(
     name: String,
     conn: DbConn,
     mut user: User,
-    form: LenientForm<UpdateUserForm>,
+    form: Form<UpdateUserForm>,
     intl: I18n,
 ) -> Result<Flash<Redirect>, ErrorPage> {
     user.display_name = form.display_name.clone();
@@ -378,7 +378,7 @@ pub fn update(
 pub fn delete(
     name: String,
     user: User,
-    mut cookies: Cookies<'_>,
+    cookies: &CookieJar<'_>,
     conn: DbConn,
     rockets: PlumeRocket,
 ) -> Result<Flash<Redirect>, ErrorPage> {
@@ -402,7 +402,7 @@ pub fn delete(
         ))
     } else {
         Ok(Flash::error(
-            Redirect::to(uri!(edit: name = name)),
+            Redirect::to(uri!(edit(name = name))),
             i18n!(
                 rockets.intl.catalog,
                 "You can't delete someone else's account."
@@ -477,7 +477,7 @@ fn to_validation(x: Error) -> ValidationErrors {
 
 #[post("/users/new", data = "<form>")]
 pub fn create(
-    form: LenientForm<NewUserForm>,
+    form: Form<NewUserForm>,
     conn: DbConn,
     rockets: PlumeRocket,
     _enabled: signups::Password,
@@ -510,7 +510,7 @@ pub fn create(
                 Some(User::hash_pass(&form.password).map_err(to_validation)?),
             ).map_err(to_validation)?;
             Ok(Flash::success(
-                Redirect::to(uri!(super::session::new: m = _)),
+                Redirect::to(uri!(super::session::new(m = _))),
                 i18n!(
                     rockets.intl.catalog,
                     "Your account has been created. Now you just need to log in, before you can use it."
@@ -546,12 +546,12 @@ pub fn outbox_page(
 #[post("/@/<name>/inbox", data = "<data>")]
 pub fn inbox(
     name: String,
-    data: inbox::SignedJson<serde_json::Value>,
+    data: ap_inbox::SignedJson<serde_json::Value>,
     headers: Headers<'_>,
     conn: DbConn,
 ) -> Result<String, status::BadRequest<&'static str>> {
-    User::find_by_fqn(&conn, &name).map_err(|_| status::BadRequest(Some("User not found")))?;
-    inbox::handle_incoming(conn, data, headers)
+    User::find_by_fqn(&conn, &name).map_err(|_| status::BadRequest("User not found"))?;
+    ap_inbox::handle_incoming(conn, data, headers)
 }
 
 #[get("/@/<name>/followers", rank = 1)]
@@ -576,7 +576,7 @@ pub fn ap_followers(
 }
 
 #[get("/@/<name>/atom.xml")]
-pub fn atom_feed(name: String, conn: DbConn) -> Option<Content<String>> {
+pub fn atom_feed(name: String, conn: DbConn) -> Option<(ContentType, String)> {
     let conn = &conn;
     let author = User::find_by_fqn(conn, &name).ok()?;
     let entries = Post::get_recents_for_author(conn, &author, 15).ok()?;
@@ -586,7 +586,7 @@ pub fn atom_feed(name: String, conn: DbConn) -> Option<Content<String>> {
     let title = &author.display_name;
     let default_updated = &author.creation_date;
     let feed = super::build_atom_feed(entries, &uri, title, default_updated, conn);
-    Some(Content(
+    Some((
         ContentType::new("application", "atom+xml"),
         feed.to_string(),
     ))

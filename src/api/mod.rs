@@ -1,9 +1,10 @@
 #![warn(clippy::too_many_arguments)]
 use rocket::{
-    request::{Form, Request},
+    form::Form,
+    request::Request,
     response::{self, Responder},
+    serde::json::Json,
 };
-use rocket_contrib::json::Json;
 
 use plume_common::utils::random_hex;
 use plume_models::{api_tokens::*, apps::App, db_conn::DbConn, users::User, Error};
@@ -19,8 +20,8 @@ impl From<Error> for ApiError {
     }
 }
 
-impl<'r> Responder<'r> for ApiError {
-    fn respond_to(self, req: &Request<'_>) -> response::Result<'r> {
+impl<'r, 'o: 'r> Responder<'r, 'o> for ApiError {
+    fn respond_to(self, req: &'r Request<'_>) -> response::Result<'o> {
         match self.0 {
             Error::NotFound => Json(json!({
                 "error": "Not found"
@@ -48,7 +49,7 @@ pub struct OAuthRequest {
 }
 
 #[get("/oauth2?<query..>")]
-pub fn oauth(query: Form<OAuthRequest>, conn: DbConn) -> Result<Json<serde_json::Value>, ApiError> {
+pub fn oauth(query: OAuthRequest, conn: DbConn) -> Result<Json<serde_json::Value>, ApiError> {
     let app = App::find_by_client_id(&conn, &query.client_id)?;
     if app.client_secret == query.client_secret {
         if let Ok(user) = User::login(&conn, &query.username, &query.password) {

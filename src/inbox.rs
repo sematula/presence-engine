@@ -6,10 +6,14 @@ use plume_common::activity_pub::{
 use plume_models::{
     db_conn::DbConn, headers::Headers, inbox::inbox, instance::Instance, users::User, Error, CONFIG,
 };
-use rocket::{data::*, http::Status, response::status, Outcome::*, Request};
-use rocket_contrib::json::*;
+use rocket::{
+    data::{self, Data, FromData, ToByteUnit},
+    http::Status,
+    request::Request,
+    response::status,
+    serde::json::{Error as JsonError, Json},
+};
 use serde::Deserialize;
-use std::io::Read;
 use tracing::warn;
 
 pub fn handle_incoming(
@@ -24,7 +28,7 @@ pub fn handle_incoming(
     let actor_id = activity["actor"]
         .as_str()
         .or_else(|| activity["actor"]["id"].as_str())
-        .ok_or(status::BadRequest(Some("Missing actor id for activity")))?;
+        .ok_or(status::BadRequest("Missing actor id for activity"))?;
 
     let actor = User::from_id(&conn, actor_id, None, CONFIG.proxy())
         .expect("instance::shared_inbox: user error");
@@ -45,12 +49,12 @@ pub fn handle_incoming(
                     "Rejected invalid activity supposedly from {}, with headers {:?}",
                     actor.username, headers.0
                 );
-                status::BadRequest(Some("Invalid signature"))
+                status::BadRequest("Invalid signature")
             })?;
     }
 
     if Instance::is_blocked(&conn, actor_id)
-        .map_err(|_| status::BadRequest(Some("Can't tell if instance is blocked")))?
+        .map_err(|_| status::BadRequest("Can't tell if instance is blocked"))?
     {
         return Ok(String::new());
     }
@@ -68,35 +72,33 @@ const JSON_LIMIT: u64 = 1 << 20;
 
 pub struct SignedJson<T>(pub Digest, pub Json<T>);
 
-impl<'a, T: Deserialize<'a>> FromData<'a> for SignedJson<T> {
-    type Error = JsonError<'a>;
-    type Owned = String;
-    type Borrowed = str;
+#[rocket::async_trait]
+impl<'r, T: Deserialize<'r>> FromData<'r> for SignedJson<T> {
+    type Error = JsonError<'r>;
 
-    fn transform(
-        r: &Request<'_>,
-        d: Data,
-    ) -> Transform<rocket::data::Outcome<Self::Owned, Self::Error>> {
-        let size_limit = r.limits().get("json").unwrap_or(JSON_LIMIT);
-        let mut s = String::with_capacity(512);
-        match d.open().take(size_limit).read_to_string(&mut s) {
-            Ok(_) => Transform::Borrowed(Success(s)),
-            Err(e) => Transform::Borrowed(Failure((Status::BadRequest, JsonError::Io(e)))),
-        }
-    }
-
-    fn from_data(
-        _: &Request<'_>,
-        o: Transformed<'a, Self>,
-    ) -> rocket::data::Outcome<Self, Self::Error> {
-        let string = o.borrowed()?;
-        match serde_json::from_str(string) {
-            Ok(v) => Success(SignedJson(Digest::from_body(string), Json(v))),
+    async fn from_data(req: &'r Request<'_>, data: Data<'r>) -> data::Outcome<'r, Self> {
+        let size_limit = req.limits().get("json").unwrap_or(JSON_LIMIT.bytes());
+        let string = match data.open(size_limit).into_string().await {
+            Ok(s) if s.is_complete() => s.into_inner(),
+            Ok(_) => {
+                return data::Outcome::Error((
+                    Status::PayloadTooLarge,
+                    JsonError::Io(std::io::Error::new(
+                        std::io::ErrorKind::UnexpectedEof,
+                        "JSON payload exceeded limit",
+                    )),
+                ))
+            }
+            Err(e) => return data::Outcome::Error((Status::BadRequest, JsonError::Io(e))),
+        };
+        let cached = req.local_cache(|| string);
+        match serde_json::from_str::<T>(cached) {
+            Ok(v) => data::Outcome::Success(SignedJson(Digest::from_body(cached), Json(v))),
             Err(e) => {
                 if e.is_data() {
-                    Failure((Status::UnprocessableEntity, JsonError::Parse(string, e)))
+                    data::Outcome::Error((Status::UnprocessableEntity, JsonError::Parse(cached, e)))
                 } else {
-                    Failure((Status::BadRequest, JsonError::Parse(string, e)))
+                    data::Outcome::Error((Status::BadRequest, JsonError::Parse(cached, e)))
                 }
             }
         }

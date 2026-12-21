@@ -1,15 +1,16 @@
+use std::path::PathBuf;
 use rocket::{
-    request::{Form, FormItems, FromForm, LenientForm},
+    form::{Form, FromForm, Options, ValueField},
     response::{status, Flash, Redirect},
+    serde::json::Json,
 };
-use rocket_contrib::json::Json;
-use rocket_i18n::I18n;
+use plume_models::i18n::I18n;
 use scheduled_thread_pool::ScheduledThreadPool;
 use std::str::FromStr;
 use validator::{Validate, ValidationErrors};
 
 use crate::inbox;
-use crate::routes::{errors::ErrorPage, rocket_uri_macro_static_files, Page, RespondOrRedirect};
+use crate::routes::{errors::ErrorPage, Page, RespondOrRedirect};
 use crate::template_utils::{IntoContext, Ructe};
 use plume_common::activity_pub::{broadcast, inbox::FromId};
 use plume_models::{
@@ -33,7 +34,7 @@ pub fn index(conn: DbConn, rockets: PlumeRocket) -> Result<Ructe, ErrorPage> {
         Err(Error::NotFound.into())
     } else {
         let inst = Instance::get_local()?;
-        let page = Page::default();
+        let page = Page::from(1);
         let tl = &all_tl[0];
         let posts = tl.get_page(&conn, page.limits())?;
         let total_posts = tl.count_posts(&conn)?;
@@ -86,7 +87,7 @@ pub struct InstanceSettingsForm {
 #[post("/admin", data = "<form>")]
 pub fn update_settings(
     _admin: Admin,
-    form: LenientForm<InstanceSettingsForm>,
+    form: Form<InstanceSettingsForm>,
     conn: DbConn,
     rockets: PlumeRocket,
 ) -> RespondOrRedirect {
@@ -96,7 +97,7 @@ pub fn update_settings(
         render!(instance::admin(
             &(&conn, &rockets).to_context(),
             local_inst,
-            form.clone(),
+            (*form).clone(),
             e
         ))
         .into()
@@ -155,7 +156,7 @@ pub fn toggle_block(
 
     inst.toggle_block(&conn)?;
     Ok(Flash::success(
-        Redirect::to(uri!(admin_instances: page = _)),
+        Redirect::to(uri!(admin_instances(page = _))),
         message,
     ))
 }
@@ -202,17 +203,26 @@ pub fn admin_search_users(
 pub struct BlocklistEmailDeletion {
     ids: Vec<i32>,
 }
-impl<'f> FromForm<'f> for BlocklistEmailDeletion {
-    type Error = ();
-    fn from_form(items: &mut FormItems<'f>, _strict: bool) -> Result<BlocklistEmailDeletion, ()> {
-        let mut c: BlocklistEmailDeletion = BlocklistEmailDeletion { ids: Vec::new() };
-        for item in items {
-            let key = item.key.parse::<i32>();
-            if let Ok(i) = key {
-                c.ids.push(i);
+#[rocket::async_trait]
+impl<'r> FromForm<'r> for BlocklistEmailDeletion {
+    type Context = Vec<i32>;
+
+    fn init(_opts: Options) -> Self::Context {
+        Vec::new()
+    }
+
+    fn push_value(ctxt: &mut Self::Context, field: ValueField<'r>) {
+        if let Some(key) = field.name.key() {
+            if let Ok(id) = key.as_str().parse::<i32>() {
+                ctxt.push(id);
             }
         }
-        Ok(c)
+    }
+
+    async fn push_data(_ctxt: &mut Self::Context, _field: rocket::form::DataField<'r, '_>) {}
+
+    fn finalize(ctxt: Self::Context) -> rocket::form::Result<'r, Self> {
+        Ok(BlocklistEmailDeletion { ids: ctxt })
     }
 }
 #[post("/admin/emails/delete", data = "<form>")]
@@ -222,9 +232,9 @@ pub fn delete_email_blocklist(
     conn: DbConn,
     rockets: PlumeRocket,
 ) -> Result<Flash<Redirect>, ErrorPage> {
-    BlocklistedEmail::delete_entries(&conn, form.0.ids)?;
+    BlocklistedEmail::delete_entries(&conn, form.ids.clone())?;
     Ok(Flash::success(
-        Redirect::to(uri!(admin_email_blocklist: page = None)),
+        Redirect::to(uri!(admin_email_blocklist(page = _))),
         i18n!(rockets.intl.catalog, "Blocks deleted"),
     ))
 }
@@ -232,20 +242,20 @@ pub fn delete_email_blocklist(
 #[post("/admin/emails/new", data = "<form>")]
 pub fn add_email_blocklist(
     _mod: Moderator,
-    form: LenientForm<NewBlocklistedEmail>,
+    form: Form<NewBlocklistedEmail>,
     conn: DbConn,
     rockets: PlumeRocket,
 ) -> Result<Flash<Redirect>, ErrorPage> {
-    let result = BlocklistedEmail::insert(&conn, form.0);
+    let result = BlocklistedEmail::insert(&conn, form.into_inner());
 
     if let Err(Error::Db(_)) = result {
         Ok(Flash::error(
-            Redirect::to(uri!(admin_email_blocklist: page = None)),
+            Redirect::to(uri!(admin_email_blocklist(page = _))),
             i18n!(rockets.intl.catalog, "Email already blocked"),
         ))
     } else {
         Ok(Flash::success(
-            Redirect::to(uri!(admin_email_blocklist: page = None)),
+            Redirect::to(uri!(admin_email_blocklist(page = _))),
             i18n!(rockets.intl.catalog, "Email Blocked"),
         ))
     }
@@ -277,30 +287,43 @@ where
     action: T,
 }
 
-impl<'f, T> FromForm<'f> for MultiAction<T>
+pub struct MultiActionContext<T> {
+    ids: Vec<i32>,
+    action: Option<T>,
+}
+
+#[rocket::async_trait]
+impl<'r, T> FromForm<'r> for MultiAction<T>
 where
-    T: FromStr,
+    T: FromStr + Send,
 {
-    type Error = ();
+    type Context = MultiActionContext<T>;
 
-    fn from_form(items: &mut FormItems<'_>, _strict: bool) -> Result<Self, Self::Error> {
-        let (ids, act) = items.fold((vec![], None), |(mut ids, act), item| {
-            let (name, val) = item.key_value_decoded();
+    fn init(_opts: Options) -> Self::Context {
+        MultiActionContext {
+            ids: Vec::new(),
+            action: None,
+        }
+    }
 
-            if name == "action" {
-                (ids, T::from_str(&val).ok())
-            } else if let Ok(id) = name.parse::<i32>() {
-                ids.push(id);
-                (ids, act)
-            } else {
-                (ids, act)
-            }
-        });
+    fn push_value(ctxt: &mut Self::Context, field: ValueField<'r>) {
+        let name = field.name.key().map(|k| k.as_str()).unwrap_or("");
+        if name == "action" {
+            ctxt.action = T::from_str(field.value).ok();
+        } else if let Ok(id) = name.parse::<i32>() {
+            ctxt.ids.push(id);
+        }
+    }
 
-        if let Some(act) = act {
-            Ok(MultiAction { ids, action: act })
-        } else {
-            Err(())
+    async fn push_data(_ctxt: &mut Self::Context, _field: rocket::form::DataField<'r, '_>) {}
+
+    fn finalize(ctxt: Self::Context) -> rocket::form::Result<'r, Self> {
+        match ctxt.action {
+            Some(action) => Ok(MultiAction {
+                ids: ctxt.ids,
+                action,
+            }),
+            None => Err(rocket::form::Error::validation("missing action").into()),
         }
     }
 }
@@ -331,14 +354,14 @@ impl FromStr for UserActions {
 #[post("/admin/users/edit", data = "<form>")]
 pub fn edit_users(
     moderator: Moderator,
-    form: LenientForm<MultiAction<UserActions>>,
+    form: Form<MultiAction<UserActions>>,
     conn: DbConn,
     rockets: PlumeRocket,
 ) -> Result<Flash<Redirect>, ErrorPage> {
     // you can't change your own rights
     if form.ids.contains(&moderator.0.id) {
         return Ok(Flash::error(
-            Redirect::to(uri!(admin_users: page = _)),
+            Redirect::to(uri!(admin_users(page = _))),
             i18n!(rockets.intl.catalog, "You can't change your own rights."),
         ));
     }
@@ -348,7 +371,7 @@ pub fn edit_users(
         match form.action {
             UserActions::Admin | UserActions::RevokeAdmin => {
                 return Ok(Flash::error(
-                    Redirect::to(uri!(admin_users: page = _)),
+                    Redirect::to(uri!(admin_users(page = _))),
                     i18n!(
                         rockets.intl.catalog,
                         "You are not allowed to take this action."
@@ -384,7 +407,7 @@ pub fn edit_users(
     }
 
     Ok(Flash::success(
-        Redirect::to(uri!(admin_users: page = _)),
+        Redirect::to(uri!(admin_users(page = _))),
         i18n!(rockets.intl.catalog, "Done."),
     ))
 }
@@ -426,26 +449,22 @@ pub fn shared_inbox(
 #[get("/remote_interact?<target>")]
 pub fn interact(conn: DbConn, user: Option<User>, target: String) -> Option<Redirect> {
     if User::find_by_fqn(&conn, &target).is_ok() {
-        return Some(Redirect::to(uri!(super::user::details: name = target)));
+        return Some(Redirect::to(uri!(super::user::details(name = target))));
     }
 
     if let Ok(post) = Post::from_id(&conn, &target, None, CONFIG.proxy()) {
-        return Some(Redirect::to(uri!(
-            super::posts::details: blog = post.get_blog(&conn).expect("Can't retrieve blog").fqn,
+        return Some(Redirect::to(uri!(super::posts::details(blog = post.get_blog(&conn).expect("Can't retrieve blog").fqn,
             slug = &post.slug,
-            responding_to = _
-        )));
+            responding_to = _))));
     }
 
     if let Ok(comment) = Comment::from_id(&conn, &target, None, CONFIG.proxy()) {
         if comment.can_see(&conn, user.as_ref()) {
             let post = comment.get_post(&conn).expect("Can't retrieve post");
-            return Some(Redirect::to(uri!(
-                super::posts::details: blog =
+            return Some(Redirect::to(uri!(super::posts::details(blog =
                     post.get_blog(&conn).expect("Can't retrieve blog").fqn,
                 slug = &post.slug,
-                responding_to = comment.id
-            )));
+                responding_to = Some(comment.id)))));
         }
     }
     None
@@ -520,7 +539,7 @@ pub fn web_manifest() -> Result<Json<serde_json::Value>, ErrorPage> {
         "theme_color": String::from("#7765e3"),
         "categories": [String::from("social")],
         "icons": CONFIG.logo.other.iter()
-            .map(|i| i.with_prefix(&uri!(static_files: file = "").to_string()))
+            .map(|i| i.with_prefix(&uri!(crate::routes::static_files(file = "")).to_string()))
             .collect::<Vec<_>>()
     })))
 }

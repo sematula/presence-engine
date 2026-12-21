@@ -211,14 +211,11 @@ impl AsRef<str> for SafeString {
     }
 }
 
-use rocket::http::RawStr;
-use rocket::request::FromFormValue;
+use rocket::form::{FromFormField, Result as FormResult, ValueField};
 
-impl<'v> FromFormValue<'v> for SafeString {
-    type Error = &'v RawStr;
-
-    fn from_form_value(form_value: &'v RawStr) -> Result<SafeString, &'v RawStr> {
-        let val = String::from_form_value(form_value)?;
-        Ok(SafeString::new(&val))
+#[rocket::async_trait]
+impl<'v> FromFormField<'v> for SafeString {
+    fn from_value(field: ValueField<'v>) -> FormResult<'v, Self> {
+        Ok(SafeString::new(field.value))
     }
 }

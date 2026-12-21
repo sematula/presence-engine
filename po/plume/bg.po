@@ -45,6 +45,11 @@ msgstr "{0} подсили(ха) вашата статия."
 msgid "Your feed"
 msgstr "Вашата емисия"
 
+# src/template_utils.rs:118
+#, fuzzy
+msgid "My feed"
+msgstr "Вашата емисия"
+
 # src/template_utils.rs:119
 msgid "Local feed"
 msgstr "Местна емисия"
@@ -126,8 +131,12 @@ msgid "Here is the link for registration: {0}"
 msgstr ""
 
 # src/routes/email_signups.rs:219
-msgid "Your account has been created. Now you just need to log in, before you can use it."
-msgstr "Вашият акаунт беше създаден. Сега просто трябва да влезете за да можете да го използвате."
+msgid ""
+"Your account has been created. Now you just need to log in, before you can "
+"use it."
+msgstr ""
+"Вашият акаунт беше създаден. Сега просто трябва да влезете за да можете да "
+"го използвате."
 
 # src/routes/instance.rs:117
 msgid "Instance settings have been saved."
@@ -169,6 +178,50 @@ msgstr "Свършен."
 msgid "To like a post, you need to be logged in"
 msgstr "За да харесате публикация, трябва да сте влезли в профила си"
 
+# src/routes/posts.rs:147
+msgid "You are not an author of this blog."
+msgstr "Вие не сте автор на този блог."
+
+msgid "You need to be logged in to write a log entry."
+msgstr ""
+
+# src/routes/posts.rs:126
+#, fuzzy
+msgid "To write a log entry, you need to be logged in"
+msgstr "За да напишете нова публикация, трябва да влезете"
+
+#, fuzzy
+msgid "New log entry"
+msgstr "Нов блог"
+
+# src/routes/comments.rs:100
+#, fuzzy
+msgid "Your log entry has been published."
+msgstr "Коментарът е публикуван."
+
+# src/routes/likes.rs:58
+#, fuzzy
+msgid "To edit a log entry, you need to be logged in"
+msgstr "За да харесате публикация, трябва да сте влезли в профила си"
+
+msgid "Edit log entry"
+msgstr ""
+
+# src/routes/medias.rs:175
+#, fuzzy
+msgid "Your log entry has been updated."
+msgstr "Вашият аватар е актуализиран."
+
+# src/routes/blogs.rs:174
+#, fuzzy
+msgid "You are not allowed to delete this log entry."
+msgstr "Нямате права за да изтриете този блог."
+
+# src/routes/comments.rs:177
+#, fuzzy
+msgid "Your log entry has been deleted."
+msgstr "Коментарът бе изтрит."
+
 # src/routes/medias.rs:153
 msgid "Your media have been deleted."
 msgstr "Медията ви е изтрита."
@@ -196,10 +249,6 @@ msgstr "Тази публикация все още не е публикуван
 # src/routes/posts.rs:126
 msgid "To write a new post, you need to be logged in"
 msgstr "За да напишете нова публикация, трябва да влезете"
-
-# src/routes/posts.rs:147
-msgid "You are not an author of this blog."
-msgstr "Вие не сте автор на този блог."
 
 # src/routes/posts.rs:154
 msgid "New post"
@@ -234,12 +283,20 @@ msgid "Your article has been deleted."
 msgstr "Статията е изтрита."
 
 # src/routes/posts.rs:631
-msgid "It looks like the article you tried to delete doesn't exist. Maybe it is already gone?"
-msgstr "Изглежда, че статията, която се опитвате да изтриете не съществува. Може би вече я няма?"
+msgid ""
+"It looks like the article you tried to delete doesn't exist. Maybe it is "
+"already gone?"
+msgstr ""
+"Изглежда, че статията, която се опитвате да изтриете не съществува. Може би "
+"вече я няма?"
 
 # src/routes/posts.rs:673
-msgid "Couldn't obtain enough information about your account. Please make sure your username is correct."
-msgstr "Не можа да се получи достатъчно информация за профила ви. Моля, уверете се, че потребителското ви име е правилно."
+msgid ""
+"Couldn't obtain enough information about your account. Please make sure your "
+"username is correct."
+msgstr ""
+"Не можа да се получи достатъчно информация за профила ви. Моля, уверете се, "
+"че потребителското ви име е правилно."
 
 # src/routes/reshares.rs:58
 msgid "To reshare a post, you need to be logged in"
@@ -267,7 +324,9 @@ msgstr "Вашата парола бе успешно възстановена."
 
 # src/routes/user.rs:87
 msgid "To access your dashboard, you need to be logged in"
-msgstr "За да получите достъп до таблото си за управление, трябва да сте влезли в профила си"
+msgstr ""
+"За да получите достъп до таблото си за управление, трябва да сте влезли в "
+"профила си"
 
 # src/routes/user.rs:109
 msgid "You are no longer following {}."
@@ -297,32 +356,64 @@ msgstr "Вашият акаунт е изтрит."
 msgid "You can't delete someone else's account."
 msgstr "Не можете да изтриете профила на някой друг."
 
+msgid "Your Dashboard"
+msgstr "Вашият контролен панел"
+
+msgid "Your Blogs"
+msgstr "Вашият Блог"
+
+msgid "You don't have any blog yet. Create your own, or ask to join one."
+msgstr ""
+"Все още нямате блог. Създайте свой собствен или поискайте да се присъедините "
+"към някой друг."
+
+msgid "Start a new blog"
+msgstr "Започнете нов блог"
+
+msgid "Your Drafts"
+msgstr "Вашите Проекти"
+
+msgid "Your media"
+msgstr "Вашите медия файлове"
+
+msgid "Go to your gallery"
+msgstr "Отидете в галерията си"
+
+msgid "{0}'s subscriptions"
+msgstr "{0} абонаменти"
+
+msgid "Articles"
+msgstr "Статии"
+
+msgid "Subscribers"
+msgstr "Абонати"
+
+msgid "Subscriptions"
+msgstr "Абонаменти"
+
+msgid "{0}'s subscribers"
+msgstr "{0} абонати"
+
+msgid "Latest articles"
+msgstr "Последни статии"
+
+msgid "Atom feed"
+msgstr "Atom емисия"
+
+msgid "Recently boosted"
+msgstr "Наскоро подсилен"
+
 msgid "Create your account"
 msgstr "Създай профил"
 
 msgid "Create an account"
 msgstr "Създай профил"
 
-msgid "Email"
-msgstr "Електронна поща"
-
-msgid "Email confirmation"
-msgstr ""
-
-msgid "Apologies, but registrations are closed on this particular instance. You can, however, find a different one."
-msgstr "Извиняваме се, но регистрациите са затворени за тази конкретна инстанция. Можете обаче да намерите друга."
-
-msgid "Registration"
-msgstr ""
-
-msgid "Check your inbox!"
-msgstr "Проверете си пощата!"
-
-msgid "We sent a mail to the address you gave us, with a link for registration."
-msgstr ""
-
 msgid "Username"
 msgstr "Потребителско име"
+
+msgid "Email"
+msgstr "Електронна поща"
 
 msgid "Password"
 msgstr "Парола"
@@ -330,59 +421,90 @@ msgstr "Парола"
 msgid "Password confirmation"
 msgstr "Потвърждение на парола"
 
-msgid "Media upload"
-msgstr "Качи медия"
+msgid ""
+"Apologies, but registrations are closed on this particular instance. You "
+"can, however, find a different one."
+msgstr ""
+"Извиняваме се, но регистрациите са затворени за тази конкретна инстанция. "
+"Можете обаче да намерите друга."
 
-msgid "Description"
-msgstr "Описание"
+msgid "Edit your account"
+msgstr "Редактирайте профила си"
 
-msgid "Useful for visually impaired people, as well as licensing information"
-msgstr "Полезно е за хора със зрителни увреждания, както и лицензна информация"
+msgid "Your Profile"
+msgstr "Вашият профил"
 
-msgid "Content warning"
-msgstr "Предупреждение за съдържанието"
+msgid ""
+"To change your avatar, upload it to your gallery and then select from there."
+msgstr ""
+"За да промените аватара си, качете го в галерията и след това го изберете."
 
-msgid "Leave it empty, if none is needed"
-msgstr "Оставете го празно, ако не е необходимо"
+msgid "Upload an avatar"
+msgstr "Качете аватар"
 
-msgid "File"
-msgstr "Файл"
+msgid "Display name"
+msgstr "Показвано име"
 
-msgid "Send"
-msgstr "Изпрати"
+msgid "Summary"
+msgstr "Резюме"
 
-msgid "Your media"
-msgstr "Вашите медия файлове"
+msgid "Theme"
+msgstr "Тема"
 
-msgid "Upload"
-msgstr "Качи"
+msgid "Default theme"
+msgstr "Тема по подразбиране"
 
-msgid "You don't have any media yet."
-msgstr "Все още нямате никакви медии."
+msgid "Error while loading theme selector."
+msgstr "Грешка при зареждане на селектора с теми."
 
-msgid "Content warning: {0}"
-msgstr "Предупреждение за съдържание: {0}"
+msgid "Never load blogs custom themes"
+msgstr "Никога не зареждайте в блога теми по поръчка"
 
-msgid "Delete"
-msgstr "Изтрий"
+msgid "Update account"
+msgstr "Актуализиране на профил"
 
-msgid "Details"
-msgstr "Детайли"
+msgid "Danger zone"
+msgstr "Опасна зона"
 
-msgid "Media details"
-msgstr "Детайли за медията"
+msgid "Be very careful, any action taken here can't be cancelled."
+msgstr ""
+"Бъдете много внимателни, всяко действие предприето тук не може да бъде "
+"отменено."
 
-msgid "Go back to the gallery"
-msgstr "Върнете се в галерията"
+msgid "Delete your account"
+msgstr "Изтриване на вашият профил"
 
-msgid "Markdown syntax"
-msgstr "Markdown синтаксис"
+msgid "Sorry, but as an admin, you can't leave your own instance."
+msgstr ""
+"За съжаление, като администратор не можете да напуснете своята собствена "
+"инстанция."
 
-msgid "Copy it into your articles, to insert this media:"
-msgstr "Копирайте го в статиите си, за да вмъкнете медията:"
+msgid "Admin"
+msgstr "Администратор"
 
-msgid "Use as an avatar"
-msgstr "Използвайте като аватар"
+msgid "It is you"
+msgstr "Това си ти"
+
+msgid "Edit your profile"
+msgstr "Редактиране на вашият профил"
+
+msgid "Open on {0}"
+msgstr "Отворен на {0}"
+
+msgid "Unsubscribe"
+msgstr "Отписване"
+
+msgid "Subscribe"
+msgstr "Абонирай се"
+
+msgid "Follow {}"
+msgstr "Последвай {}"
+
+msgid "Log in to follow"
+msgstr "Влезте, за да следвате"
+
+msgid "Enter your full username handle to follow"
+msgstr "Въведете пълното потребителско име, което искате да следвате"
 
 msgid "Plume"
 msgstr "Pluma"
@@ -420,6 +542,9 @@ msgstr "Декларация за поверителност"
 msgid "Administration"
 msgstr "Aдминистрация"
 
+msgid "Moderation"
+msgstr "Модерация"
+
 msgid "Documentation"
 msgstr "Документация"
 
@@ -429,306 +554,6 @@ msgstr "Изходен код"
 msgid "Matrix room"
 msgstr "Matrix стая"
 
-msgid "Admin"
-msgstr "Администратор"
-
-msgid "It is you"
-msgstr "Това си ти"
-
-msgid "Edit your profile"
-msgstr "Редактиране на вашият профил"
-
-msgid "Open on {0}"
-msgstr "Отворен на {0}"
-
-msgid "Unsubscribe"
-msgstr "Отписване"
-
-msgid "Subscribe"
-msgstr "Абонирай се"
-
-msgid "Follow {}"
-msgstr "Последвай {}"
-
-msgid "Log in to follow"
-msgstr "Влезте, за да следвате"
-
-msgid "Enter your full username handle to follow"
-msgstr "Въведете пълното потребителско име, което искате да следвате"
-
-msgid "{0}'s subscribers"
-msgstr "{0} абонати"
-
-msgid "Articles"
-msgstr "Статии"
-
-msgid "Subscribers"
-msgstr "Абонати"
-
-msgid "Subscriptions"
-msgstr "Абонаменти"
-
-msgid "{0}'s subscriptions"
-msgstr "{0} абонаменти"
-
-msgid "Your Dashboard"
-msgstr "Вашият контролен панел"
-
-msgid "Your Blogs"
-msgstr "Вашият Блог"
-
-msgid "You don't have any blog yet. Create your own, or ask to join one."
-msgstr "Все още нямате блог. Създайте свой собствен или поискайте да се присъедините към някой друг."
-
-msgid "Start a new blog"
-msgstr "Започнете нов блог"
-
-msgid "Your Drafts"
-msgstr "Вашите Проекти"
-
-msgid "Go to your gallery"
-msgstr "Отидете в галерията си"
-
-msgid "Edit your account"
-msgstr "Редактирайте профила си"
-
-msgid "Your Profile"
-msgstr "Вашият профил"
-
-msgid "To change your avatar, upload it to your gallery and then select from there."
-msgstr "За да промените аватара си, качете го в галерията и след това го изберете."
-
-msgid "Upload an avatar"
-msgstr "Качете аватар"
-
-msgid "Display name"
-msgstr "Показвано име"
-
-msgid "Summary"
-msgstr "Резюме"
-
-msgid "Theme"
-msgstr "Тема"
-
-msgid "Default theme"
-msgstr "Тема по подразбиране"
-
-msgid "Error while loading theme selector."
-msgstr "Грешка при зареждане на селектора с теми."
-
-msgid "Never load blogs custom themes"
-msgstr "Никога не зареждайте в блога теми по поръчка"
-
-msgid "Update account"
-msgstr "Актуализиране на профил"
-
-msgid "Danger zone"
-msgstr "Опасна зона"
-
-msgid "Be very careful, any action taken here can't be cancelled."
-msgstr "Бъдете много внимателни, всяко действие предприето тук не може да бъде отменено."
-
-msgid "Delete your account"
-msgstr "Изтриване на вашият профил"
-
-msgid "Sorry, but as an admin, you can't leave your own instance."
-msgstr "За съжаление, като администратор не можете да напуснете своята собствена инстанция."
-
-msgid "Latest articles"
-msgstr "Последни статии"
-
-msgid "Atom feed"
-msgstr "Atom емисия"
-
-msgid "Recently boosted"
-msgstr "Наскоро подсилен"
-
-msgid "Articles tagged \"{0}\""
-msgstr "Маркирани статии \"{0}\""
-
-msgid "There are currently no articles with such a tag"
-msgstr "Понастоящем няма статии с такъв маркер"
-
-msgid "The content you sent can't be processed."
-msgstr "Съдържанието, което сте изпратили не може да бъде обработено."
-
-msgid "Maybe it was too long."
-msgstr "Може би беше твърде дълго."
-
-msgid "Internal server error"
-msgstr "Вътрешна грешка в сървъра"
-
-msgid "Something broke on our side."
-msgstr "Възникна грешка от ваша страна."
-
-msgid "Sorry about that. If you think this is a bug, please report it."
-msgstr "Извиняваме се за това. Ако смятате, че това е грешка, моля докладвайте я."
-
-msgid "Invalid CSRF token"
-msgstr "Невалиден CSRF token (маркер)"
-
-msgid "Something is wrong with your CSRF token. Make sure cookies are enabled in you browser, and try reloading this page. If you continue to see this error message, please report it."
-msgstr "Нещо не е наред с вашия CSRF token (маркер). Уверете се, че бисквитките са активирани в браузъра и опитайте да заредите отново тази страница. Ако продължите да виждате това съобщение за грешка, моля, подайте сигнал за това."
-
-msgid "You are not authorized."
-msgstr "Не сте упълномощени."
-
-msgid "Page not found"
-msgstr "Страницата не е намерена"
-
-msgid "We couldn't find this page."
-msgstr "Не можахме да намерим тази страница."
-
-msgid "The link that led you here may be broken."
-msgstr "Възможно е връзката, от която сте дошли да е неправилна."
-
-msgid "Users"
-msgstr "Потребители"
-
-msgid "Configuration"
-msgstr "Конфигурация"
-
-msgid "Instances"
-msgstr "Инстанция"
-
-msgid "Email blocklist"
-msgstr "Черен списък с е-mail"
-
-msgid "Grant admin rights"
-msgstr "Предоставяне на администраторски права"
-
-msgid "Revoke admin rights"
-msgstr "Анулиране на администраторски права"
-
-msgid "Grant moderator rights"
-msgstr "Даване на модераторски права"
-
-msgid "Revoke moderator rights"
-msgstr "Анулиране на модераторски права"
-
-msgid "Ban"
-msgstr "Забрани"
-
-msgid "Run on selected users"
-msgstr "Пускане на избрани потребители"
-
-msgid "Moderator"
-msgstr "Модератор"
-
-msgid "Moderation"
-msgstr "Модерация"
-
-msgid "Home"
-msgstr "Начало"
-
-msgid "Administration of {0}"
-msgstr "Администрирано от {0}"
-
-msgid "Unblock"
-msgstr "Отблокирай"
-
-msgid "Block"
-msgstr "Блокирай"
-
-msgid "Name"
-msgstr "Име"
-
-msgid "Allow anyone to register here"
-msgstr "Позволете на всеки да се регистрира"
-
-msgid "Short description"
-msgstr "Кратко описание"
-
-msgid "Markdown syntax is supported"
-msgstr "Поддържа се Markdown синтаксис"
-
-msgid "Long description"
-msgstr "Дълго описание"
-
-msgid "Default article license"
-msgstr "Лиценз по подразбиране"
-
-msgid "Save these settings"
-msgstr "Запаметете тези настройки"
-
-msgid "If you are browsing this site as a visitor, no data about you is collected."
-msgstr "Ако разглеждате този сайт като посетител, не се събират данни за вас."
-
-msgid "As a registered user, you have to provide your username (which does not have to be your real name), your functional email address and a password, in order to be able to log in, write articles and comment. The content you submit is stored until you delete it."
-msgstr "Като регистриран потребител трябва да предоставите потребителско име (което не е задължително да е вашето истинско име), вашия функционален имейл адрес и парола за да можете да влезете, да напишете статии и коментари. Съдържанието, което изпращате се съхранява докато не го изтриете."
-
-msgid "When you log in, we store two cookies, one to keep your session open, the second to prevent other people to act on your behalf. We don't store any other cookies."
-msgstr "Когато влезете в системата, съхраняваме две „бисквитки“, една за отваряне на сесията, а втората за да попречи на други хора да действат от ваше име. Ние не съхраняваме никакви други бисквитки."
-
-msgid "Blocklisted Emails"
-msgstr "Имейли в череният списък"
-
-msgid "Email address"
-msgstr "Имейл адрес"
-
-msgid "The email address you wish to block. In order to block domains, you can use globbing syntax, for example '*@example.com' blocks all addresses from example.com"
-msgstr "Имейл адресът, който искате да блокирате. За да блокирате домейните можете да използвате широкообхватен синтаксис, например '*@example.com' блокира всички адреси от example.com"
-
-msgid "Note"
-msgstr "Бележка"
-
-msgid "Notify the user?"
-msgstr "Уведомяване на потребителя?"
-
-msgid "Optional, shows a message to the user when they attempt to create an account with that address"
-msgstr "По желание, показва съобщение на потребителя, когато той се опита да създаде акаунт с този адрес"
-
-msgid "Blocklisting notification"
-msgstr "Известие за блокиране от списък"
-
-msgid "The message to be shown when the user attempts to create an account with this email address"
-msgstr "Съобщението, което трябва да се покаже, когато потребителят се опита да създаде акаунт с този имейл адрес"
-
-msgid "Add blocklisted address"
-msgstr "Добавяне на адрес в черният списък"
-
-msgid "There are no blocked emails on your instance"
-msgstr "Няма блокирани имейли във вашата инстанция"
-
-msgid "Delete selected emails"
-msgstr "Изтриване на избраните имейли"
-
-msgid "Email address:"
-msgstr "Имейл адрес:"
-
-msgid "Blocklisted for:"
-msgstr "Черен списък за:"
-
-msgid "Will notify them on account creation with this message:"
-msgstr "Ще бъдат уведомени с това съобщение при създаване на акаунт:"
-
-msgid "The user will be silently prevented from making an account"
-msgstr "Потребителят тихо ще бъде възпрепятстван да направи акаунт"
-
-msgid "Welcome to {}"
-msgstr "Добре дошли в {}"
-
-msgid "View all"
-msgstr "Виж всичко"
-
-msgid "About {0}"
-msgstr "Относно {0}"
-
-msgid "Runs Plume {0}"
-msgstr "Осъществено с Plume {0}"
-
-msgid "Home to <em>{0}</em> people"
-msgstr "Дом за <em>{0}</em> хора"
-
-msgid "Who wrote <em>{0}</em> articles"
-msgstr "Кой е написал <em>{0}</em> статии"
-
-msgid "And are connected to <em>{0}</em> other instances"
-msgstr "И е свързана с <em> {0} </em> други инстанции"
-
-msgid "Administred by"
-msgstr "Администрира се от"
-
 msgid "Interact with {}"
 msgstr "Взаимодействие с {}"
 
@@ -737,48 +562,6 @@ msgstr "Влезте, за да си взаимодействате"
 
 msgid "Enter your full username to interact"
 msgstr "Въведете пълното си потребителско име, за да си взаимодействате"
-
-msgid "Publish"
-msgstr "Публикувайте"
-
-msgid "Classic editor (any changes will be lost)"
-msgstr "Класически редактор (всички промени ще бъдат загубени)"
-
-msgid "Title"
-msgstr "Заглавие"
-
-msgid "Subtitle"
-msgstr "Подзаглавие"
-
-msgid "Content"
-msgstr "Съдържание"
-
-msgid "You can upload media to your gallery, and then copy their Markdown code into your articles to insert them."
-msgstr "Можете да качвате мултимедия в галерията си, а след това да копирате Markdown кода в статиите си за да я вмъкнете."
-
-msgid "Upload media"
-msgstr "Качете медия"
-
-msgid "Tags, separated by commas"
-msgstr "Тагове, разделени със запетая"
-
-msgid "License"
-msgstr "Лиценз"
-
-msgid "Illustration"
-msgstr "Илюстрация"
-
-msgid "This is a draft, don't publish it yet."
-msgstr "Това е проект, все още не го публикувайте."
-
-msgid "Update"
-msgstr "Актуализация"
-
-msgid "Update, or publish"
-msgstr "Актуализирайте или публикувайте"
-
-msgid "Publish your post"
-msgstr "Публикувайте публикацията си"
 
 msgid "Written by {0}"
 msgstr "Написано от {0}"
@@ -811,11 +594,18 @@ msgstr "Не искам повече да го подсилвам"
 msgid "Boost"
 msgstr "Подсилване"
 
-msgid "{0}Log in{1}, or {2}use your Fediverse account{3} to interact with this article"
-msgstr "{0}Влезте {1}или {2}използвайте акаунта си в Fediverse{3}, за да взаимодействате с тази статия"
+msgid ""
+"{0}Log in{1}, or {2}use your Fediverse account{3} to interact with this "
+"article"
+msgstr ""
+"{0}Влезте {1}или {2}използвайте акаунта си в Fediverse{3}, за да "
+"взаимодействате с тази статия"
 
 msgid "Comments"
 msgstr "Коментари"
+
+msgid "Content warning"
+msgstr "Предупреждение за съдържанието"
 
 msgid "Your comment"
 msgstr "Вашият коментар"
@@ -829,32 +619,133 @@ msgstr "Все още няма коментари. Бъдете първите!"
 msgid "Are you sure?"
 msgstr "Сигурен ли си?"
 
+msgid "Delete"
+msgstr "Изтрий"
+
 msgid "This article is still a draft. Only you and other authors can see it."
-msgstr "Тази статия все още е проект. Само вие и другите автори можете да я видите."
+msgstr ""
+"Тази статия все още е проект. Само вие и другите автори можете да я видите."
 
 msgid "Only you and other authors can edit this article."
 msgstr "Само вие и другите автори можете да редактирате тази статия."
 
+msgid "Publish"
+msgstr "Публикувайте"
+
 msgid "Edit"
 msgstr "Редакция"
 
-msgid "I'm from this instance"
-msgstr "Аз съм от тази инстанция"
+msgid "Classic editor (any changes will be lost)"
+msgstr "Класически редактор (всички промени ще бъдат загубени)"
 
-msgid "Username, or email"
-msgstr "Потребителско име или имейл"
+msgid "Title"
+msgstr "Заглавие"
 
-msgid "Log in"
-msgstr "Влез"
+msgid "Subtitle"
+msgstr "Подзаглавие"
 
-msgid "I'm from another instance"
-msgstr "Аз съм от друга инстанция"
+msgid "Content"
+msgstr "Съдържание"
 
-msgid "Continue to your instance"
-msgstr "Продължете към инстанцията си"
+msgid "Markdown syntax is supported"
+msgstr "Поддържа се Markdown синтаксис"
+
+msgid ""
+"You can upload media to your gallery, and then copy their Markdown code into "
+"your articles to insert them."
+msgstr ""
+"Можете да качвате мултимедия в галерията си, а след това да копирате "
+"Markdown кода в статиите си за да я вмъкнете."
+
+msgid "Upload media"
+msgstr "Качете медия"
+
+msgid "Tags, separated by commas"
+msgstr "Тагове, разделени със запетая"
+
+msgid "License"
+msgstr "Лиценз"
+
+msgid "Illustration"
+msgstr "Илюстрация"
+
+msgid "This is a draft, don't publish it yet."
+msgstr "Това е проект, все още не го публикувайте."
+
+msgid "Update"
+msgstr "Актуализация"
+
+msgid "Update, or publish"
+msgstr "Актуализирайте или публикувайте"
+
+msgid "Publish your post"
+msgstr "Публикувайте публикацията си"
+
+msgid "Invalid CSRF token"
+msgstr "Невалиден CSRF token (маркер)"
+
+msgid ""
+"Something is wrong with your CSRF token. Make sure cookies are enabled in "
+"you browser, and try reloading this page. If you continue to see this error "
+"message, please report it."
+msgstr ""
+"Нещо не е наред с вашия CSRF token (маркер). Уверете се, че бисквитките са "
+"активирани в браузъра и опитайте да заредите отново тази страница. Ако "
+"продължите да виждате това съобщение за грешка, моля, подайте сигнал за това."
+
+msgid "Internal server error"
+msgstr "Вътрешна грешка в сървъра"
+
+msgid "Something broke on our side."
+msgstr "Възникна грешка от ваша страна."
+
+msgid "Sorry about that. If you think this is a bug, please report it."
+msgstr ""
+"Извиняваме се за това. Ако смятате, че това е грешка, моля докладвайте я."
+
+msgid "You are not authorized."
+msgstr "Не сте упълномощени."
+
+msgid "Page not found"
+msgstr "Страницата не е намерена"
+
+msgid "We couldn't find this page."
+msgstr "Не можахме да намерим тази страница."
+
+msgid "The link that led you here may be broken."
+msgstr "Възможно е връзката, от която сте дошли да е неправилна."
+
+msgid "The content you sent can't be processed."
+msgstr "Съдържанието, което сте изпратили не може да бъде обработено."
+
+msgid "Maybe it was too long."
+msgstr "Може би беше твърде дълго."
+
+msgid "Check your inbox!"
+msgstr "Проверете си пощата!"
+
+msgid ""
+"We sent a mail to the address you gave us, with a link to reset your "
+"password."
+msgstr ""
+"Изпратихме емайл с връзка за възстановяване на паролата ви, на адреса който "
+"ни дадохте."
 
 msgid "Reset your password"
 msgstr "Промяна на паролата ви"
+
+msgid "Send password reset link"
+msgstr "Изпращане на връзка за възстановяване на парола"
+
+msgid "This token has expired"
+msgstr "Този токен е изтекъл"
+
+msgid ""
+"Please start the process again by clicking <a href=\"/password-reset\">here</"
+"a>."
+msgstr ""
+"Моля, стартирайте процеса отново като щракнете <a href=\"/password-"
+"reset\">тук</a>."
 
 msgid "New password"
 msgstr "Нова парола"
@@ -865,32 +756,290 @@ msgstr "Потвърждение"
 msgid "Update password"
 msgstr "Обнови паролата"
 
-msgid "We sent a mail to the address you gave us, with a link to reset your password."
-msgstr "Изпратихме емайл с връзка за възстановяване на паролата ви, на адреса който ни дадохте."
+msgid "Log in"
+msgstr "Влез"
 
-msgid "Send password reset link"
-msgstr "Изпращане на връзка за възстановяване на парола"
+msgid "Username, or email"
+msgstr "Потребителско име или имейл"
 
-msgid "This token has expired"
-msgstr "Този токен е изтекъл"
+msgid "Nothing to see here yet."
+msgstr "Тук още няма какво да се види."
 
-msgid "Please start the process again by clicking <a href=\"/password-reset\">here</a>."
-msgstr "Моля, стартирайте процеса отново като щракнете <a href=\"/password-reset\">тук</a>."
+msgid "I'm from this instance"
+msgstr "Аз съм от тази инстанция"
 
-msgid "New Blog"
-msgstr "Нов блог"
+msgid "I'm from another instance"
+msgstr "Аз съм от друга инстанция"
 
-msgid "Create a blog"
-msgstr "Създайте блог"
+msgid "Continue to your instance"
+msgstr "Продължете към инстанцията си"
 
-msgid "Create blog"
-msgstr "Създайте блог"
+msgid "Articles tagged \"{0}\""
+msgstr "Маркирани статии \"{0}\""
+
+msgid "There are currently no articles with such a tag"
+msgstr "Понастоящем няма статии с такъв маркер"
+
+msgid "Upload"
+msgstr "Качи"
+
+msgid "You don't have any media yet."
+msgstr "Все още нямате никакви медии."
+
+msgid "Content warning: {0}"
+msgstr "Предупреждение за съдържание: {0}"
+
+msgid "Details"
+msgstr "Детайли"
+
+msgid "Media details"
+msgstr "Детайли за медията"
+
+msgid "Go back to the gallery"
+msgstr "Върнете се в галерията"
+
+msgid "Markdown syntax"
+msgstr "Markdown синтаксис"
+
+msgid "Copy it into your articles, to insert this media:"
+msgstr "Копирайте го в статиите си, за да вмъкнете медията:"
+
+msgid "Use as an avatar"
+msgstr "Използвайте като аватар"
+
+msgid "Media upload"
+msgstr "Качи медия"
+
+msgid "Description"
+msgstr "Описание"
+
+msgid "Useful for visually impaired people, as well as licensing information"
+msgstr "Полезно е за хора със зрителни увреждания, както и лицензна информация"
+
+msgid "Leave it empty, if none is needed"
+msgstr "Оставете го празно, ако не е необходимо"
+
+msgid "File"
+msgstr "Файл"
+
+msgid "Send"
+msgstr "Изпрати"
+
+msgid "What is Plume?"
+msgstr "Какво е Pluma?"
+
+msgid "Plume is a decentralized blogging engine."
+msgstr "Pluma е децентрализиран двигател за блогове."
+
+msgid "Authors can manage multiple blogs, each as its own website."
+msgstr ""
+"Авторите могат да управляват множество блогове, всеки като свой уникален "
+"уебсайт."
+
+msgid ""
+"Articles are also visible on other Plume instances, and you can interact "
+"with them directly from other platforms like Mastodon."
+msgstr ""
+"Статиите се виждат и на други Plume инстанции като можете да взаимодействате "
+"с тях директно и от други платформи като Mastodon."
+
+msgid "About {0}"
+msgstr "Относно {0}"
+
+msgid "Home to <em>{0}</em> people"
+msgstr "Дом за <em>{0}</em> хора"
+
+msgid "Who wrote <em>{0}</em> articles"
+msgstr "Кой е написал <em>{0}</em> статии"
+
+msgid "Read the detailed rules"
+msgstr "Прочетете подробните правила"
+
+msgid "Respond"
+msgstr "Отговори"
+
+msgid "Delete this comment"
+msgstr "Изтриване на този коментар"
+
+msgid "None"
+msgstr "Няма"
+
+msgid "No description"
+msgstr "Няма описание"
+
+msgid "By {0}"
+msgstr "От {0}"
+
+msgid "Draft"
+msgstr "Проект"
+
+msgid "Runs Plume {0}"
+msgstr "Осъществено с Plume {0}"
+
+msgid "And are connected to <em>{0}</em> other instances"
+msgstr "И е свързана с <em> {0} </em> други инстанции"
+
+msgid "Administred by"
+msgstr "Администрира се от"
+
+msgid "Administration of {0}"
+msgstr "Администрирано от {0}"
+
+msgid "Unblock"
+msgstr "Отблокирай"
+
+msgid "Block"
+msgstr "Блокирай"
+
+msgid "Configuration"
+msgstr "Конфигурация"
+
+msgid "Instances"
+msgstr "Инстанция"
+
+msgid "Users"
+msgstr "Потребители"
+
+msgid "Email blocklist"
+msgstr "Черен списък с е-mail"
+
+msgid "Blocklisted Emails"
+msgstr "Имейли в череният списък"
+
+msgid "Email address"
+msgstr "Имейл адрес"
+
+msgid ""
+"The email address you wish to block. In order to block domains, you can use "
+"globbing syntax, for example '*@example.com' blocks all addresses from "
+"example.com"
+msgstr ""
+"Имейл адресът, който искате да блокирате. За да блокирате домейните можете "
+"да използвате широкообхватен синтаксис, например '*@example.com' блокира "
+"всички адреси от example.com"
+
+msgid "Note"
+msgstr "Бележка"
+
+msgid "Notify the user?"
+msgstr "Уведомяване на потребителя?"
+
+msgid ""
+"Optional, shows a message to the user when they attempt to create an account "
+"with that address"
+msgstr ""
+"По желание, показва съобщение на потребителя, когато той се опита да създаде "
+"акаунт с този адрес"
+
+msgid "Blocklisting notification"
+msgstr "Известие за блокиране от списък"
+
+msgid ""
+"The message to be shown when the user attempts to create an account with "
+"this email address"
+msgstr ""
+"Съобщението, което трябва да се покаже, когато потребителят се опита да "
+"създаде акаунт с този имейл адрес"
+
+msgid "Add blocklisted address"
+msgstr "Добавяне на адрес в черният списък"
+
+msgid "There are no blocked emails on your instance"
+msgstr "Няма блокирани имейли във вашата инстанция"
+
+msgid "Delete selected emails"
+msgstr "Изтриване на избраните имейли"
+
+msgid "Email address:"
+msgstr "Имейл адрес:"
+
+msgid "Blocklisted for:"
+msgstr "Черен списък за:"
+
+msgid "Will notify them on account creation with this message:"
+msgstr "Ще бъдат уведомени с това съобщение при създаване на акаунт:"
+
+msgid "The user will be silently prevented from making an account"
+msgstr "Потребителят тихо ще бъде възпрепятстван да направи акаунт"
+
+#, fuzzy
+msgid "Search users"
+msgstr "Търсене"
+
+msgid "Grant admin rights"
+msgstr "Предоставяне на администраторски права"
+
+msgid "Revoke admin rights"
+msgstr "Анулиране на администраторски права"
+
+msgid "Grant moderator rights"
+msgstr "Даване на модераторски права"
+
+msgid "Revoke moderator rights"
+msgstr "Анулиране на модераторски права"
+
+msgid "Ban"
+msgstr "Забрани"
+
+msgid "Run on selected users"
+msgstr "Пускане на избрани потребители"
+
+msgid "Moderator"
+msgstr "Модератор"
+
+msgid "Welcome to {}"
+msgstr "Добре дошли в {}"
+
+msgid "Name"
+msgstr "Име"
+
+msgid "Allow anyone to register here"
+msgstr "Позволете на всеки да се регистрира"
+
+msgid "Short description"
+msgstr "Кратко описание"
+
+msgid "Long description"
+msgstr "Дълго описание"
+
+msgid "Default article license"
+msgstr "Лиценз по подразбиране"
+
+msgid "Save these settings"
+msgstr "Запаметете тези настройки"
+
+msgid ""
+"If you are browsing this site as a visitor, no data about you is collected."
+msgstr "Ако разглеждате този сайт като посетител, не се събират данни за вас."
+
+msgid ""
+"As a registered user, you have to provide your username (which does not have "
+"to be your real name), your functional email address and a password, in "
+"order to be able to log in, write articles and comment. The content you "
+"submit is stored until you delete it."
+msgstr ""
+"Като регистриран потребител трябва да предоставите потребителско име (което "
+"не е задължително да е вашето истинско име), вашия функционален имейл адрес "
+"и парола за да можете да влезете, да напишете статии и коментари. "
+"Съдържанието, което изпращате се съхранява докато не го изтриете."
+
+msgid ""
+"When you log in, we store two cookies, one to keep your session open, the "
+"second to prevent other people to act on your behalf. We don't store any "
+"other cookies."
+msgstr ""
+"Когато влезете в системата, съхраняваме две „бисквитки“, една за отваряне на "
+"сесията, а втората за да попречи на други хора да действат от ваше име. Ние "
+"не съхраняваме никакви други бисквитки."
 
 msgid "Edit \"{}\""
 msgstr "редактирам \"{}\""
 
-msgid "You can upload images to your gallery, to use them as blog icons, or banners."
-msgstr "Можете да качвате изображения в галерията си и да ги използвате като икони на блога или банери."
+msgid ""
+"You can upload images to your gallery, to use them as blog icons, or banners."
+msgstr ""
+"Можете да качвате изображения в галерията си и да ги използвате като икони "
+"на блога или банери."
 
 msgid "Upload images"
 msgstr "Качване на изображения"
@@ -908,7 +1057,9 @@ msgid "Update blog"
 msgstr "Актуализация блог"
 
 msgid "Be very careful, any action taken here can't be reversed."
-msgstr "Бъдете много внимателни, всяко действие, предприето тук не може да бъде отменено."
+msgstr ""
+"Бъдете много внимателни, всяко действие, предприето тук не може да бъде "
+"отменено."
 
 msgid "Are you sure that you want to permanently delete this blog?"
 msgstr "Сигурни ли сте, че искате да изтриете окончателно този блог?"
@@ -927,41 +1078,63 @@ msgstr[1] "Има {0} автора в този блог: "
 msgid "No posts to see here yet."
 msgstr "Все още няма публикации."
 
-msgid "Nothing to see here yet."
-msgstr "Тук още няма какво да се види."
+#, fuzzy
+msgid "Log"
+msgstr "Влез"
 
-msgid "None"
-msgstr "Няма"
+msgid "Full log"
+msgstr ""
 
-msgid "No description"
-msgstr "Няма описание"
+#, fuzzy
+msgid "No log entries to see here yet."
+msgstr "Все още няма публикации."
 
-msgid "Respond"
-msgstr "Отговори"
+msgid "New Blog"
+msgstr "Нов блог"
 
-msgid "Delete this comment"
-msgstr "Изтриване на този коментар"
+msgid "Create a blog"
+msgstr "Създайте блог"
 
-msgid "What is Plume?"
-msgstr "Какво е Pluma?"
+msgid "Create blog"
+msgstr "Създайте блог"
 
-msgid "Plume is a decentralized blogging engine."
-msgstr "Pluma е децентрализиран двигател за блогове."
+msgid "Email confirmation"
+msgstr ""
 
-msgid "Authors can manage multiple blogs, each as its own website."
-msgstr "Авторите могат да управляват множество блогове, всеки като свой уникален уебсайт."
+msgid ""
+"An email will be sent to provided email. You can continue signing-up via the "
+"email."
+msgstr ""
 
-msgid "Articles are also visible on other Plume instances, and you can interact with them directly from other platforms like Mastodon."
-msgstr "Статиите се виждат и на други Plume инстанции като можете да взаимодействате с тях директно и от други платформи като Mastodon."
+msgid "Registration"
+msgstr ""
 
-msgid "Read the detailed rules"
-msgstr "Прочетете подробните правила"
+msgid ""
+"We sent a mail to the address you gave us, with a link for registration."
+msgstr ""
 
-msgid "By {0}"
-msgstr "От {0}"
+#, fuzzy
+msgid "Back to the log"
+msgstr "Върнете се в галерията"
 
-msgid "Draft"
-msgstr "Проект"
+msgid "Log ⋅ {0}"
+msgstr ""
+
+msgid "Statement"
+msgstr ""
+
+msgid "A short update that points at the real content"
+msgstr ""
+
+msgid "URL"
+msgstr ""
+
+msgid "Link to a release, article, or other page"
+msgstr ""
+
+#, fuzzy
+msgid "Article"
+msgstr "Статии"
 
 msgid "Search result(s) for \"{0}\""
 msgstr "Резултат(и) от търсенето за \"{0}\""
@@ -1032,3 +1205,8 @@ msgstr "Публикувано под този лиценз"
 msgid "Article license"
 msgstr "Лиценз на статията"
 
+#~ msgid "Home"
+#~ msgstr "Начало"
+
+#~ msgid "View all"
+#~ msgstr "Виж всичко"

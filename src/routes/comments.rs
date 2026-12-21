@@ -1,7 +1,7 @@
 use crate::template_utils::Ructe;
 use activitystreams::object::Note;
 use rocket::{
-    request::LenientForm,
+    form::Form,
     response::{Flash, Redirect},
 };
 use validator::Validate;
@@ -32,7 +32,7 @@ pub struct NewCommentForm {
 pub fn create(
     blog_name: String,
     slug: String,
-    form: LenientForm<NewCommentForm>,
+    form: Form<NewCommentForm>,
     user: User,
     conn: DbConn,
     rockets: PlumeRocket,
@@ -92,11 +92,9 @@ pub fn create(
             });
 
             Flash::success(
-                Redirect::to(uri!(
-                    super::posts::details: blog = blog_name,
+                Redirect::to(uri!(super::posts::details(blog = blog_name,
                     slug = slug,
-                    responding_to = _
-                )),
+                    responding_to = _))),
                 i18n!(&rockets.intl.catalog, "Your comment has been posted."),
             )
         })
@@ -169,11 +167,9 @@ pub fn delete(
         }
     }
     Ok(Flash::success(
-        Redirect::to(uri!(
-            super::posts::details: blog = blog,
+        Redirect::to(uri!(super::posts::details(blog = blog,
             slug = slug,
-            responding_to = _
-        )),
+            responding_to = _))),
         i18n!(&rockets.intl.catalog, "Your comment has been deleted."),
     ))
 }

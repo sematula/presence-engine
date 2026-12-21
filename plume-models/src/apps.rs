@@ -1,3 +1,4 @@
+use serde_derive::Serialize;
 use crate::{schema::apps, Error, Result};
 use chrono::NaiveDateTime;
 use diesel::{self, ExpressionMethods, QueryDsl, RunQueryDsl};

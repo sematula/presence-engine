@@ -1,8 +1,9 @@
+use crate::routes::Page;
 use chrono::Utc;
-use rocket::http::uri::Uri;
-use rocket::request::LenientForm;
+use rocket::http::uri::Origin;
+use rocket::form::Form;
 use rocket::response::{Flash, Redirect};
-use rocket_i18n::I18n;
+use plume_models::i18n::I18n;
 use std::{
     borrow::Cow,
     collections::{HashMap, HashSet},
@@ -126,7 +127,7 @@ pub fn new_auth(blog: String, i18n: I18n) -> Flash<Redirect> {
             i18n.catalog,
             "To write a new post, you need to be logged in"
         ),
-        uri!(new: blog = blog),
+        uri!(new(blog = blog)),
     )
 }
 
@@ -225,7 +226,7 @@ pub fn update(
     blog: String,
     slug: String,
     cl: ContentLen,
-    form: LenientForm<NewPostForm>,
+    form: Form<NewPostForm>,
     conn: DbConn,
     rockets: PlumeRocket,
 ) -> RespondOrRedirect {
@@ -264,7 +265,7 @@ pub fn update(
         {
             // actually it's not "Ok"…
             Flash::error(
-                Redirect::to(uri!(super::blogs::details: name = blog, page = _)),
+                Redirect::to(uri!(super::blogs::details(name = blog, page = _))),
                 i18n!(&intl, "You are not allowed to publish on this blog."),
             )
             .into()
@@ -360,11 +361,9 @@ pub fn update(
             }
 
             Flash::success(
-                Redirect::to(uri!(
-                    details: blog = blog,
+                Redirect::to(uri!(details(blog = blog,
                     slug = new_slug,
-                    responding_to = _
-                )),
+                    responding_to = _))),
                 i18n!(intl, "Your article has been updated."),
             )
             .into()
@@ -403,7 +402,7 @@ pub fn valid_slug(title: &str) -> Result<(), ValidationError> {
     let slug = Post::slug(title);
     if slug.is_empty() {
         Err(ValidationError::new("empty_slug"))
-    } else if slug == "new" {
+    } else if slug == "new" || slug == "log" {
         Err(ValidationError::new("invalid_slug"))
     } else {
         Ok(())
@@ -413,7 +412,7 @@ pub fn valid_slug(title: &str) -> Result<(), ValidationError> {
 #[post("/~/<blog_name>/new", data = "<form>")]
 pub fn create(
     blog_name: String,
-    form: LenientForm<NewPostForm>,
+    form: Form<NewPostForm>,
     cl: ContentLen,
     conn: DbConn,
     rockets: PlumeRocket,
@@ -444,7 +443,7 @@ pub fn create(
         {
             // actually it's not "Ok"…
             return Ok(Flash::error(
-                Redirect::to(uri!(super::blogs::details: name = blog_name, page = _)),
+                Redirect::to(uri!(super::blogs::details(name = blog_name, page = _))),
                 i18n!(
                     &rockets.intl.catalog,
                     "You are not allowed to publish on this blog."
@@ -549,11 +548,9 @@ pub fn create(
         }
 
         Ok(Flash::success(
-            Redirect::to(uri!(
-                details: blog = blog_name,
+            Redirect::to(uri!(details(blog = blog_name,
                 slug = slug,
-                responding_to = _
-            )),
+                responding_to = _))),
             i18n!(&rockets.intl.catalog, "Your article has been saved."),
         )
         .into())
@@ -594,11 +591,9 @@ pub fn delete(
             .any(|a| a.id == user.id)
         {
             return Ok(Flash::error(
-                Redirect::to(uri!(
-                    details: blog = blog_name,
+                Redirect::to(uri!(details(blog = blog_name,
                     slug = slug,
-                    responding_to = _
-                )),
+                    responding_to = _))),
                 i18n!(intl.catalog, "You are not allowed to delete this article."),
             ));
         }
@@ -622,12 +617,12 @@ pub fn delete(
             });
 
         Ok(Flash::success(
-            Redirect::to(uri!(super::blogs::details: name = blog_name, page = _)),
+            Redirect::to(uri!(super::blogs::details(name = blog_name, page = _))),
             i18n!(intl.catalog, "Your article has been deleted."),
         ))
     } else {
         Ok(Flash::error(Redirect::to(
-            uri!(super::blogs::details: name = blog_name, page = _),
+            uri!(super::blogs::details(name = blog_name, page = _)),
         ), i18n!(intl.catalog, "It looks like the article you tried to delete doesn't exist. Maybe it is already gone?")))
     }
 }
@@ -657,13 +652,13 @@ pub fn remote_interact_post(
     rockets: PlumeRocket,
     blog_name: String,
     slug: String,
-    remote: LenientForm<RemoteForm>,
+    remote: Form<RemoteForm>,
 ) -> Result<RespondOrRedirect, ErrorPage> {
     let target = Blog::find_by_fqn(&conn, &blog_name)
         .and_then(|blog| Post::find_by_slug(&conn, &slug, blog.id))?;
     if let Some(uri) = User::fetch_remote_interact_uri(&remote.remote)
         .ok()
-        .map(|uri| uri.replace("{uri}", &Uri::percent_encode(&target.ap_url)))
+        .map(|uri| uri.replace("{uri}", &plume_common::utils::percent_encode(&target.ap_url)))
     {
         Ok(Redirect::to(uri).into())
     } else {

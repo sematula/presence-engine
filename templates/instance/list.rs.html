@@ -16,7 +16,7 @@
                     <small>@instance.public_domain</small>
                 </p>
                 @if !instance.local {
-                    <form class="inline" method="post" action="@uri!(instance::toggle_block: id = instance.id)">
+                    <form class="inline" method="post" action="@uri!(instance::toggle_block(id = instance.id))">
                         <input type="submit" value="@if instance.blocked { @i18n!(ctx.1, "Unblock") } else { @i18n!(ctx.1, "Block") }">
                     </form>
                 }

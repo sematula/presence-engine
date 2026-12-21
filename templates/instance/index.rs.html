@@ -16,7 +16,7 @@
     @tabs(&all_tl
             .into_iter()
             .map(|t| {
-                let url = format!("{}", uri!(timelines::details: id = t.id, page = _));
+                let url = format!("{}", uri!(timelines::details(id = t.id, page = _)));
                 (url, i18n_timeline_name(ctx.1, &t.name), t.id == tl_id)
             })
             .collect::<Vec<_>>()
@@ -33,7 +33,7 @@
     }
     @if n_pages > 1 {
         <div class="pagination" dir="auto">
-            <a href="@uri!(timelines::details: id = tl_id, page = Some(2.into()))">@i18n!(ctx.1, "Next page")</a>
+            <a href="@uri!(timelines::details(id = tl_id, page = Some(Page::from(2))))">@i18n!(ctx.1, "Next page")</a>
         </div>
     }
 

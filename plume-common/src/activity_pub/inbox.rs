@@ -529,7 +529,7 @@ where
     type Error;
 
     /// What is returned by `AsObject::activity`, if anything is returned
-    type Output = ();
+    type Output;
 
     /// Handle a specific type of activity dealing with this type of objects.
     ///

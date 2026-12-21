@@ -16,8 +16,8 @@ impl From<Error> for ErrorPage {
     }
 }
 
-impl<'r> Responder<'r> for ErrorPage {
-    fn respond_to(self, _req: &Request<'_>) -> response::Result<'r> {
+impl<'r, 'o: 'r> Responder<'r, 'o> for ErrorPage {
+    fn respond_to(self, _req: &'r Request<'_>) -> response::Result<'o> {
         warn!("{:?}", self.0);
 
         match self.0 {
@@ -29,27 +29,36 @@ impl<'r> Responder<'r> for ErrorPage {
     }
 }
 
+async fn error_context(req: &Request<'_>) -> Option<(DbConn, PlumeRocket)> {
+    let conn = req.guard::<DbConn>().await.succeeded()?;
+    let rockets = req.guard::<PlumeRocket>().await.succeeded()?;
+    Some((conn, rockets))
+}
+
 #[catch(404)]
-pub fn not_found(req: &Request<'_>) -> Ructe {
-    let conn = req.guard::<DbConn>().unwrap();
-    let rockets = req.guard::<PlumeRocket>().unwrap();
-    render!(errors::not_found(&(&conn, &rockets).to_context()))
+pub async fn not_found(req: &Request<'_>) -> Result<Ructe, Status> {
+    let (conn, rockets) = error_context(req)
+        .await
+        .ok_or(Status::InternalServerError)?;
+    Ok(render!(errors::not_found(&(&conn, &rockets).to_context())))
 }
 
 #[catch(422)]
-pub fn unprocessable_entity(req: &Request<'_>) -> Ructe {
-    let conn = req.guard::<DbConn>().unwrap();
-    let rockets = req.guard::<PlumeRocket>().unwrap();
-    render!(errors::unprocessable_entity(
+pub async fn unprocessable_entity(req: &Request<'_>) -> Result<Ructe, Status> {
+    let (conn, rockets) = error_context(req)
+        .await
+        .ok_or(Status::InternalServerError)?;
+    Ok(render!(errors::unprocessable_entity(
         &(&conn, &rockets).to_context()
-    ))
+    )))
 }
 
 #[catch(500)]
-pub fn server_error(req: &Request<'_>) -> Ructe {
-    let conn = req.guard::<DbConn>().unwrap();
-    let rockets = req.guard::<PlumeRocket>().unwrap();
-    render!(errors::server_error(&(&conn, &rockets).to_context()))
+pub async fn server_error(req: &Request<'_>) -> Result<Ructe, Status> {
+    let (conn, rockets) = error_context(req)
+        .await
+        .ok_or(Status::InternalServerError)?;
+    Ok(render!(errors::server_error(&(&conn, &rockets).to_context())))
 }
 
 #[post("/csrf-violation?<target>")]

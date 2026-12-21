@@ -10,7 +10,8 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5);\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 "
+"&& n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5);\n"
 "X-Crowdin-Project: plume\n"
 "X-Crowdin-Project-ID: 352097\n"
 "X-Crowdin-Language: ar\n"
@@ -43,6 +44,11 @@ msgstr "{0} دعمو مقالك."
 
 # src/template_utils.rs:118
 msgid "Your feed"
+msgstr "خيطك"
+
+# src/template_utils.rs:118
+#, fuzzy
+msgid "My feed"
 msgstr "خيطك"
 
 # src/template_utils.rs:119
@@ -126,7 +132,9 @@ msgid "Here is the link for registration: {0}"
 msgstr ""
 
 # src/routes/email_signups.rs:219
-msgid "Your account has been created. Now you just need to log in, before you can use it."
+msgid ""
+"Your account has been created. Now you just need to log in, before you can "
+"use it."
 msgstr "لقد تم إنشاء حسابك. ما عليك إلّا الولوج الآن للتمكّن مِن استعماله."
 
 # src/routes/instance.rs:117
@@ -169,6 +177,50 @@ msgstr "تم."
 msgid "To like a post, you need to be logged in"
 msgstr "يجب عليك تسجيل الدخول أولا للإعجاب بهذا المقال"
 
+# src/routes/posts.rs:147
+msgid "You are not an author of this blog."
+msgstr "لست مِن محرري هذه المدونة."
+
+msgid "You need to be logged in to write a log entry."
+msgstr ""
+
+# src/routes/posts.rs:126
+#, fuzzy
+msgid "To write a log entry, you need to be logged in"
+msgstr "يجب عليك تسجيل الدخول أولا لكتابة مقال جديد"
+
+#, fuzzy
+msgid "New log entry"
+msgstr "مدونة جديدة"
+
+# src/routes/comments.rs:100
+#, fuzzy
+msgid "Your log entry has been published."
+msgstr "تم نشر تعليقك."
+
+# src/routes/likes.rs:58
+#, fuzzy
+msgid "To edit a log entry, you need to be logged in"
+msgstr "يجب عليك تسجيل الدخول أولا للإعجاب بهذا المقال"
+
+msgid "Edit log entry"
+msgstr ""
+
+# src/routes/medias.rs:175
+#, fuzzy
+msgid "Your log entry has been updated."
+msgstr "تم تحديث صورتك الشخصية."
+
+# src/routes/blogs.rs:174
+#, fuzzy
+msgid "You are not allowed to delete this log entry."
+msgstr "لا يسمح لك بحذف هذه المدونة."
+
+# src/routes/comments.rs:177
+#, fuzzy
+msgid "Your log entry has been deleted."
+msgstr "تم حذف تعليقك."
+
 # src/routes/medias.rs:153
 msgid "Your media have been deleted."
 msgstr "لقد تم حذف وسائطك."
@@ -196,10 +248,6 @@ msgstr "هذا المقال ليس منشورا بعد."
 # src/routes/posts.rs:126
 msgid "To write a new post, you need to be logged in"
 msgstr "يجب عليك تسجيل الدخول أولا لكتابة مقال جديد"
-
-# src/routes/posts.rs:147
-msgid "You are not an author of this blog."
-msgstr "لست مِن محرري هذه المدونة."
 
 # src/routes/posts.rs:154
 msgid "New post"
@@ -234,11 +282,15 @@ msgid "Your article has been deleted."
 msgstr "تم حذف مقالك."
 
 # src/routes/posts.rs:631
-msgid "It looks like the article you tried to delete doesn't exist. Maybe it is already gone?"
+msgid ""
+"It looks like the article you tried to delete doesn't exist. Maybe it is "
+"already gone?"
 msgstr "لم يتم العثور على المقال الذي تحاول حذفه. ربما سبق حذفه؟"
 
 # src/routes/posts.rs:673
-msgid "Couldn't obtain enough information about your account. Please make sure your username is correct."
+msgid ""
+"Couldn't obtain enough information about your account. Please make sure your "
+"username is correct."
 msgstr "تعذر العثور عن معلومات حسابك. المرجو التحقق من صحة إسم المستخدم."
 
 # src/routes/reshares.rs:58
@@ -297,180 +349,6 @@ msgstr "تم حذف حسابك."
 msgid "You can't delete someone else's account."
 msgstr "لا يمكنك حذف حساب شخص آخر."
 
-msgid "Create your account"
-msgstr "انشئ حسابك"
-
-msgid "Create an account"
-msgstr "انشئ حسابا"
-
-msgid "Email"
-msgstr "البريد الالكتروني"
-
-msgid "Email confirmation"
-msgstr ""
-
-msgid "Apologies, but registrations are closed on this particular instance. You can, however, find a different one."
-msgstr "المعذرة، لاكن التسجيل مغلق في هذا المثيل بالدات. يمكنك إجاد مثيل آخر للتسجيل."
-
-msgid "Registration"
-msgstr ""
-
-msgid "Check your inbox!"
-msgstr "تحقق من علبة الوارد الخاصة بك!"
-
-msgid "We sent a mail to the address you gave us, with a link for registration."
-msgstr ""
-
-msgid "Username"
-msgstr "اسم المستخدم"
-
-msgid "Password"
-msgstr "كلمة السر"
-
-msgid "Password confirmation"
-msgstr ""
-
-msgid "Media upload"
-msgstr "إرسال الوسائط"
-
-msgid "Description"
-msgstr "الوصف"
-
-msgid "Useful for visually impaired people, as well as licensing information"
-msgstr "مفيدة للأشخاص المعاقين بصريا، فضلا عن معلومات الترخيص"
-
-msgid "Content warning"
-msgstr "تحذير عن المحتوى"
-
-msgid "Leave it empty, if none is needed"
-msgstr "إتركه فارغا إن لم تكن في الحاجة"
-
-msgid "File"
-msgstr "الملف"
-
-msgid "Send"
-msgstr "أرسل"
-
-msgid "Your media"
-msgstr "وسائطك"
-
-msgid "Upload"
-msgstr "إرسال"
-
-msgid "You don't have any media yet."
-msgstr "ليس لديك أية وسائط بعد."
-
-msgid "Content warning: {0}"
-msgstr "تحذير عن المحتوى: {0}"
-
-msgid "Delete"
-msgstr "حذف"
-
-msgid "Details"
-msgstr "التفاصيل"
-
-msgid "Media details"
-msgstr "تفاصيل الصورة"
-
-msgid "Go back to the gallery"
-msgstr "العودة إلى المعرض"
-
-msgid "Markdown syntax"
-msgstr "صياغت ماركداون"
-
-msgid "Copy it into your articles, to insert this media:"
-msgstr "قم بنسخه في مقالاتك منأجل إدراج الوسائط:"
-
-msgid "Use as an avatar"
-msgstr "استخدمها كصورة رمزية"
-
-msgid "Plume"
-msgstr "Plume"
-
-msgid "Menu"
-msgstr "القائمة"
-
-msgid "Search"
-msgstr "البحث"
-
-msgid "Dashboard"
-msgstr "لوح المراقبة"
-
-msgid "Notifications"
-msgstr "الإشعارات"
-
-msgid "Log Out"
-msgstr "الخروج"
-
-msgid "My account"
-msgstr "حسابي"
-
-msgid "Log In"
-msgstr "تسجيل الدخول"
-
-msgid "Register"
-msgstr "إنشاء حساب"
-
-msgid "About this instance"
-msgstr "عن مثيل الخادوم هذا"
-
-msgid "Privacy policy"
-msgstr "سياسة الخصوصية"
-
-msgid "Administration"
-msgstr "الإدارة"
-
-msgid "Documentation"
-msgstr "الدليل"
-
-msgid "Source code"
-msgstr "الشيفرة المصدرية"
-
-msgid "Matrix room"
-msgstr "غرفة المحادثة على ماتريكس"
-
-msgid "Admin"
-msgstr "المدير"
-
-msgid "It is you"
-msgstr "هو أنت"
-
-msgid "Edit your profile"
-msgstr "تعديل ملفك الشخصي"
-
-msgid "Open on {0}"
-msgstr "افتح على {0}"
-
-msgid "Unsubscribe"
-msgstr "إلغاء الاشتراك"
-
-msgid "Subscribe"
-msgstr "إشترِك"
-
-msgid "Follow {}"
-msgstr "تابِع {}"
-
-msgid "Log in to follow"
-msgstr "قم بتسجيل الدخول للمتابعة"
-
-msgid "Enter your full username handle to follow"
-msgstr "اخل اسم مستخدمك كاملا للمتابعة"
-
-msgid "{0}'s subscribers"
-msgstr "{0} مشتركين"
-
-msgid "Articles"
-msgstr "المقالات"
-
-msgid "Subscribers"
-msgstr "المشترِكون"
-
-msgid "Subscriptions"
-msgstr "الاشتراكات"
-
-msgid "{0}'s subscriptions"
-msgstr "{0} اشتراكات"
-
 msgid "Your Dashboard"
 msgstr "لوح المراقبة"
 
@@ -486,8 +364,59 @@ msgstr "انشئ مدونة جديدة"
 msgid "Your Drafts"
 msgstr "مسوداتك"
 
+msgid "Your media"
+msgstr "وسائطك"
+
 msgid "Go to your gallery"
 msgstr "الانتقال إلى معرضك"
+
+msgid "{0}'s subscriptions"
+msgstr "{0} اشتراكات"
+
+msgid "Articles"
+msgstr "المقالات"
+
+msgid "Subscribers"
+msgstr "المشترِكون"
+
+msgid "Subscriptions"
+msgstr "الاشتراكات"
+
+msgid "{0}'s subscribers"
+msgstr "{0} مشتركين"
+
+msgid "Latest articles"
+msgstr "آخر المقالات"
+
+msgid "Atom feed"
+msgstr "تدفق أتوم"
+
+msgid "Recently boosted"
+msgstr "تم ترقيتها حديثا"
+
+msgid "Create your account"
+msgstr "انشئ حسابك"
+
+msgid "Create an account"
+msgstr "انشئ حسابا"
+
+msgid "Username"
+msgstr "اسم المستخدم"
+
+msgid "Email"
+msgstr "البريد الالكتروني"
+
+msgid "Password"
+msgstr "كلمة السر"
+
+msgid "Password confirmation"
+msgstr ""
+
+msgid ""
+"Apologies, but registrations are closed on this particular instance. You "
+"can, however, find a different one."
+msgstr ""
+"المعذرة، لاكن التسجيل مغلق في هذا المثيل بالدات. يمكنك إجاد مثيل آخر للتسجيل."
 
 msgid "Edit your account"
 msgstr "تعديل حسابك"
@@ -495,8 +424,10 @@ msgstr "تعديل حسابك"
 msgid "Your Profile"
 msgstr "ملفك الشخصي"
 
-msgid "To change your avatar, upload it to your gallery and then select from there."
-msgstr "لتغير الصورة التشخيصية قم أولا برفعها إلى الألبوم ثم قم بتعينها من هنالك."
+msgid ""
+"To change your avatar, upload it to your gallery and then select from there."
+msgstr ""
+"لتغير الصورة التشخيصية قم أولا برفعها إلى الألبوم ثم قم بتعينها من هنالك."
 
 msgid "Upload an avatar"
 msgstr "تحميل صورة رمزية"
@@ -534,200 +465,80 @@ msgstr "احذف حسابك"
 msgid "Sorry, but as an admin, you can't leave your own instance."
 msgstr "المعذرة ولاكن كمدير لايمكنك مغادرة مثيلك الخاص."
 
-msgid "Latest articles"
-msgstr "آخر المقالات"
+msgid "Admin"
+msgstr "المدير"
 
-msgid "Atom feed"
-msgstr "تدفق أتوم"
+msgid "It is you"
+msgstr "هو أنت"
 
-msgid "Recently boosted"
-msgstr "تم ترقيتها حديثا"
+msgid "Edit your profile"
+msgstr "تعديل ملفك الشخصي"
 
-msgid "Articles tagged \"{0}\""
-msgstr "المقالات الموسومة بـ \"{0}\""
+msgid "Open on {0}"
+msgstr "افتح على {0}"
 
-msgid "There are currently no articles with such a tag"
-msgstr "لا يوجد حالي أي مقال بهذا الوسام"
+msgid "Unsubscribe"
+msgstr "إلغاء الاشتراك"
 
-msgid "The content you sent can't be processed."
-msgstr "لا يمكن معالجة المحتوى الذي قمت بإرساله."
+msgid "Subscribe"
+msgstr "إشترِك"
 
-msgid "Maybe it was too long."
-msgstr "ربما كان طويلا جدا."
+msgid "Follow {}"
+msgstr "تابِع {}"
 
-msgid "Internal server error"
-msgstr "خطأ داخلي في الخادم"
+msgid "Log in to follow"
+msgstr "قم بتسجيل الدخول للمتابعة"
 
-msgid "Something broke on our side."
-msgstr "حصل خطأ ما مِن جهتنا."
+msgid "Enter your full username handle to follow"
+msgstr "اخل اسم مستخدمك كاملا للمتابعة"
 
-msgid "Sorry about that. If you think this is a bug, please report it."
-msgstr "نعتذر عن الإزعاج. إن كنت تضن أن هذه مشكلة، يرجى إبلاغنا."
+msgid "Plume"
+msgstr "Plume"
 
-msgid "Invalid CSRF token"
-msgstr "الرمز المميز CSRF غير صالح"
+msgid "Menu"
+msgstr "القائمة"
 
-msgid "Something is wrong with your CSRF token. Make sure cookies are enabled in you browser, and try reloading this page. If you continue to see this error message, please report it."
-msgstr "هناكخطأم ما في رمز CSRF. تحقق أن الكوكيز مفعل في متصفحك وأعد تحميل الصفحة. إذا واجهتهذا الخطأ منجديد يرجى التبليغ."
+msgid "Search"
+msgstr "البحث"
 
-msgid "You are not authorized."
-msgstr "ليست لديك التصريحات اللازمة للقيام بذلك."
+msgid "Dashboard"
+msgstr "لوح المراقبة"
 
-msgid "Page not found"
-msgstr "الصفحة غير موجودة"
+msgid "Notifications"
+msgstr "الإشعارات"
 
-msgid "We couldn't find this page."
-msgstr "تعذر العثور على هذه الصفحة."
+msgid "Log Out"
+msgstr "الخروج"
 
-msgid "The link that led you here may be broken."
-msgstr "مِن المشتبه أنك قد قمت باتباع رابط غير صالح."
+msgid "My account"
+msgstr "حسابي"
 
-msgid "Users"
-msgstr "المستخدمون"
+msgid "Log In"
+msgstr "تسجيل الدخول"
 
-msgid "Configuration"
-msgstr "الإعدادات"
+msgid "Register"
+msgstr "إنشاء حساب"
 
-msgid "Instances"
-msgstr "مثيلات الخوادم"
+msgid "About this instance"
+msgstr "عن مثيل الخادوم هذا"
 
-msgid "Email blocklist"
-msgstr "قائمة حظر عناوين البريد الإلكتروني"
+msgid "Privacy policy"
+msgstr "سياسة الخصوصية"
 
-msgid "Grant admin rights"
-msgstr "منحه صلاحيات المدير"
-
-msgid "Revoke admin rights"
-msgstr "سحب صلاحيات المدير منه"
-
-msgid "Grant moderator rights"
-msgstr "منحه صلاحيات المشرف"
-
-msgid "Revoke moderator rights"
-msgstr "سحب صلاحيات المشرف منه"
-
-msgid "Ban"
-msgstr "اطرد"
-
-msgid "Run on selected users"
-msgstr "نفّذ الإجراء على المستخدمين الذين تم اختيارهم"
-
-msgid "Moderator"
-msgstr "مُشرف"
+msgid "Administration"
+msgstr "الإدارة"
 
 msgid "Moderation"
 msgstr ""
 
-msgid "Home"
-msgstr ""
+msgid "Documentation"
+msgstr "الدليل"
 
-msgid "Administration of {0}"
-msgstr "إدارة {0}"
+msgid "Source code"
+msgstr "الشيفرة المصدرية"
 
-msgid "Unblock"
-msgstr "الغاء الحظر"
-
-msgid "Block"
-msgstr "حظر"
-
-msgid "Name"
-msgstr "الاسم"
-
-msgid "Allow anyone to register here"
-msgstr "السماح للجميع بإنشاء حساب"
-
-msgid "Short description"
-msgstr "وصف مختصر"
-
-msgid "Markdown syntax is supported"
-msgstr "صياغت ماركداون مدعمة"
-
-msgid "Long description"
-msgstr "الوصف الطويل"
-
-msgid "Default article license"
-msgstr "الرخصة الافتراضية للمقال"
-
-msgid "Save these settings"
-msgstr "احفظ هذه الإعدادات"
-
-msgid "If you are browsing this site as a visitor, no data about you is collected."
-msgstr "إذا كنت تصفح هذا الموقع كزائر ، لا يتم تجميع أي بيانات عنك."
-
-msgid "As a registered user, you have to provide your username (which does not have to be your real name), your functional email address and a password, in order to be able to log in, write articles and comment. The content you submit is stored until you delete it."
-msgstr ""
-
-msgid "When you log in, we store two cookies, one to keep your session open, the second to prevent other people to act on your behalf. We don't store any other cookies."
-msgstr ""
-
-msgid "Blocklisted Emails"
-msgstr ""
-
-msgid "Email address"
-msgstr ""
-
-msgid "The email address you wish to block. In order to block domains, you can use globbing syntax, for example '*@example.com' blocks all addresses from example.com"
-msgstr ""
-
-msgid "Note"
-msgstr ""
-
-msgid "Notify the user?"
-msgstr ""
-
-msgid "Optional, shows a message to the user when they attempt to create an account with that address"
-msgstr ""
-
-msgid "Blocklisting notification"
-msgstr ""
-
-msgid "The message to be shown when the user attempts to create an account with this email address"
-msgstr ""
-
-msgid "Add blocklisted address"
-msgstr ""
-
-msgid "There are no blocked emails on your instance"
-msgstr ""
-
-msgid "Delete selected emails"
-msgstr ""
-
-msgid "Email address:"
-msgstr ""
-
-msgid "Blocklisted for:"
-msgstr ""
-
-msgid "Will notify them on account creation with this message:"
-msgstr ""
-
-msgid "The user will be silently prevented from making an account"
-msgstr ""
-
-msgid "Welcome to {}"
-msgstr "مرحبا بكم في {0}"
-
-msgid "View all"
-msgstr "عرضها كافة"
-
-msgid "About {0}"
-msgstr "عن {0}"
-
-msgid "Runs Plume {0}"
-msgstr "مدعوم بـ Plume {0}"
-
-msgid "Home to <em>{0}</em> people"
-msgstr "يستضيف <em>{0}</em> أشخاص"
-
-msgid "Who wrote <em>{0}</em> articles"
-msgstr "قاموا بتحرير <em>{0}</em> مقالات"
-
-msgid "And are connected to <em>{0}</em> other instances"
-msgstr "ومتصل بـ <em>{0}</em> مثيلات خوادم أخرى"
-
-msgid "Administred by"
-msgstr "يديره"
+msgid "Matrix room"
+msgstr "غرفة المحادثة على ماتريكس"
 
 msgid "Interact with {}"
 msgstr "التفاعل مع {}"
@@ -737,48 +548,6 @@ msgstr "قم بتسجيل الدخول قصد التفاعل"
 
 msgid "Enter your full username to interact"
 msgstr "أدخل إسم المستخدم الخاص بك كاملا للتفاعل"
-
-msgid "Publish"
-msgstr "انشر"
-
-msgid "Classic editor (any changes will be lost)"
-msgstr "المحرر العادي (ستفقد كل التغيرات)"
-
-msgid "Title"
-msgstr "العنوان"
-
-msgid "Subtitle"
-msgstr "العنوان الثانوي"
-
-msgid "Content"
-msgstr "المحتوى"
-
-msgid "You can upload media to your gallery, and then copy their Markdown code into your articles to insert them."
-msgstr "يكنك رفع الوسائط للألبوم ومن ثم نسخ شفرة الماركداون في مقالاتك لإدراجها."
-
-msgid "Upload media"
-msgstr "تحميل وسائط"
-
-msgid "Tags, separated by commas"
-msgstr "الكلمات الدلالية، مفصولة بفواصل"
-
-msgid "License"
-msgstr "الرخصة"
-
-msgid "Illustration"
-msgstr "الصورة الإيضاحية"
-
-msgid "This is a draft, don't publish it yet."
-msgstr "هذه مُسودّة، لا تقم بنشرها الآن."
-
-msgid "Update"
-msgstr "تحديث"
-
-msgid "Update, or publish"
-msgstr "تحديث أو نشر"
-
-msgid "Publish your post"
-msgstr "انشر منشورك"
 
 msgid "Written by {0}"
 msgstr "كتبه {0}"
@@ -819,11 +588,18 @@ msgstr "لم أعد أرغب في دعم هذا"
 msgid "Boost"
 msgstr "رقّي"
 
-msgid "{0}Log in{1}, or {2}use your Fediverse account{3} to interact with this article"
-msgstr "{0}قم بتسجيل الدخول{1} أو {2}استخدم حسابك على الفديفرس{3} إن كنت ترغب في التفاعل مع هذا المقال"
+msgid ""
+"{0}Log in{1}, or {2}use your Fediverse account{3} to interact with this "
+"article"
+msgstr ""
+"{0}قم بتسجيل الدخول{1} أو {2}استخدم حسابك على الفديفرس{3} إن كنت ترغب في "
+"التفاعل مع هذا المقال"
 
 msgid "Comments"
 msgstr "التعليقات"
+
+msgid "Content warning"
+msgstr "تحذير عن المحتوى"
 
 msgid "Your comment"
 msgstr "تعليقك"
@@ -837,32 +613,127 @@ msgstr "لا توجد هناك تعليقات بعد. كن أول مَن يتف�
 msgid "Are you sure?"
 msgstr "هل أنت واثق؟"
 
+msgid "Delete"
+msgstr "حذف"
+
 msgid "This article is still a draft. Only you and other authors can see it."
 msgstr "لا يزال هذا المقال مجرّد مسودّة. إلّا أنت والمحررون الآخرون يمكنهم رؤيته."
 
 msgid "Only you and other authors can edit this article."
 msgstr "إلّا أنت والمحرّرون الآخرون يمكنهم تعديل هذا المقال."
 
+msgid "Publish"
+msgstr "انشر"
+
 msgid "Edit"
 msgstr "تعديل"
 
-msgid "I'm from this instance"
-msgstr "أنا أنتمي إلى مثيل الخادم هذا"
+msgid "Classic editor (any changes will be lost)"
+msgstr "المحرر العادي (ستفقد كل التغيرات)"
 
-msgid "Username, or email"
-msgstr "اسم المستخدم أو عنوان البريد الالكتروني"
+msgid "Title"
+msgstr "العنوان"
 
-msgid "Log in"
-msgstr "تسجيل الدخول"
+msgid "Subtitle"
+msgstr "العنوان الثانوي"
 
-msgid "I'm from another instance"
-msgstr "أنا أنتمي إلى مثيل خادم آخر"
+msgid "Content"
+msgstr "المحتوى"
 
-msgid "Continue to your instance"
-msgstr "واصل إلى مثيل خادمك"
+msgid "Markdown syntax is supported"
+msgstr "صياغت ماركداون مدعمة"
+
+msgid ""
+"You can upload media to your gallery, and then copy their Markdown code into "
+"your articles to insert them."
+msgstr ""
+"يكنك رفع الوسائط للألبوم ومن ثم نسخ شفرة الماركداون في مقالاتك لإدراجها."
+
+msgid "Upload media"
+msgstr "تحميل وسائط"
+
+msgid "Tags, separated by commas"
+msgstr "الكلمات الدلالية، مفصولة بفواصل"
+
+msgid "License"
+msgstr "الرخصة"
+
+msgid "Illustration"
+msgstr "الصورة الإيضاحية"
+
+msgid "This is a draft, don't publish it yet."
+msgstr "هذه مُسودّة، لا تقم بنشرها الآن."
+
+msgid "Update"
+msgstr "تحديث"
+
+msgid "Update, or publish"
+msgstr "تحديث أو نشر"
+
+msgid "Publish your post"
+msgstr "انشر منشورك"
+
+msgid "Invalid CSRF token"
+msgstr "الرمز المميز CSRF غير صالح"
+
+msgid ""
+"Something is wrong with your CSRF token. Make sure cookies are enabled in "
+"you browser, and try reloading this page. If you continue to see this error "
+"message, please report it."
+msgstr ""
+"هناكخطأم ما في رمز CSRF. تحقق أن الكوكيز مفعل في متصفحك وأعد تحميل الصفحة. "
+"إذا واجهتهذا الخطأ منجديد يرجى التبليغ."
+
+msgid "Internal server error"
+msgstr "خطأ داخلي في الخادم"
+
+msgid "Something broke on our side."
+msgstr "حصل خطأ ما مِن جهتنا."
+
+msgid "Sorry about that. If you think this is a bug, please report it."
+msgstr "نعتذر عن الإزعاج. إن كنت تضن أن هذه مشكلة، يرجى إبلاغنا."
+
+msgid "You are not authorized."
+msgstr "ليست لديك التصريحات اللازمة للقيام بذلك."
+
+msgid "Page not found"
+msgstr "الصفحة غير موجودة"
+
+msgid "We couldn't find this page."
+msgstr "تعذر العثور على هذه الصفحة."
+
+msgid "The link that led you here may be broken."
+msgstr "مِن المشتبه أنك قد قمت باتباع رابط غير صالح."
+
+msgid "The content you sent can't be processed."
+msgstr "لا يمكن معالجة المحتوى الذي قمت بإرساله."
+
+msgid "Maybe it was too long."
+msgstr "ربما كان طويلا جدا."
+
+msgid "Check your inbox!"
+msgstr "تحقق من علبة الوارد الخاصة بك!"
+
+msgid ""
+"We sent a mail to the address you gave us, with a link to reset your "
+"password."
+msgstr ""
+"لقد أرسلنا رسالة للعنوان الذي توصلنا به من طرفك تضمنرابط لإعادت تحديد كلمة "
+"المرور."
 
 msgid "Reset your password"
 msgstr "أعد تعيين كلمتك السرية"
+
+msgid "Send password reset link"
+msgstr "أرسل رابط إعادة تعيين الكلمة السرية"
+
+msgid "This token has expired"
+msgstr ""
+
+msgid ""
+"Please start the process again by clicking <a href=\"/password-reset\">here</"
+"a>."
+msgstr ""
 
 msgid "New password"
 msgstr "كلمة السر الجديدة"
@@ -873,31 +744,271 @@ msgstr "تأكيد"
 msgid "Update password"
 msgstr "تحديث الكلمة السرية"
 
-msgid "We sent a mail to the address you gave us, with a link to reset your password."
-msgstr "لقد أرسلنا رسالة للعنوان الذي توصلنا به من طرفك تضمنرابط لإعادت تحديد كلمة المرور."
+msgid "Log in"
+msgstr "تسجيل الدخول"
 
-msgid "Send password reset link"
-msgstr "أرسل رابط إعادة تعيين الكلمة السرية"
+msgid "Username, or email"
+msgstr "اسم المستخدم أو عنوان البريد الالكتروني"
 
-msgid "This token has expired"
+msgid "Nothing to see here yet."
 msgstr ""
 
-msgid "Please start the process again by clicking <a href=\"/password-reset\">here</a>."
+msgid "I'm from this instance"
+msgstr "أنا أنتمي إلى مثيل الخادم هذا"
+
+msgid "I'm from another instance"
+msgstr "أنا أنتمي إلى مثيل خادم آخر"
+
+msgid "Continue to your instance"
+msgstr "واصل إلى مثيل خادمك"
+
+msgid "Articles tagged \"{0}\""
+msgstr "المقالات الموسومة بـ \"{0}\""
+
+msgid "There are currently no articles with such a tag"
+msgstr "لا يوجد حالي أي مقال بهذا الوسام"
+
+msgid "Upload"
+msgstr "إرسال"
+
+msgid "You don't have any media yet."
+msgstr "ليس لديك أية وسائط بعد."
+
+msgid "Content warning: {0}"
+msgstr "تحذير عن المحتوى: {0}"
+
+msgid "Details"
+msgstr "التفاصيل"
+
+msgid "Media details"
+msgstr "تفاصيل الصورة"
+
+msgid "Go back to the gallery"
+msgstr "العودة إلى المعرض"
+
+msgid "Markdown syntax"
+msgstr "صياغت ماركداون"
+
+msgid "Copy it into your articles, to insert this media:"
+msgstr "قم بنسخه في مقالاتك منأجل إدراج الوسائط:"
+
+msgid "Use as an avatar"
+msgstr "استخدمها كصورة رمزية"
+
+msgid "Media upload"
+msgstr "إرسال الوسائط"
+
+msgid "Description"
+msgstr "الوصف"
+
+msgid "Useful for visually impaired people, as well as licensing information"
+msgstr "مفيدة للأشخاص المعاقين بصريا، فضلا عن معلومات الترخيص"
+
+msgid "Leave it empty, if none is needed"
+msgstr "إتركه فارغا إن لم تكن في الحاجة"
+
+msgid "File"
+msgstr "الملف"
+
+msgid "Send"
+msgstr "أرسل"
+
+msgid "What is Plume?"
+msgstr "ما هو بلوم Plume؟"
+
+msgid "Plume is a decentralized blogging engine."
+msgstr "بلوم محرك لامركزي للمدونات."
+
+msgid "Authors can manage multiple blogs, each as its own website."
+msgstr "يمكن للمحررين أن يديرو العديد من المدونات كل واحدة كموقع منفرد."
+
+msgid ""
+"Articles are also visible on other Plume instances, and you can interact "
+"with them directly from other platforms like Mastodon."
+msgstr ""
+"ستكون المقالات معروضة على مواقع بلومالأخرى حيث يمكنكم التفاعل معها مباشرة "
+"عبر أية منصة أخرى مثل ماستدون."
+
+msgid "About {0}"
+msgstr "عن {0}"
+
+msgid "Home to <em>{0}</em> people"
+msgstr "يستضيف <em>{0}</em> أشخاص"
+
+msgid "Who wrote <em>{0}</em> articles"
+msgstr "قاموا بتحرير <em>{0}</em> مقالات"
+
+msgid "Read the detailed rules"
+msgstr "إقرأ القواعد بالتفصيل"
+
+msgid "Respond"
+msgstr "رد"
+
+msgid "Delete this comment"
+msgstr "احذف هذا التعليق"
+
+msgid "None"
+msgstr "لا شيء"
+
+msgid "No description"
+msgstr "مِن دون وصف"
+
+msgid "By {0}"
+msgstr "مِن طرف {0}"
+
+msgid "Draft"
+msgstr "مسودة"
+
+msgid "Runs Plume {0}"
+msgstr "مدعوم بـ Plume {0}"
+
+msgid "And are connected to <em>{0}</em> other instances"
+msgstr "ومتصل بـ <em>{0}</em> مثيلات خوادم أخرى"
+
+msgid "Administred by"
+msgstr "يديره"
+
+msgid "Administration of {0}"
+msgstr "إدارة {0}"
+
+msgid "Unblock"
+msgstr "الغاء الحظر"
+
+msgid "Block"
+msgstr "حظر"
+
+msgid "Configuration"
+msgstr "الإعدادات"
+
+msgid "Instances"
+msgstr "مثيلات الخوادم"
+
+msgid "Users"
+msgstr "المستخدمون"
+
+msgid "Email blocklist"
+msgstr "قائمة حظر عناوين البريد الإلكتروني"
+
+msgid "Blocklisted Emails"
 msgstr ""
 
-msgid "New Blog"
-msgstr "مدونة جديدة"
+msgid "Email address"
+msgstr ""
 
-msgid "Create a blog"
-msgstr "انشئ مدونة"
+msgid ""
+"The email address you wish to block. In order to block domains, you can use "
+"globbing syntax, for example '*@example.com' blocks all addresses from "
+"example.com"
+msgstr ""
 
-msgid "Create blog"
-msgstr "انشاء مدونة"
+msgid "Note"
+msgstr ""
+
+msgid "Notify the user?"
+msgstr ""
+
+msgid ""
+"Optional, shows a message to the user when they attempt to create an account "
+"with that address"
+msgstr ""
+
+msgid "Blocklisting notification"
+msgstr ""
+
+msgid ""
+"The message to be shown when the user attempts to create an account with "
+"this email address"
+msgstr ""
+
+msgid "Add blocklisted address"
+msgstr ""
+
+msgid "There are no blocked emails on your instance"
+msgstr ""
+
+msgid "Delete selected emails"
+msgstr ""
+
+msgid "Email address:"
+msgstr ""
+
+msgid "Blocklisted for:"
+msgstr ""
+
+msgid "Will notify them on account creation with this message:"
+msgstr ""
+
+msgid "The user will be silently prevented from making an account"
+msgstr ""
+
+#, fuzzy
+msgid "Search users"
+msgstr "البحث"
+
+msgid "Grant admin rights"
+msgstr "منحه صلاحيات المدير"
+
+msgid "Revoke admin rights"
+msgstr "سحب صلاحيات المدير منه"
+
+msgid "Grant moderator rights"
+msgstr "منحه صلاحيات المشرف"
+
+msgid "Revoke moderator rights"
+msgstr "سحب صلاحيات المشرف منه"
+
+msgid "Ban"
+msgstr "اطرد"
+
+msgid "Run on selected users"
+msgstr "نفّذ الإجراء على المستخدمين الذين تم اختيارهم"
+
+msgid "Moderator"
+msgstr "مُشرف"
+
+msgid "Welcome to {}"
+msgstr "مرحبا بكم في {0}"
+
+msgid "Name"
+msgstr "الاسم"
+
+msgid "Allow anyone to register here"
+msgstr "السماح للجميع بإنشاء حساب"
+
+msgid "Short description"
+msgstr "وصف مختصر"
+
+msgid "Long description"
+msgstr "الوصف الطويل"
+
+msgid "Default article license"
+msgstr "الرخصة الافتراضية للمقال"
+
+msgid "Save these settings"
+msgstr "احفظ هذه الإعدادات"
+
+msgid ""
+"If you are browsing this site as a visitor, no data about you is collected."
+msgstr "إذا كنت تصفح هذا الموقع كزائر ، لا يتم تجميع أي بيانات عنك."
+
+msgid ""
+"As a registered user, you have to provide your username (which does not have "
+"to be your real name), your functional email address and a password, in "
+"order to be able to log in, write articles and comment. The content you "
+"submit is stored until you delete it."
+msgstr ""
+
+msgid ""
+"When you log in, we store two cookies, one to keep your session open, the "
+"second to prevent other people to act on your behalf. We don't store any "
+"other cookies."
+msgstr ""
 
 msgid "Edit \"{}\""
 msgstr "تعديل \"{}\""
 
-msgid "You can upload images to your gallery, to use them as blog icons, or banners."
+msgid ""
+"You can upload images to your gallery, to use them as blog icons, or banners."
 msgstr "يمكن رفع الصور إلى ألبومك من أجل إستعمالها كأيقونة المدونة أو الشعار."
 
 msgid "Upload images"
@@ -939,41 +1050,63 @@ msgstr[5] "هنلك {0} مؤلفون في هذه المدونة: "
 msgid "No posts to see here yet."
 msgstr "في الوقت الراهن لا توجد أية منشورات هنا."
 
-msgid "Nothing to see here yet."
+#, fuzzy
+msgid "Log"
+msgstr "تسجيل الدخول"
+
+msgid "Full log"
 msgstr ""
 
-msgid "None"
-msgstr "لا شيء"
+#, fuzzy
+msgid "No log entries to see here yet."
+msgstr "في الوقت الراهن لا توجد أية منشورات هنا."
 
-msgid "No description"
-msgstr "مِن دون وصف"
+msgid "New Blog"
+msgstr "مدونة جديدة"
 
-msgid "Respond"
-msgstr "رد"
+msgid "Create a blog"
+msgstr "انشئ مدونة"
 
-msgid "Delete this comment"
-msgstr "احذف هذا التعليق"
+msgid "Create blog"
+msgstr "انشاء مدونة"
 
-msgid "What is Plume?"
-msgstr "ما هو بلوم Plume؟"
+msgid "Email confirmation"
+msgstr ""
 
-msgid "Plume is a decentralized blogging engine."
-msgstr "بلوم محرك لامركزي للمدونات."
+msgid ""
+"An email will be sent to provided email. You can continue signing-up via the "
+"email."
+msgstr ""
 
-msgid "Authors can manage multiple blogs, each as its own website."
-msgstr "يمكن للمحررين أن يديرو العديد من المدونات كل واحدة كموقع منفرد."
+msgid "Registration"
+msgstr ""
 
-msgid "Articles are also visible on other Plume instances, and you can interact with them directly from other platforms like Mastodon."
-msgstr "ستكون المقالات معروضة على مواقع بلومالأخرى حيث يمكنكم التفاعل معها مباشرة عبر أية منصة أخرى مثل ماستدون."
+msgid ""
+"We sent a mail to the address you gave us, with a link for registration."
+msgstr ""
 
-msgid "Read the detailed rules"
-msgstr "إقرأ القواعد بالتفصيل"
+#, fuzzy
+msgid "Back to the log"
+msgstr "العودة إلى المعرض"
 
-msgid "By {0}"
-msgstr "مِن طرف {0}"
+msgid "Log ⋅ {0}"
+msgstr ""
 
-msgid "Draft"
-msgstr "مسودة"
+msgid "Statement"
+msgstr ""
+
+msgid "A short update that points at the real content"
+msgstr ""
+
+msgid "URL"
+msgstr ""
+
+msgid "Link to a release, article, or other page"
+msgstr ""
+
+#, fuzzy
+msgid "Article"
+msgstr "المقالات"
 
 msgid "Search result(s) for \"{0}\""
 msgstr "نتائج البحث عن \"{0}\""
@@ -1044,3 +1177,5 @@ msgstr "نشرتحت هذا الترخيص"
 msgid "Article license"
 msgstr "رخصة المقال"
 
+#~ msgid "View all"
+#~ msgstr "عرضها كافة"

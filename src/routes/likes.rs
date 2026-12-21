@@ -1,5 +1,5 @@
 use rocket::response::{Flash, Redirect};
-use rocket_i18n::I18n;
+use plume_models::i18n::I18n;
 
 use crate::routes::errors::ErrorPage;
 use crate::utils::requires_login;
@@ -45,17 +45,15 @@ pub fn create(
             .execute(move || broadcast(&user, delete_act, dest, CONFIG.proxy().cloned()));
     }
 
-    Ok(Redirect::to(uri!(
-        super::posts::details: blog = blog,
+    Ok(Redirect::to(uri!(super::posts::details(blog = blog,
         slug = slug,
-        responding_to = _
-    )))
+        responding_to = _))))
 }
 
 #[post("/~/<blog>/<slug>/like", rank = 2)]
 pub fn create_auth(blog: String, slug: String, i18n: I18n) -> Flash<Redirect> {
     requires_login(
         &i18n!(i18n.catalog, "To like a post, you need to be logged in"),
-        uri!(create: blog = blog, slug = slug),
+        uri!(create(blog = blog, slug = slug)),
     )
 }

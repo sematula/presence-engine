@@ -130,6 +130,18 @@ table! {
 }
 
 table! {
+    log_entries (id) {
+        id -> Int4,
+        blog_id -> Int4,
+        author_id -> Int4,
+        statement -> Varchar,
+        url -> Nullable<Text>,
+        article_id -> Nullable<Int4>,
+        creation_date -> Timestamp,
+    }
+}
+
+table! {
     list_elems (id) {
         id -> Int4,
         list_id -> Int4,
@@ -289,6 +301,9 @@ joinable!(comments -> posts (post_id));
 joinable!(comments -> users (author_id));
 joinable!(likes -> posts (post_id));
 joinable!(likes -> users (user_id));
+joinable!(log_entries -> blogs (blog_id));
+joinable!(log_entries -> posts (article_id));
+joinable!(log_entries -> users (author_id));
 joinable!(list_elems -> blogs (blog_id));
 joinable!(list_elems -> lists (list_id));
 joinable!(list_elems -> users (user_id));
@@ -321,6 +336,7 @@ allow_tables_to_appear_in_same_query!(
     follows,
     instances,
     likes,
+    log_entries,
     list_elems,
     lists,
     medias,

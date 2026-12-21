@@ -1,0 +1,31 @@
+@use plume_models::blogs::Blog;
+@use plume_models::log_entries::LogEntry;
+@use crate::template_utils::*;
+@use crate::routes::*;
+
+@(ctx: BaseContext, blog: Blog, entry: LogEntry)
+
+<article class="log-entry h-entry">
+    <header>
+        <time class="dt-published" datetime="@entry.creation_date.format("%F %T")">
+            <a class="u-url" href="@uri!(log_entries::details(blog = &blog.fqn, id = entry.id))">
+                @entry.creation_date.format("%B %e, %Y")
+            </a>
+        </time>
+        @if ctx.2.clone().and_then(|u| u.is_author_in(ctx.0, &blog).ok()).unwrap_or(false) {
+            <div class="controls">
+                <a class="button" href="@uri!(log_entries::edit(blog = &blog.fqn, id = entry.id))">@i18n!(ctx.1, "Edit")</a>
+            </div>
+        }
+    </header>
+    <p class="p-name e-content" dir="auto">@entry.statement</p>
+    <footer>
+        @if let Ok(Some(article)) = entry.get_article(ctx.0) {
+            <a href="@uri!(posts::details(blog = &blog.fqn, slug = &article.slug, responding_to = _))">@article.title</a>
+        }
+        @if let Some(url) = entry.url.as_ref() {
+            @if entry.article_id.is_some() { ⋅ }
+            <a href="@url" rel="noopener noreferrer">@url</a>
+        }
+    </footer>
+</article>

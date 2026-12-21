@@ -1,5 +1,4 @@
 use chrono::offset::Utc;
-use rocket::request::Form;
 
 use crate::routes::Page;
 use crate::template_utils::{IntoContext, Ructe};
@@ -50,8 +49,8 @@ macro_rules! param_to_query {
 }
 
 #[get("/search?<query..>")]
-pub fn search(query: Option<Form<SearchQuery>>, conn: DbConn, rockets: PlumeRocket) -> Ructe {
-    let query = query.map(Form::into_inner).unwrap_or_default();
+pub fn search(query: Option<SearchQuery>, conn: DbConn, rockets: PlumeRocket) -> Ructe {
+    let query = query.unwrap_or_default();
     let page = query.page.unwrap_or_default();
     let mut parsed_query =
         Query::from_str(query.q.as_deref().unwrap_or_default()).unwrap_or_default();

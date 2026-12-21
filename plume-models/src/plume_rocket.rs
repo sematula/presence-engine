@@ -2,38 +2,49 @@ pub use self::module::PlumeRocket;
 
 #[cfg(not(test))]
 mod module {
-    use crate::{search, users};
+    use crate::{i18n::I18n, search, users};
     use rocket::{
-        request::{self, FlashMessage, FromRequest, Request},
-        Outcome, State,
+        request::{FlashMessage, FromRequest, Outcome, Request},
+        State,
     };
+    use rocket::outcome::try_outcome;
     use scheduled_thread_pool::ScheduledThreadPool;
     use std::sync::Arc;
 
     /// Common context needed by most routes and operations on models
     pub struct PlumeRocket {
-        pub intl: rocket_i18n::I18n,
+        pub intl: I18n,
         pub user: Option<users::User>,
         pub searcher: Arc<search::Searcher>,
         pub worker: Arc<ScheduledThreadPool>,
         pub flash_msg: Option<(String, String)>,
     }
 
-    impl<'a, 'r> FromRequest<'a, 'r> for PlumeRocket {
+    #[rocket::async_trait]
+    impl<'r> FromRequest<'r> for PlumeRocket {
         type Error = ();
 
-        fn from_request(request: &'a Request<'r>) -> request::Outcome<PlumeRocket, ()> {
-            let intl = request.guard::<rocket_i18n::I18n>()?;
-            let user = request.guard::<users::User>().succeeded();
-            let worker = request.guard::<'_, State<'_, Arc<ScheduledThreadPool>>>()?;
-            let searcher = request.guard::<'_, State<'_, Arc<search::Searcher>>>()?;
-            let flash_msg = request.guard::<FlashMessage<'_, '_>>().succeeded();
+        async fn from_request(request: &'r Request<'_>) -> Outcome<PlumeRocket, ()> {
+            let intl = try_outcome!(request.guard::<I18n>().await);
+            let user = request.guard::<users::User>().await.succeeded();
+            let worker = try_outcome!(
+                request
+                    .guard::<&State<Arc<ScheduledThreadPool>>>()
+                    .await
+            );
+            let searcher =
+                try_outcome!(request.guard::<&State<Arc<search::Searcher>>>().await);
+            let flash_msg = request
+                .guard::<FlashMessage<'_>>()
+                .await
+                .succeeded()
+                .map(|f| (f.kind().to_string(), f.message().to_string()));
             Outcome::Success(PlumeRocket {
                 intl,
                 user,
-                flash_msg: flash_msg.map(|f| (f.name().into(), f.msg().into())),
-                worker: worker.clone(),
-                searcher: searcher.clone(),
+                flash_msg,
+                worker: worker.inner().clone(),
+                searcher: searcher.inner().clone(),
             })
         }
     }
@@ -43,9 +54,10 @@ mod module {
 mod module {
     use crate::{search, users};
     use rocket::{
-        request::{self, FromRequest, Request},
-        Outcome, State,
+        request::{FromRequest, Outcome, Request},
+        State,
     };
+    use rocket::outcome::try_outcome;
     use scheduled_thread_pool::ScheduledThreadPool;
     use std::sync::Arc;
 
@@ -56,17 +68,23 @@ mod module {
         pub worker: Arc<ScheduledThreadPool>,
     }
 
-    impl<'a, 'r> FromRequest<'a, 'r> for PlumeRocket {
+    #[rocket::async_trait]
+    impl<'r> FromRequest<'r> for PlumeRocket {
         type Error = ();
 
-        fn from_request(request: &'a Request<'r>) -> request::Outcome<PlumeRocket, ()> {
-            let user = request.guard::<users::User>().succeeded();
-            let worker = request.guard::<'_, State<'_, Arc<ScheduledThreadPool>>>()?;
-            let searcher = request.guard::<'_, State<'_, Arc<search::Searcher>>>()?;
+        async fn from_request(request: &'r Request<'_>) -> Outcome<PlumeRocket, ()> {
+            let user = request.guard::<users::User>().await.succeeded();
+            let worker = try_outcome!(
+                request
+                    .guard::<&State<Arc<ScheduledThreadPool>>>()
+                    .await
+            );
+            let searcher =
+                try_outcome!(request.guard::<&State<Arc<search::Searcher>>>().await);
             Outcome::Success(PlumeRocket {
                 user,
-                worker: worker.clone(),
-                searcher: searcher.clone(),
+                worker: worker.inner().clone(),
+                searcher: searcher.inner().clone(),
             })
         }
     }

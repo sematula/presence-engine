@@ -15,7 +15,7 @@
     @tabs(&all_tl
             .into_iter()
             .map(|t| {
-                let url = format!("{}", uri!(timelines::details: id = t.id, page = _));
+                let url = format!("{}", uri!(timelines::details(id = t.id, page = _)));
                 (url, i18n_timeline_name(ctx.1, &t.name), t.id == tl.id)
             })
             .collect::<Vec<_>>()

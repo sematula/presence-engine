@@ -1,5 +1,4 @@
 #![allow(clippy::too_many_arguments)]
-#![feature(decl_macro, proc_macro_hygiene)]
 
 #[macro_use]
 extern crate gettext_macros;
@@ -18,7 +17,7 @@ use plume_models::{
     search::{actor::SearchActor, Searcher as UnmanagedSearcher},
     Connection, CONFIG,
 };
-use rocket_csrf::CsrfFairingBuilder;
+use crate::csrf::CsrfFairing;
 use scheduled_thread_pool::ScheduledThreadPool;
 use std::process::exit;
 use std::sync::{Arc, Mutex};
@@ -31,6 +30,7 @@ init_i18n!(
 );
 
 mod api;
+mod csrf;
 mod inbox;
 mod mail;
 mod utils;
@@ -63,7 +63,7 @@ fn init_pool() -> Option<DbPool> {
     Some(pool)
 }
 
-pub(crate) fn init_rocket() -> rocket::Rocket {
+pub(crate) fn init_rocket() -> rocket::Rocket<rocket::Build> {
     match dotenv::dotenv() {
         Ok(path) => eprintln!("Configuration read from {}", path.display()),
         Err(ref e) if e.not_found() => eprintln!("no .env was found"),
@@ -125,7 +125,7 @@ Then try to restart Plume.
     .expect("Error setting Ctrl-c handler");
 
     let mail = mail::init();
-    if mail.is_none() && CONFIG.rocket.as_ref().unwrap().environment.is_prod() {
+    if mail.is_none() && CONFIG.rocket.as_ref().unwrap().profile.as_str() == "release" {
         warn!("Warning: the email server is not configured (or not completely).");
         warn!("Please refer to the documentation to see how to configure it.");
     }
@@ -172,6 +172,15 @@ Then try to restart Plume.
                 routes::instance::web_manifest,
                 routes::likes::create,
                 routes::likes::create_auth,
+                routes::log_entries::list,
+                routes::log_entries::new,
+                routes::log_entries::new_auth,
+                routes::log_entries::create,
+                routes::log_entries::details,
+                routes::log_entries::edit,
+                routes::log_entries::edit_auth,
+                routes::log_entries::update,
+                routes::log_entries::delete,
                 routes::medias::list,
                 routes::medias::new,
                 routes::medias::upload,
@@ -249,42 +258,39 @@ Then try to restart Plume.
                 api::posts::delete,
             ],
         )
-        .register(catchers![
-            routes::errors::not_found,
-            routes::errors::unprocessable_entity,
-            routes::errors::server_error
-        ])
+        .register(
+            "/",
+            catchers![
+                routes::errors::not_found,
+                routes::errors::unprocessable_entity,
+                routes::errors::server_error
+            ],
+        )
         .manage(Arc::new(Mutex::new(mail)))
         .manage::<Arc<Mutex<Vec<routes::session::ResetRequest>>>>(Arc::new(Mutex::new(vec![])))
         .manage(dbpool)
         .manage(Arc::new(workpool))
         .manage(searcher)
         .manage(include_i18n!())
-        .attach(
-            CsrfFairingBuilder::new()
-                .set_default_target(
-                    "/csrf-violation?target=<uri>".to_owned(),
-                    rocket::http::Method::Post,
-                )
-                .add_exceptions(vec![
-                    ("/inbox".to_owned(), "/inbox".to_owned(), None),
-                    (
-                        "/@/<name>/inbox".to_owned(),
-                        "/@/<name>/inbox".to_owned(),
-                        None,
-                    ),
-                    ("/api/<path..>".to_owned(), "/api/<path..>".to_owned(), None),
-                ])
-                .finalize()
-                .expect("main: csrf fairing creation error"),
-        )
+        .attach(CsrfFairing::new())
 }
 
-fn main() {
+#[rocket::main]
+async fn main() {
     let rocket = init_rocket();
 
     #[cfg(feature = "test")]
     let rocket = rocket.mount("/test", routes![test_routes::health,]);
 
-    rocket.launch();
+    if let Err(e) = rocket.launch().await {
+        eprintln!("Rocket failed to launch: {e}");
+        if let rocket::error::ErrorKind::Collisions(c) = e.kind() {
+            for (a, b) in &c.routes {
+                eprintln!("  route collision: {a} <-> {b}");
+            }
+            for (a, b) in &c.catchers {
+                eprintln!("  catcher collision: {a} <-> {b}");
+            }
+        }
+    }
 }

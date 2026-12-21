@@ -7,11 +7,11 @@ use multipart::server::{
 };
 use plume_models::{db_conn::DbConn, medias::*, users::User, Error, PlumeRocket, CONFIG};
 use rocket::{
+    data::{Data, ToByteUnit},
     http::ContentType,
     response::{status, Flash, Redirect},
-    Data,
 };
-use rocket_i18n::I18n;
+use plume_models::i18n::I18n;
 use std::fs;
 
 #[get("/medias?<page>")]
@@ -37,33 +37,42 @@ pub fn new(_user: User, conn: DbConn, rockets: PlumeRocket) -> Ructe {
 }
 
 #[post("/medias/new", data = "<data>")]
-pub fn upload(
+pub async fn upload(
     user: User,
-    data: Data,
+    data: Data<'_>,
     ct: &ContentType,
     conn: DbConn,
 ) -> Result<Redirect, status::BadRequest<&'static str>> {
-    if !ct.is_form_data() {
+    if ct.media_type().top() != "multipart" {
         return Ok(Redirect::to(uri!(new)));
     }
 
-    let (_, boundary) = ct
-        .params()
-        .find(|&(k, _)| k == "boundary")
-        .ok_or(status::BadRequest(Some("No boundary")))?;
+    let boundary = ct
+        .param("boundary")
+        .ok_or(status::BadRequest("No boundary"))?;
 
-    if let SaveResult::Full(entries) = Multipart::with_body(data.open(), boundary).save().temp() {
+    let body = data
+        .open(32.mebibytes())
+        .into_bytes()
+        .await
+        .map_err(|_| status::BadRequest("Couldn't read upload"))?;
+    if !body.is_complete() {
+        return Err(status::BadRequest("Upload exceeded size limit"));
+    }
+
+    if let SaveResult::Full(entries) = Multipart::with_body(body.as_slice(), boundary).save().temp()
+    {
         let fields = entries.fields;
 
         let file = fields
             .get("file")
             .and_then(|v| v.iter().next())
-            .ok_or(status::BadRequest(Some("No file uploaded")))?;
+            .ok_or(status::BadRequest("No file uploaded"))?;
 
         let file_path = match save_uploaded_file(file) {
             Ok(Some(file_path)) => file_path,
             Ok(None) => return Ok(Redirect::to(uri!(new))),
-            Err(_) => return Err(status::BadRequest(Some("Couldn't save uploaded media: {}"))),
+            Err(_) => return Err(status::BadRequest("Couldn't save uploaded media: {}")),
         };
 
         let has_cw = !read(&fields["cw"][0].data)
@@ -85,8 +94,8 @@ pub fn upload(
                 owner_id: user.id,
             },
         )
-        .map_err(|_| status::BadRequest(Some("Error while saving media")))?;
-        Ok(Redirect::to(uri!(details: id = media.id)))
+        .map_err(|_| status::BadRequest("Error while saving media"))?;
+        Ok(Redirect::to(uri!(details(id = media.id))))
     } else {
         Ok(Redirect::to(uri!(new)))
     }
@@ -164,7 +173,7 @@ fn read(data: &SavedData) -> Result<String, status::BadRequest<&'static str>> {
     if let SavedData::Text(s) = data {
         Ok(s.clone())
     } else {
-        Err(status::BadRequest(Some("Error while reading data")))
+        Err(status::BadRequest("Error while reading data"))
     }
 }
 
@@ -192,12 +201,12 @@ pub fn delete(id: i32, user: User, conn: DbConn, intl: I18n) -> Result<Flash<Red
     if media.owner_id == user.id {
         media.delete(&conn)?;
         Ok(Flash::success(
-            Redirect::to(uri!(list: page = _)),
+            Redirect::to(uri!(list(page = _))),
             i18n!(intl.catalog, "Your media have been deleted."),
         ))
     } else {
         Ok(Flash::error(
-            Redirect::to(uri!(list: page = _)),
+            Redirect::to(uri!(list(page = _))),
             i18n!(intl.catalog, "You are not allowed to delete this media."),
         ))
     }
@@ -214,12 +223,12 @@ pub fn set_avatar(
     if media.owner_id == user.id {
         user.set_avatar(&conn, media.id)?;
         Ok(Flash::success(
-            Redirect::to(uri!(details: id = id)),
+            Redirect::to(uri!(details(id = id))),
             i18n!(intl.catalog, "Your avatar has been updated."),
         ))
     } else {
         Ok(Flash::error(
-            Redirect::to(uri!(details: id = id)),
+            Redirect::to(uri!(details(id = id))),
             i18n!(intl.catalog, "You are not allowed to use this media."),
         ))
     }

@@ -10,7 +10,7 @@ use plume_models::{
 };
 use rocket::{
     http::Status,
-    request::LenientForm,
+    form::Form,
     response::{Flash, Redirect},
     State,
 };
@@ -70,8 +70,8 @@ pub fn passwords_match(form: &NewUserForm) -> Result<(), ValidationError> {
 
 #[post("/email_signups/new", data = "<form>")]
 pub fn create(
-    mail: State<'_, Arc<Mutex<Mailer>>>,
-    form: LenientForm<EmailSignupForm>,
+    mail: &State<Arc<Mutex<Mailer>>>,
+    form: Form<EmailSignupForm>,
     conn: DbConn,
     rockets: PlumeRocket,
     _enabled: signups::Email,
@@ -137,7 +137,7 @@ pub fn create(
     let url = format!(
         "https://{}{}",
         CONFIG.base_url,
-        uri!(show: token = token.to_string())
+        uri!(show(token = token.to_string()))
     );
     let message = build_mail(
         form.email,
@@ -219,7 +219,7 @@ pub fn show(
 
 #[post("/email_signups/signup", data = "<form>")]
 pub fn signup(
-    form: LenientForm<NewUserForm>,
+    form: Form<NewUserForm>,
     conn: DbConn,
     rockets: PlumeRocket,
     _enabled: signups::Email,
@@ -287,7 +287,7 @@ pub fn signup(
         _ => {}
     }
     Ok(FlashRedirect(Flash::success(
-        Redirect::to(uri!(super::session::new: m = _)),
+        Redirect::to(uri!(super::session::new(m = _))),
         i18n!(
             rockets.intl.catalog,
             "Your account has been created. Now you just need to log in, before you can use it."

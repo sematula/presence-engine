@@ -2,10 +2,10 @@ use activitystreams::collection::{OrderedCollection, OrderedCollectionPage};
 use diesel::SaveChangesDsl;
 use rocket::{
     http::ContentType,
-    request::LenientForm,
-    response::{content::Content, Flash, Redirect},
+    form::Form,
+    response::{Flash, Redirect},
 };
-use rocket_i18n::I18n;
+use plume_models::i18n::I18n;
 use std::{borrow::Cow, collections::HashMap};
 use validator::{Validate, ValidationError, ValidationErrors};
 
@@ -15,8 +15,8 @@ use crate::utils::requires_login;
 use plume_common::activity_pub::{ActivityStream, ApRequest, CustomGroup};
 use plume_common::utils;
 use plume_models::{
-    blog_authors::*, blogs::*, db_conn::DbConn, instance::Instance, medias::*, posts::Post,
-    safe_string::SafeString, users::User, Connection, PlumeRocket,
+    blog_authors::*, blogs::*, db_conn::DbConn, instance::Instance, log_entries::LogEntry, medias::*,
+    posts::Post, safe_string::SafeString, users::User, Connection, PlumeRocket, ITEMS_PER_PAGE,
 };
 
 #[get("/~/<name>?<page>", rank = 2)]
@@ -30,6 +30,7 @@ pub fn details(
     let blog = Blog::find_by_fqn(&conn, &name)?;
     let posts = Post::blog_page(&conn, &blog, page.limits())?;
     let articles_count = Post::count_for_blog(&conn, &blog)?;
+    let log_entries = LogEntry::recents_for_blog(&conn, &blog, ITEMS_PER_PAGE.into())?;
     let authors = &blog.list_authors(&conn)?;
 
     Ok(render!(blogs::details(
@@ -38,7 +39,8 @@ pub fn details(
         authors,
         page.0,
         Page::total(articles_count as i32),
-        posts
+        posts,
+        log_entries
     )))
 }
 
@@ -89,7 +91,7 @@ fn valid_slug(title: &str) -> Result<(), ValidationError> {
 
 #[post("/blogs/new", data = "<form>")]
 pub fn create(
-    form: LenientForm<NewBlogForm>,
+    form: Form<NewBlogForm>,
     conn: DbConn,
     rockets: PlumeRocket,
 ) -> RespondOrRedirect {
@@ -144,7 +146,7 @@ pub fn create(
     .expect("blog::create: author error");
 
     Flash::success(
-        Redirect::to(uri!(details: name = slug, page = _)),
+        Redirect::to(uri!(details(name = slug, page = _))),
         &i18n!(intl, "Your blog was successfully created!"),
     )
     .into()
@@ -240,7 +242,7 @@ fn check_media(conn: &Connection, id: i32, user: &User) -> bool {
 #[put("/~/<name>/edit", data = "<form>")]
 pub fn update(
     name: String,
-    form: LenientForm<EditForm>,
+    form: Form<EditForm>,
     conn: DbConn,
     rockets: PlumeRocket,
 ) -> RespondOrRedirect {
@@ -328,7 +330,7 @@ pub fn update(
             blog.save_changes::<Blog>(&*conn)
                 .expect("Couldn't save blog changes");
             Ok(Flash::success(
-                Redirect::to(uri!(details: name = name, page = _)),
+                Redirect::to(uri!(details(name = name, page = _))),
                 i18n!(intl, "Your blog information have been updated."),
             ))
         })
@@ -362,7 +364,7 @@ pub fn outbox_page(
     blog.outbox_page(&conn, page.limits()).ok()
 }
 #[get("/~/<name>/atom.xml")]
-pub fn atom_feed(name: String, conn: DbConn) -> Option<Content<String>> {
+pub fn atom_feed(name: String, conn: DbConn) -> Option<(ContentType, String)> {
     let blog = Blog::find_by_fqn(&conn, &name).ok()?;
     let entries = Post::get_recents_for_blog(&conn, &blog, 15).ok()?;
     let uri = Instance::get_local()
@@ -371,7 +373,7 @@ pub fn atom_feed(name: String, conn: DbConn) -> Option<Content<String>> {
     let title = &blog.title;
     let default_updated = &blog.creation_date;
     let feed = super::build_atom_feed(entries, &uri, title, default_updated, &conn);
-    Some(Content(
+    Some((
         ContentType::new("application", "atom+xml"),
         feed.to_string(),
     ))
@@ -395,8 +397,8 @@ mod tests {
         Connection as Conn, CONFIG,
     };
     use rocket::{
-        http::{Cookie, Cookies, SameSite},
-        local::{Client, LocalRequest},
+        http::{Cookie, SameSite},
+        local::blocking::{Client, LocalRequest},
     };
 
     #[test]
@@ -418,27 +420,24 @@ mod tests {
         )
         .unwrap();
         let rocket = init_rocket();
-        let client = Client::new(rocket).expect("valid rocket instance");
+        let client = Client::tracked(rocket).expect("valid rocket instance");
         let dbpool = client.rocket().state::<DbPool>().unwrap();
         let conn = &DbConn(dbpool.get().unwrap());
 
         let (_instance, user, blog, post) = create_models(conn);
 
-        let blog_path = uri!(super::activity_details: name = &blog.fqn).to_string();
-        let edit_link = uri!(
-            super::super::posts::edit: blog = &blog.fqn,
-            slug = &post.slug
-        )
+        let blog_path = uri!(super::activity_details(name = &blog.fqn)).to_string();
+        let edit_link = uri!(super::super::posts::edit(blog = &blog.fqn,
+            slug = &post.slug))
         .to_string();
 
         let mut response = client.get(&blog_path).dispatch();
-        let body = response.body_string().unwrap();
+        let body = response.into_string().unwrap();
         assert!(!body.contains(&edit_link));
 
-        let request = client.get(&blog_path);
-        login(&request, &user);
+        let request = login(client.get(&blog_path), &user);
         let mut response = request.dispatch();
-        let body = response.body_string().unwrap();
+        let body = response.into_string().unwrap();
         assert!(body.contains(&edit_link));
     }
 
@@ -522,12 +521,12 @@ mod tests {
         .unwrap()
     }
 
-    fn login(request: &LocalRequest, user: &User) {
-        request.inner().guard::<Cookies>().unwrap().add_private(
-            Cookie::build(AUTH_COOKIE, user.id.to_string())
+    fn login<'a>(request: LocalRequest<'a>, user: &User) -> LocalRequest<'a> {
+        request.cookie(
+            Cookie::build((AUTH_COOKIE, user.id.to_string()))
                 .same_site(SameSite::Lax)
-                .finish(),
-        );
+                .build(),
+        )
     }
 
     #[test]

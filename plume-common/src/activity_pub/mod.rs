@@ -14,9 +14,8 @@ use futures::future::join_all;
 use reqwest::{header::HeaderValue, ClientBuilder, RequestBuilder, Url};
 use rocket::{
     http::Status,
-    request::{FromRequest, Request},
-    response::{Responder, Response},
-    Outcome,
+    request::{FromRequest, Outcome, Request},
+    response::{self, Responder},
 };
 use tokio::{
     runtime,
@@ -77,51 +76,53 @@ impl<T> ActivityStream<T> {
     }
 }
 
-impl<'r, O: serde::Serialize> Responder<'r> for ActivityStream<O> {
-    fn respond_to(self, request: &Request<'_>) -> Result<Response<'r>, Status> {
+impl<'r, 'o: 'r, O: serde::Serialize> Responder<'r, 'o> for ActivityStream<O> {
+    fn respond_to(self, request: &'r Request<'_>) -> response::Result<'o> {
         let mut json = serde_json::to_value(&self.0).map_err(|_| Status::InternalServerError)?;
         json["@context"] = context();
-        serde_json::to_string(&json).respond_to(request).map(|r| {
-            Response::build_from(r)
-                .raw_header("Content-Type", "application/activity+json")
-                .finalize()
-        })
+        serde_json::to_string(&json)
+            .map_err(|_| Status::InternalServerError)?
+            .respond_to(request)
+            .map(|mut r| {
+                r.set_raw_header("Content-Type", "application/activity+json");
+                r
+            })
     }
 }
 
 #[derive(Clone)]
 pub struct ApRequest;
-impl<'a, 'r> FromRequest<'a, 'r> for ApRequest {
+
+#[rocket::async_trait]
+impl<'r> FromRequest<'r> for ApRequest {
     type Error = ();
 
-    fn from_request(request: &'a Request<'r>) -> Outcome<Self, (Status, Self::Error), ()> {
+    async fn from_request(request: &'r Request<'_>) -> Outcome<Self, Self::Error> {
         request
             .headers()
             .get_one("Accept")
             .map(|header| {
                 header
                     .split(',')
-                    .map(|ct| {
-                        match ct.trim() {
-                        // bool for Forward: true if found a valid Content-Type for Plume first (HTML), false otherwise
+                    .map(|ct| match ct.trim() {
                         "application/ld+json; profile=\"https://www.w3.org/ns/activitystreams\""
                         | "application/ld+json;profile=\"https://www.w3.org/ns/activitystreams\""
                         | "application/activity+json"
                         | "application/ld+json" => Outcome::Success(ApRequest),
-                        "text/html" => Outcome::Forward(true),
-                        _ => Outcome::Forward(false),
-                    }
+                        "text/html" => Outcome::Forward(Status::NotAcceptable),
+                        _ => Outcome::Forward(Status::NotAcceptable),
                     })
-                    .fold(Outcome::Forward(false), |out, ct| {
-                        if out.clone().forwarded().unwrap_or_else(|| out.is_success()) {
+                    .fold(Outcome::Forward(Status::NotAcceptable), |out, ct| {
+                        if out.is_success() {
                             out
-                        } else {
+                        } else if matches!(ct, Outcome::Success(_)) {
                             ct
+                        } else {
+                            out
                         }
                     })
-                    .map_forward(|_| ())
             })
-            .unwrap_or(Outcome::Forward(()))
+            .unwrap_or(Outcome::Forward(Status::NotAcceptable))
     }
 }
 

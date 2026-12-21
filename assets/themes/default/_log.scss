@@ -1,0 +1,27 @@
+.log-entries {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5em;
+  margin: 1.5em 0;
+}
+
+.log-entry {
+  border-bottom: thin solid $form-input-border;
+  padding-bottom: 1em;
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1em;
+  }
+
+  .p-name {
+    font-size: 1.15em;
+    margin: 0.5em 0;
+  }
+
+  footer {
+    font-size: 0.95em;
+  }
+}

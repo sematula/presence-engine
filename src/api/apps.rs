@@ -1,4 +1,4 @@
-use rocket_contrib::json::Json;
+use rocket::serde::json::Json;
 
 use crate::api::Api;
 use plume_api::apps::NewAppData;
