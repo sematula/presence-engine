@@ -39,12 +39,12 @@ services:
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |
-        bin/ysqlsh -h yugabyte -U yugabyte -d yugabyte -c "CREATE DATABASE plume" || true
+        bin/ysqlsh -h yugabyte -U yugabyte -d yugabyte -c "CREATE DATABASE presence" || true
 
-  plume:
-    image: plume:latest
+  presence:
+    image: presence:latest
     pull_policy: never
-    env_file: plume.env
+    env_file: presence.env
     depends_on:
       yugabyte:
         condition: service_healthy

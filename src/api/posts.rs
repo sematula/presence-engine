@@ -2,11 +2,11 @@ use chrono::NaiveDateTime;
 use rocket::serde::json::Json;
 
 use crate::api::{authorization::*, Api, ApiError};
-use plume_api::posts::*;
-use plume_common::{activity_pub::broadcast, utils::md_to_html};
-use plume_models::{
+use presence_api::posts::*;
+use presence_common::{activity_pub::broadcast, utils::md_to_html};
+use presence_models::{
     blogs::Blog, db_conn::DbConn, instance::Instance, medias::Media, mentions::*, post_authors::*,
-    posts::*, safe_string::SafeString, tags::*, timeline::*, users::User, Error, PlumeRocket,
+    posts::*, safe_string::SafeString, tags::*, timeline::*, users::User, Error, PresenceRocket,
     CONFIG,
 };
 
@@ -102,7 +102,7 @@ pub fn create(
     auth: Authorization<Write, Post>,
     payload: Json<NewPostData>,
     conn: DbConn,
-    rockets: PlumeRocket,
+    rockets: PresenceRocket,
 ) -> Api<PostData> {
     let worker = &rockets.worker;
 
@@ -155,6 +155,7 @@ pub fn create(
             subtitle: payload.subtitle.clone().unwrap_or_default(),
             source: payload.source.clone(),
             cover_id: payload.cover_id,
+            organization_id: None,
         },
     )?;
 

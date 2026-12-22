@@ -10,14 +10,14 @@ use std::time::Duration;
 
 use crate::routes::errors::ErrorPage;
 use crate::template_utils::IntoContext;
-use plume_common::{
+use presence_common::{
     activity_pub::{broadcast, ActivityStream, ApRequest},
     utils,
 };
-use plume_models::{
+use presence_models::{
     blogs::Blog, comments::*, db_conn::DbConn, inbox::inbox, instance::Instance, medias::Media,
     mentions::Mention, posts::Post, safe_string::SafeString, tags::Tag, users::User, Error,
-    PlumeRocket, CONFIG,
+    PresenceRocket, CONFIG,
 };
 
 #[derive(Default, FromForm, Debug, Validate)]
@@ -35,7 +35,7 @@ pub fn create(
     form: Form<NewCommentForm>,
     user: User,
     conn: DbConn,
-    rockets: PlumeRocket,
+    rockets: PresenceRocket,
 ) -> Result<Flash<Redirect>, Ructe> {
     let blog = Blog::find_by_fqn(&conn, &blog_name).expect("comments::create: blog error");
     let post = Post::find_by_slug(&conn, &slug, blog.id).expect("comments::create: post error");
@@ -143,7 +143,7 @@ pub fn delete(
     id: i32,
     user: User,
     conn: DbConn,
-    rockets: PlumeRocket,
+    rockets: PresenceRocket,
 ) -> Result<Flash<Redirect>, ErrorPage> {
     if let Ok(comment) = Comment::get(&conn, id) {
         if comment.author_id == user.id {

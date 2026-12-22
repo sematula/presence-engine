@@ -48,12 +48,12 @@ fn main() {
     create_dir_all(&Path::new("static").join("media")).expect("Couldn't init media directory");
 
     let cache_id = &compute_static_hash()[..8];
-    println!("cargo:rerun-if-changed=plume-front/pkg/plume_front_bg.wasm");
+    println!("cargo:rerun-if-changed=presence-front/pkg/presence_front_bg.wasm");
     copy(
-        "plume-front/pkg/plume_front_bg.wasm",
-        "static/plume_front_bg.wasm",
+        "presence-front/pkg/presence_front_bg.wasm",
+        "static/presence_front_bg.wasm",
     )
-    .and_then(|_| copy("plume-front/pkg/plume_front.js", "static/plume_front.js"))
+    .and_then(|_| copy("presence-front/pkg/presence_front.js", "static/presence_front.js"))
     .ok();
 
     println!("cargo:rustc-env=CACHE_ID={}", cache_id)

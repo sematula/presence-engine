@@ -3,7 +3,7 @@ use chrono::Utc;
 use rocket::http::uri::Origin;
 use rocket::form::Form;
 use rocket::response::{Flash, Redirect};
-use plume_models::i18n::I18n;
+use presence_models::i18n::I18n;
 use std::{
     borrow::Cow,
     collections::{HashMap, HashSet},
@@ -12,13 +12,13 @@ use std::{
 use validator::{Validate, ValidationError, ValidationErrors};
 
 use crate::routes::{
-    comments::NewCommentForm, errors::ErrorPage, ContentLen, RemoteForm, RespondOrRedirect,
+    comments::NewCommentForm, errors::ErrorPage, ContentLen, HostName, RemoteForm, RespondOrRedirect,
 };
 use crate::template_utils::{IntoContext, Ructe};
 use crate::utils::requires_login;
-use plume_common::activity_pub::{broadcast, ActivityStream, ApRequest, LicensedArticle};
-use plume_common::utils::md_to_html;
-use plume_models::{
+use presence_common::activity_pub::{broadcast, ActivityStream, ApRequest, LicensedArticle};
+use presence_common::utils::md_to_html;
+use presence_models::{
     blogs::*,
     comments::{Comment, CommentTree},
     db_conn::DbConn,
@@ -26,13 +26,14 @@ use plume_models::{
     instance::Instance,
     medias::Media,
     mentions::Mention,
+    organizations::{content_visible_on_host, Organization},
     post_authors::*,
     posts::*,
     safe_string::SafeString,
     tags::*,
     timeline::*,
     users::User,
-    Error, PlumeRocket, CONFIG,
+    Error, PresenceRocket, CONFIG,
 };
 
 #[get("/~/<blog>/<slug>?<responding_to>", rank = 4)]
@@ -40,12 +41,16 @@ pub fn details(
     blog: String,
     slug: String,
     responding_to: Option<i32>,
+    host: HostName,
     conn: DbConn,
-    rockets: PlumeRocket,
+    rockets: PresenceRocket,
 ) -> Result<Ructe, ErrorPage> {
     let user = rockets.user.clone();
     let blog = Blog::find_by_fqn(&conn, &blog)?;
     let post = Post::find_by_slug(&conn, &slug, blog.id)?;
+    if !content_visible_on_host(&conn, &host.0, post.organization_id) {
+        return Err(Error::NotFound.into());
+    }
     if !(post.published
         || post
             .get_authors(&conn)?
@@ -136,7 +141,7 @@ pub fn new(
     blog: String,
     cl: ContentLen,
     conn: DbConn,
-    rockets: PlumeRocket,
+    rockets: PresenceRocket,
 ) -> Result<Ructe, ErrorPage> {
     let b = Blog::find_by_fqn(&conn, &blog)?;
     let user = rockets.user.clone().unwrap();
@@ -163,6 +168,7 @@ pub fn new(
         None,
         ValidationErrors::default(),
         medias,
+        Organization::find_for_member(&conn, &user)?,
         cl.0
     )))
 }
@@ -173,7 +179,7 @@ pub fn edit(
     slug: String,
     cl: ContentLen,
     conn: DbConn,
-    rockets: PlumeRocket,
+    rockets: PresenceRocket,
 ) -> Result<Ructe, ErrorPage> {
     let intl = &rockets.intl.catalog;
     let b = Blog::find_by_fqn(&conn, &blog)?;
@@ -212,11 +218,13 @@ pub fn edit(
             license: post.license.clone(),
             draft: true,
             cover: post.cover_id,
+            organization_id: post.organization_id,
         },
         !post.published,
-        Some(post),
+        Some(post.clone()),
         ValidationErrors::default(),
         medias,
+        Organization::find_for_member(&conn, &user)?,
         cl.0
     )))
 }
@@ -228,7 +236,7 @@ pub fn update(
     cl: ContentLen,
     form: Form<NewPostForm>,
     conn: DbConn,
-    rockets: PlumeRocket,
+    rockets: PresenceRocket,
 ) -> RespondOrRedirect {
     let b = Blog::find_by_fqn(&conn, &blog).expect("post::update: blog error");
     let mut post =
@@ -304,6 +312,17 @@ pub fn update(
             post.source = form.content.clone();
             post.license = form.license.clone();
             post.cover_id = form.cover;
+            post.organization_id = match form.organization_id {
+                Some(id)
+                    if Organization::get(&conn, id)
+                        .ok()
+                        .and_then(|org| org.is_member(&conn, &user).ok())
+                        .unwrap_or(false) =>
+                {
+                    Some(id)
+                }
+                _ => None,
+            };
             post.update(&conn).expect("post::update: update error");
 
             if post.published {
@@ -380,6 +399,7 @@ pub fn update(
             Some(post),
             errors,
             medias,
+            Organization::find_for_member(&conn, &user).unwrap_or_default(),
             cl.0
         ))
         .into()
@@ -396,6 +416,7 @@ pub struct NewPostForm {
     pub license: String,
     pub draft: bool,
     pub cover: Option<i32>,
+    pub organization_id: Option<i32>,
 }
 
 pub fn valid_slug(title: &str) -> Result<(), ValidationError> {
@@ -415,7 +436,7 @@ pub fn create(
     form: Form<NewPostForm>,
     cl: ContentLen,
     conn: DbConn,
-    rockets: PlumeRocket,
+    rockets: PresenceRocket,
 ) -> Result<RespondOrRedirect, ErrorPage> {
     let blog = Blog::find_by_fqn(&conn, &blog_name).expect("post::create: blog error");
     let slug = Post::slug(&form.title);
@@ -483,6 +504,17 @@ pub fn create(
                 subtitle: form.subtitle.clone(),
                 source: form.content.clone(),
                 cover_id: form.cover,
+                organization_id: match form.organization_id {
+                    Some(id)
+                        if Organization::get(&conn, id)
+                            .ok()
+                            .and_then(|org| org.is_member(&conn, &user).ok())
+                            .unwrap_or(false) =>
+                    {
+                        Some(id)
+                    }
+                    _ => None,
+                },
             },
         )
         .expect("post::create: post save error");
@@ -566,6 +598,7 @@ pub fn create(
             None,
             errors,
             medias,
+            Organization::find_for_member(&conn, &user).unwrap_or_default(),
             cl.0
         ))
         .into())
@@ -577,7 +610,7 @@ pub fn delete(
     blog_name: String,
     slug: String,
     conn: DbConn,
-    rockets: PlumeRocket,
+    rockets: PresenceRocket,
     intl: I18n,
 ) -> Result<Flash<Redirect>, ErrorPage> {
     let user = rockets.user.clone().unwrap();
@@ -630,7 +663,7 @@ pub fn delete(
 #[get("/~/<blog_name>/<slug>/remote_interact")]
 pub fn remote_interact(
     conn: DbConn,
-    rockets: PlumeRocket,
+    rockets: PresenceRocket,
     blog_name: String,
     slug: String,
 ) -> Result<Ructe, ErrorPage> {
@@ -649,7 +682,7 @@ pub fn remote_interact(
 #[post("/~/<blog_name>/<slug>/remote_interact", data = "<remote>")]
 pub fn remote_interact_post(
     conn: DbConn,
-    rockets: PlumeRocket,
+    rockets: PresenceRocket,
     blog_name: String,
     slug: String,
     remote: Form<RemoteForm>,
@@ -658,7 +691,7 @@ pub fn remote_interact_post(
         .and_then(|blog| Post::find_by_slug(&conn, &slug, blog.id))?;
     if let Some(uri) = User::fetch_remote_interact_uri(&remote.remote)
         .ok()
-        .map(|uri| uri.replace("{uri}", &plume_common::utils::percent_encode(&target.ap_url)))
+        .map(|uri| uri.replace("{uri}", &presence_common::utils::percent_encode(&target.ap_url)))
     {
         Ok(Redirect::to(uri).into())
     } else {

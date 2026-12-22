@@ -2,7 +2,7 @@ use chrono::offset::Utc;
 
 use crate::routes::Page;
 use crate::template_utils::{IntoContext, Ructe};
-use plume_models::{db_conn::DbConn, search::Query, PlumeRocket};
+use presence_models::{db_conn::DbConn, search::Query, PresenceRocket};
 use std::str::FromStr;
 
 #[derive(Default, FromForm)]
@@ -49,7 +49,7 @@ macro_rules! param_to_query {
 }
 
 #[get("/search?<query..>")]
-pub fn search(query: Option<SearchQuery>, conn: DbConn, rockets: PlumeRocket) -> Ructe {
+pub fn search(query: Option<SearchQuery>, conn: DbConn, rockets: PresenceRocket) -> Ructe {
     let query = query.unwrap_or_default();
     let page = query.page.unwrap_or_default();
     let mut parsed_query =

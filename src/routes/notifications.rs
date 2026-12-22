@@ -1,17 +1,17 @@
 use rocket::response::{Flash, Redirect};
-use plume_models::i18n::I18n;
+use presence_models::i18n::I18n;
 
 use crate::routes::{errors::ErrorPage, Page};
 use crate::template_utils::{IntoContext, Ructe};
 use crate::utils::requires_login;
-use plume_models::{db_conn::DbConn, notifications::Notification, users::User, PlumeRocket};
+use presence_models::{db_conn::DbConn, notifications::Notification, users::User, PresenceRocket};
 
 #[get("/notifications?<page>")]
 pub fn notifications(
     user: User,
     page: Option<Page>,
     conn: DbConn,
-    rockets: PlumeRocket,
+    rockets: PresenceRocket,
 ) -> Result<Ructe, ErrorPage> {
     let page = page.unwrap_or_default();
     Ok(render!(notifications::index(

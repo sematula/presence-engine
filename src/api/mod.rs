@@ -6,8 +6,8 @@ use rocket::{
     serde::json::Json,
 };
 
-use plume_common::utils::random_hex;
-use plume_models::{api_tokens::*, apps::App, db_conn::DbConn, users::User, Error};
+use presence_common::utils::random_hex;
+use presence_models::{api_tokens::*, apps::App, db_conn::DbConn, users::User, Error};
 
 type Api<T> = Result<Json<T>, ApiError>;
 

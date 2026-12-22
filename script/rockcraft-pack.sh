@@ -15,7 +15,7 @@ lxc_cmd() {
 }
 
 instances() {
-    lxc_cmd list --format csv -c n | grep '^rockcraft-plume-' || true
+    lxc_cmd list --format csv -c n | grep '^rockcraft-presence-' || true
 }
 
 device_present() {
@@ -49,7 +49,7 @@ attach_cache() {
     seed_dir "$inst" /root/.rustup "$cache/rustup"
     seed_dir "$inst" /root/.cargo "$cache/cargo"
     seed_dir "$inst" /root/.cache/presence/target "$cache/target"
-    seed_dir "$inst" /root/parts/plume/build/target "$cache/target"
+    seed_dir "$inst" /root/parts/presence/build/target "$cache/target"
     ensure_device "$inst" presence-rustup "$cache/rustup" /root/.rustup
     ensure_device "$inst" presence-cargo "$cache/cargo" /root/.cargo
     ensure_device "$inst" presence-target "$cache/target" /root/.cache/presence/target

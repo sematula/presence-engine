@@ -1,5 +1,5 @@
 use crate::template_utils::{IntoContext, Ructe};
-use plume_models::{db_conn::DbConn, Error, PlumeRocket};
+use presence_models::{db_conn::DbConn, Error, PresenceRocket};
 use rocket::{
     http::Status,
     response::{self, Responder},
@@ -29,9 +29,9 @@ impl<'r, 'o: 'r> Responder<'r, 'o> for ErrorPage {
     }
 }
 
-async fn error_context(req: &Request<'_>) -> Option<(DbConn, PlumeRocket)> {
+async fn error_context(req: &Request<'_>) -> Option<(DbConn, PresenceRocket)> {
     let conn = req.guard::<DbConn>().await.succeeded()?;
-    let rockets = req.guard::<PlumeRocket>().await.succeeded()?;
+    let rockets = req.guard::<PresenceRocket>().await.succeeded()?;
     Some((conn, rockets))
 }
 
@@ -62,7 +62,7 @@ pub async fn server_error(req: &Request<'_>) -> Result<Ructe, Status> {
 }
 
 #[post("/csrf-violation?<target>")]
-pub fn csrf_violation(target: Option<String>, conn: DbConn, rockets: PlumeRocket) -> Ructe {
+pub fn csrf_violation(target: Option<String>, conn: DbConn, rockets: PresenceRocket) -> Ructe {
     if let Some(uri) = target {
         warn!("Csrf violation while accessing \"{}\"", uri)
     }

@@ -1,5 +1,5 @@
 use crate::routes::RespondOrRedirect;
-use plume_models::lettre::Transport;
+use presence_models::lettre::Transport;
 use rocket::http::{ext::IntoOwned, uri::Origin};
 use rocket::{
     http::{Cookie, CookieJar, SameSite},
@@ -7,7 +7,7 @@ use rocket::{
     response::{Flash, Redirect},
     State,
 };
-use plume_models::i18n::I18n;
+use presence_models::i18n::I18n;
 use std::{
     borrow::Cow,
     sync::{Arc, Mutex},
@@ -18,15 +18,15 @@ use validator::{Validate, ValidationError, ValidationErrors};
 
 use crate::mail::{build_mail, Mailer};
 use crate::template_utils::{IntoContext, Ructe};
-use plume_models::{
+use presence_models::{
     db_conn::DbConn,
     password_reset_requests::*,
     users::{User, AUTH_COOKIE},
-    Error, PlumeRocket, CONFIG,
+    Error, PresenceRocket, CONFIG,
 };
 
 #[get("/login?<m>")]
-pub fn new(m: Option<String>, conn: DbConn, rockets: PlumeRocket) -> Ructe {
+pub fn new(m: Option<String>, conn: DbConn, rockets: PresenceRocket) -> Ructe {
     render!(session::login(
         &(&conn, &rockets).to_context(),
         m,
@@ -48,7 +48,7 @@ pub fn create(
     form: Form<LoginForm>,
     cookies: &CookieJar<'_>,
     conn: DbConn,
-    rockets: PlumeRocket,
+    rockets: PresenceRocket,
 ) -> RespondOrRedirect {
     let mut errors = match form.validate() {
         Ok(_) => ValidationErrors::new(),
@@ -131,7 +131,7 @@ impl PartialEq for ResetRequest {
 }
 
 #[get("/password-reset")]
-pub fn password_reset_request_form(conn: DbConn, rockets: PlumeRocket) -> Ructe {
+pub fn password_reset_request_form(conn: DbConn, rockets: PresenceRocket) -> Ructe {
     render!(session::password_reset_request(
         &(&conn, &rockets).to_context(),
         &ResetForm::default(),
@@ -150,7 +150,7 @@ pub fn password_reset_request(
     mail: &State<Arc<Mutex<Mailer>>>,
     form: Form<ResetForm>,
     conn: DbConn,
-    rockets: PlumeRocket,
+    rockets: PresenceRocket,
 ) -> Ructe {
     if User::find_by_email(&conn, &form.email).is_ok() {
         let token = PasswordResetRequest::insert(&conn, &form.email)
@@ -178,7 +178,7 @@ pub fn password_reset_request(
 pub fn password_reset_form(
     token: String,
     conn: DbConn,
-    rockets: PlumeRocket,
+    rockets: PresenceRocket,
 ) -> Result<Ructe, Ructe> {
     PasswordResetRequest::find_by_token(&conn, &token)
         .map_err(|err| password_reset_error_response(err, &conn, &rockets))?;
@@ -214,7 +214,7 @@ pub fn password_reset(
     token: String,
     form: Form<NewPasswordForm>,
     conn: DbConn,
-    rockets: PlumeRocket,
+    rockets: PresenceRocket,
 ) -> Result<Flash<Redirect>, Ructe> {
     form.validate().map_err(|err| {
         render!(session::password_reset(
@@ -238,7 +238,7 @@ pub fn password_reset(
     ))
 }
 
-fn password_reset_error_response(err: Error, conn: &DbConn, rockets: &PlumeRocket) -> Ructe {
+fn password_reset_error_response(err: Error, conn: &DbConn, rockets: &PresenceRocket) -> Ructe {
     match err {
         Error::Expired => render!(session::password_reset_request_expired(
             &(conn, rockets).to_context()

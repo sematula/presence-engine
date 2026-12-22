@@ -1,4 +1,4 @@
-name: plume
+name: presence
 base: ubuntu@24.04
 version: "0.7.3"
 summary: Presence publishing application
@@ -11,7 +11,7 @@ platforms:
   amd64:
 
 parts:
-  plume:
+  presence:
     plugin: dump
     source: .
     build-packages:
@@ -70,20 +70,20 @@ parts:
       export CARGO_NET_OFFLINE=true
       # Keep the wasm-bindgen CLI download inside the mounted Cargo cache.
       export WASM_PACK_CACHE="$CARGO_HOME/wasm-pack-cache"
-      wasm-pack build --target web --release plume-front
+      wasm-pack build --target web --release presence-front
       cargo install --locked --path ./ --force --no-default-features --features postgres --root "$CRAFT_PART_INSTALL"
-      cargo install --locked --path plume-cli --force --no-default-features --features postgres --root "$CRAFT_PART_INSTALL"
+      cargo install --locked --path presence-cli --force --no-default-features --features postgres --root "$CRAFT_PART_INSTALL"
       mkdir -p "$CRAFT_PART_INSTALL/app/static/media" "$CRAFT_PART_INSTALL/app/search_index"
       cp -a migrations "$CRAFT_PART_INSTALL/app/"
       cp -a static/. "$CRAFT_PART_INSTALL/app/static/"
       chmod -R a+rwX "$CRAFT_PART_INSTALL/app"
 
 services:
-  plume:
+  presence:
     override: replace
     summary: Presence web server
     startup: enabled
-    command: /bin/plume
+    command: /bin/presence
     working-dir: /app
     environment:
       ROCKET_ADDRESS: 0.0.0.0

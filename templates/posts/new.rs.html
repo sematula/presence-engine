@@ -1,6 +1,7 @@
-@use plume_models::medias::*;
-@use plume_models::blogs::Blog;
-@use plume_models::posts::Post;
+@use presence_models::medias::*;
+@use presence_models::blogs::Blog;
+@use presence_models::organizations::Organization;
+@use presence_models::posts::Post;
 @use std::borrow::Cow;
 @use validator::{ValidationErrors, ValidationErrorsKind};
 @use crate::templates::base;
@@ -9,11 +10,11 @@
 @use crate::routes::posts::NewPostForm;
 @use crate::routes::*;
 
-@(ctx: BaseContext, title: String, blog: Blog, editing: bool, form: &NewPostForm, is_draft: bool, article: Option<Post>, errors: ValidationErrors, medias: Vec<Media>, content_len: u64)
+@(ctx: BaseContext, title: String, blog: Blog, editing: bool, form: &NewPostForm, is_draft: bool, article: Option<Post>, errors: ValidationErrors, medias: Vec<Media>, organizations: Vec<Organization>, content_len: u64)
 
 @:base(ctx, title.clone(), {}, {}, {
-    <h1 id="plume-editor-title" dir="auto">@title</h1>
-    <div id="plume-editor" style="display: none;" dir="auto">
+    <h1 id="presence-editor-title" dir="auto">@title</h1>
+    <div id="presence-editor" style="display: none;" dir="auto">
       <header>
         <button id="publish" class="button">@i18n!(ctx.1, "Publish")</button>
         <p id="char-count">@content_len</p>
@@ -21,9 +22,9 @@
       </header>
     </div>
     @if let Some(article) = article {
-	    <form id="plume-fallback-editor" class="new-post" method="post" action="@uri!(posts::update(blog = blog.actor_id, slug = &article.slug))" content-size="@content_len">
+	    <form id="presence-fallback-editor" class="new-post" method="post" action="@uri!(posts::update(blog = blog.actor_id, slug = &article.slug))" content-size="@content_len">
     } else {
-	    <form id="plume-fallback-editor" class="new-post" method="post" action="@uri!(posts::new(blog = blog.actor_id))" content-size="@content_len">
+	    <form id="presence-fallback-editor" class="new-post" method="post" action="@uri!(posts::new(blog = blog.actor_id))" content-size="@content_len">
     }
         @(Input::new("title", i18n!(ctx.1, "Title"))
             .default(&form.title)
@@ -60,6 +61,17 @@
             .html(ctx.1))
 
         @:image_select(ctx, "cover", i18n!(ctx.1, "Illustration"), true, medias, form.cover)
+
+        <label for="organization_id" dir="auto">
+            @i18n!(ctx.1, "Organization")
+            <small>@i18n!(ctx.1, "Optional")</small>
+        </label>
+        <select id="organization_id" name="organization_id" dir="auto">
+            <option value="">@i18n!(ctx.1, "None")</option>
+            @for organization in organizations {
+                <option value="@organization.id" @if form.organization_id == Some(organization.id) { selected }>@organization.title</option>
+            }
+        </select>
 
         @if is_draft {
             <label for="draft" dir="auto">

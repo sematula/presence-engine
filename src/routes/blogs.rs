@@ -5,32 +5,36 @@ use rocket::{
     form::Form,
     response::{Flash, Redirect},
 };
-use plume_models::i18n::I18n;
+use presence_models::i18n::I18n;
 use std::{borrow::Cow, collections::HashMap};
 use validator::{Validate, ValidationError, ValidationErrors};
 
-use crate::routes::{errors::ErrorPage, Page, RespondOrRedirect};
+use crate::routes::{errors::ErrorPage, HostName, Page, RespondOrRedirect};
 use crate::template_utils::{IntoContext, Ructe};
 use crate::utils::requires_login;
-use plume_common::activity_pub::{ActivityStream, ApRequest, CustomGroup};
-use plume_common::utils;
-use plume_models::{
-    blog_authors::*, blogs::*, db_conn::DbConn, instance::Instance, log_entries::LogEntry, medias::*,
-    posts::Post, safe_string::SafeString, users::User, Connection, PlumeRocket, ITEMS_PER_PAGE,
+use presence_common::activity_pub::{ActivityStream, ApRequest, CustomGroup};
+use presence_common::utils;
+use presence_models::{
+    blog_authors::*, blogs::*, db_conn::DbConn, instance::Instance, medias::*, notes::Note,
+    organizations::content_visible_on_host, posts::Post, safe_string::SafeString, users::User,
+    Connection, PresenceRocket, ITEMS_PER_PAGE,
 };
 
 #[get("/~/<name>?<page>", rank = 2)]
 pub fn details(
     name: String,
     page: Option<Page>,
+    host: HostName,
     conn: DbConn,
-    rockets: PlumeRocket,
+    rockets: PresenceRocket,
 ) -> Result<Ructe, ErrorPage> {
     let page = page.unwrap_or_default();
     let blog = Blog::find_by_fqn(&conn, &name)?;
-    let posts = Post::blog_page(&conn, &blog, page.limits())?;
+    let mut posts = Post::blog_page(&conn, &blog, page.limits())?;
+    posts.retain(|post| content_visible_on_host(&conn, &host.0, post.organization_id));
     let articles_count = Post::count_for_blog(&conn, &blog)?;
-    let log_entries = LogEntry::recents_for_blog(&conn, &blog, ITEMS_PER_PAGE.into())?;
+    let mut notes = Note::recents_for_blog(&conn, &blog, ITEMS_PER_PAGE.into())?;
+    notes.retain(|note| content_visible_on_host(&conn, &host.0, note.organization_id));
     let authors = &blog.list_authors(&conn)?;
 
     Ok(render!(blogs::details(
@@ -40,7 +44,7 @@ pub fn details(
         page.0,
         Page::total(articles_count as i32),
         posts,
-        log_entries
+        notes
     )))
 }
 
@@ -55,7 +59,7 @@ pub fn activity_details(
 }
 
 #[get("/blogs/new")]
-pub fn new(conn: DbConn, rockets: PlumeRocket, _user: User) -> Ructe {
+pub fn new(conn: DbConn, rockets: PresenceRocket, _user: User) -> Ructe {
     render!(blogs::new(
         &(&conn, &rockets).to_context(),
         &NewBlogForm::default(),
@@ -93,7 +97,7 @@ fn valid_slug(title: &str) -> Result<(), ValidationError> {
 pub fn create(
     form: Form<NewBlogForm>,
     conn: DbConn,
-    rockets: PlumeRocket,
+    rockets: PresenceRocket,
 ) -> RespondOrRedirect {
     let slug = Blog::slug(&form.title);
     let intl = &rockets.intl.catalog;
@@ -153,7 +157,7 @@ pub fn create(
 }
 
 #[post("/~/<name>/delete")]
-pub fn delete(name: String, conn: DbConn, rockets: PlumeRocket) -> RespondOrRedirect {
+pub fn delete(name: String, conn: DbConn, rockets: PresenceRocket) -> RespondOrRedirect {
     let blog = Blog::find_by_fqn(&conn, &name).expect("blog::delete: blog not found");
 
     if rockets
@@ -192,7 +196,7 @@ pub struct EditForm {
 }
 
 #[get("/~/<name>/edit")]
-pub fn edit(name: String, conn: DbConn, rockets: PlumeRocket) -> Result<Ructe, ErrorPage> {
+pub fn edit(name: String, conn: DbConn, rockets: PresenceRocket) -> Result<Ructe, ErrorPage> {
     let blog = Blog::find_by_fqn(&conn, &name)?;
     if rockets
         .user
@@ -244,7 +248,7 @@ pub fn update(
     name: String,
     form: Form<EditForm>,
     conn: DbConn,
-    rockets: PlumeRocket,
+    rockets: PresenceRocket,
 ) -> RespondOrRedirect {
     let intl = &rockets.intl.catalog;
     let mut blog = Blog::find_by_fqn(&conn, &name).expect("blog::update: blog not found");
@@ -384,8 +388,8 @@ mod tests {
     use super::valid_slug;
     use crate::init_rocket;
     use diesel::Connection;
-    use plume_common::utils::random_hex;
-    use plume_models::{
+    use presence_common::utils::random_hex;
+    use presence_models::{
         blog_authors::{BlogAuthor, NewBlogAuthor},
         blogs::{Blog, NewBlog},
         db_conn::{DbConn, DbPool},
@@ -408,7 +412,7 @@ mod tests {
             &conn,
             NewInstance {
                 public_domain: "example.org".to_string(),
-                name: "Plume".to_string(),
+                name: "Presence".to_string(),
                 local: true,
                 long_description: SafeString::new(""),
                 short_description: SafeString::new(""),
@@ -504,6 +508,7 @@ mod tests {
                     subtitle: "".to_owned(),
                     source: "".to_owned(),
                     cover_id: None,
+                    organization_id: None,
                 },
             )
             .unwrap();
@@ -522,7 +527,7 @@ mod tests {
     }
 
     fn login<'a>(request: LocalRequest<'a>, user: &User) -> LocalRequest<'a> {
-        request.cookie(
+        request.private_cookie(
             Cookie::build((AUTH_COOKIE, user.id.to_string()))
                 .same_site(SameSite::Lax)
                 .build(),

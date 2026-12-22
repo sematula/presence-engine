@@ -3,14 +3,14 @@
 # Yugabyte container from compose.yaml. No OCI image rebuild.
 #
 #   script/dev.sh check          cargo check (app + tests)
-#   script/dev.sh build          cargo build (app + plm)
+#   script/dev.sh build          cargo build (app + prs)
 #   script/dev.sh run            run the app on 127.0.0.1:7878
-#   script/dev.sh plm <args>     run the plm CLI against the same database
+#   script/dev.sh prs <args>     run the prs CLI against the same database
 #   script/dev.sh test [args]    cargo test for the app
 #   script/dev.sh wasm           build the WASM front end (editor), then the app
 #   script/dev.sh doctor         report missing host prerequisites
 #
-# Settings come from plume.env, with the database and listen address pointed at
+# Settings come from presence.env, with the database and listen address pointed at
 # the host side of the compose stack. Export DATABASE_URL or ROCKET_ADDRESS
 # first to override either.
 #
@@ -43,18 +43,18 @@ doctor() {
 }
 
 load_env() {
-    if [ ! -f plume.env ]; then
-        echo "plume.env is missing. Copy plume.env.example and set ROCKET_SECRET_KEY." >&2
+    if [ ! -f presence.env ]; then
+        echo "presence.env is missing. Copy presence.env.example and set ROCKET_SECRET_KEY." >&2
         exit 1
     fi
     saved_database_url=${DATABASE_URL:-}
     saved_rocket_address=${ROCKET_ADDRESS:-}
     set -a
     # shellcheck disable=SC1091
-    . ./plume.env
+    . ./presence.env
     set +a
-    # plume.env addresses the compose network; the host reaches the published ports.
-    DATABASE_URL=${saved_database_url:-postgres://yugabyte:yugabyte@127.0.0.1:5433/plume}
+    # presence.env addresses the compose network; the host reaches the published ports.
+    DATABASE_URL=${saved_database_url:-postgres://yugabyte:yugabyte@127.0.0.1:5433/presence}
     ROCKET_ADDRESS=${saved_rocket_address:-127.0.0.1}
     export DATABASE_URL ROCKET_ADDRESS
 }
@@ -66,7 +66,7 @@ sync_to_work() {
     mkdir -p "$work"
     rsync -a --delete \
         --exclude /target --exclude /.git --exclude /static --exclude /search_index \
-        --exclude '*.po~' --exclude /plume.env --exclude /rocket-secret.txt \
+        --exclude '*.po~' --exclude /presence.env --exclude /rocket-secret.txt \
         "$root"/ "$work"/
 }
 
@@ -94,7 +94,7 @@ build_bins() {
     # shellcheck disable=SC2086
     cargo_in_work build --locked $features "$@" &&
         # shellcheck disable=SC2086
-        cargo_in_work build --locked -p plume-cli $features "$@"
+        cargo_in_work build --locked -p presence-cli $features "$@"
 }
 
 cmd=${1:-}
@@ -124,7 +124,7 @@ case "$cmd" in
     wasm)
         load_env
         sync_to_work
-        (cd "$work" && wasm-pack build --target web --release plume-front) || exit $?
+        (cd "$work" && wasm-pack build --target web --release presence-front) || exit $?
         build_bins "$@"
         status=$?
         sync_po_back
@@ -137,15 +137,15 @@ case "$cmd" in
         status=$?
         sync_po_back
         [ $status -eq 0 ] || exit $status
-        exec "$target/debug/plume"
+        exec "$target/debug/presence"
         ;;
-    plm)
+    prs)
         load_env
         sync_to_work
         # shellcheck disable=SC2086
-        cargo_in_work build --locked -p plume-cli $features || exit $?
+        cargo_in_work build --locked -p presence-cli $features || exit $?
         sync_po_back
-        exec "$target/debug/plm" "$@"
+        exec "$target/debug/prs" "$@"
         ;;
     test)
         load_env

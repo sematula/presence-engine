@@ -1,0 +1,31 @@
+@use presence_models::blogs::Blog;
+@use presence_models::notes::Note;
+@use presence_models::users::User;
+@use crate::templates::{base, partials::note};
+@use crate::template_utils::*;
+@use crate::routes::*;
+
+@(ctx: BaseContext, blog: Blog, authors: &[User], entries: Vec<Note>, page: i32, n_pages: i32)
+
+@:base(ctx, i18n!(ctx.1, "Log ⋅ {0}"; &blog.title), {}, {
+    <a href="@uri!(blogs::details(name = &blog.fqn, page = _))" dir="auto">@blog.title</a>
+}, {
+    <section>
+        <h1 dir="auto">@i18n!(ctx.1, "Log")</h1>
+        <p dir="auto">
+            <a href="@uri!(blogs::details(name = &blog.fqn, page = _))">@blog.title</a>
+            @if ctx.2.clone().and_then(|u| u.is_author_in(ctx.0, &blog).ok()).unwrap_or(false) {
+                ⋅ <a class="button" href="@uri!(notes::new(blog = &blog.fqn))">@i18n!(ctx.1, "New note")</a>
+            }
+        </p>
+        @if entries.is_empty() {
+            <p dir="auto">@i18n!(ctx.1, "No notes to see here yet.")</p>
+        }
+        <div class="log-entries">
+            @for entry in entries {
+                @:note(ctx, blog.clone(), entry)
+            }
+        </div>
+        @paginate(ctx.1, page, n_pages)
+    </section>
+})

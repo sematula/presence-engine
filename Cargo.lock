@@ -1166,7 +1166,6 @@ dependencies = [
  "byteorder",
  "chrono",
  "diesel_derives",
- "libsqlite3-sys",
  "pq-sys",
  "r2d2",
 ]
@@ -2594,16 +2593,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8cccbe505377e09edd634cc071be482879f2a2c6e8503a71693da34dba924308"
 
 [[package]]
-name = "libsqlite3-sys"
-version = "0.22.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "290b64917f8b0cb885d9de0f9959fe1f775d7fa12f1da2db9001c1c8ab60f89d"
-dependencies = [
- "pkg-config",
- "vcpkg",
-]
-
-[[package]]
 name = "lindera"
 version = "0.7.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3606,160 +3595,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "plume"
-version = "0.7.3-dev"
-dependencies = [
- "activitystreams",
- "atom_syndication",
- "chrono",
- "clap",
- "ctrlc",
- "diesel",
- "dotenv",
- "gettext",
- "gettext-macros",
- "gettext-utils",
- "guid-create",
- "lettre_email",
- "multipart",
- "num_cpus",
- "plume-api",
- "plume-common",
- "plume-models",
- "riker",
- "rocket",
- "rsass",
- "ructe",
- "scheduled-thread-pool",
- "serde 1.0.230",
- "serde_json",
- "shrinkwraprs",
- "tracing",
- "tracing-subscriber",
- "validator",
- "webfinger",
-]
-
-[[package]]
-name = "plume-api"
-version = "0.7.2"
-dependencies = [
- "serde 1.0.230",
- "serde_derive",
-]
-
-[[package]]
-name = "plume-cli"
-version = "0.7.2"
-dependencies = [
- "clap",
- "diesel",
- "dotenv",
- "plume-models",
- "rpassword",
-]
-
-[[package]]
-name = "plume-common"
-version = "0.7.2"
-dependencies = [
- "activitystreams",
- "activitystreams-ext",
- "array_tool",
- "askama_escape",
- "assert-json-diff",
- "base64 0.13.1",
- "chrono",
- "flume",
- "futures 0.3.25",
- "hex",
- "once_cell",
- "openssl",
- "pulldown-cmark",
- "regex-syntax 0.6.28",
- "reqwest 0.11.13",
- "rocket",
- "serde 1.0.230",
- "serde_derive",
- "serde_json",
- "shrinkwraprs",
- "syntect",
- "tokio 1.55.0",
- "tracing",
- "url 2.3.1",
-]
-
-[[package]]
-name = "plume-front"
-version = "0.7.2"
-dependencies = [
- "console_error_panic_hook",
- "gettext",
- "gettext-macros",
- "gettext-utils",
- "js-sys",
- "lazy_static",
- "serde 1.0.230",
- "serde_derive",
- "serde_json",
- "wasm-bindgen",
- "web-sys",
-]
-
-[[package]]
-name = "plume-macro"
-version = "0.7.2"
-dependencies = [
- "proc-macro2 0.4.30",
- "quote 0.6.13",
- "syn 0.15.44",
-]
-
-[[package]]
-name = "plume-models"
-version = "0.7.2"
-dependencies = [
- "activitystreams",
- "ammonia",
- "assert-json-diff",
- "bcrypt",
- "chrono",
- "diesel",
- "diesel-derive-newtype",
- "diesel_migrations",
- "gettext",
- "glob",
- "guid-create",
- "itertools 0.10.5",
- "lazy_static",
- "ldap3",
- "lettre",
- "lindera-tantivy",
- "migrations_internals",
- "native-tls",
- "once_cell",
- "openssl",
- "plume-api",
- "plume-common",
- "plume-macro",
- "reqwest 0.11.13",
- "riker",
- "rocket",
- "rust-s3",
- "scheduled-thread-pool",
- "serde 1.0.230",
- "serde_derive",
- "serde_json",
- "shrinkwraprs",
- "tantivy 0.13.3",
- "tracing",
- "url 2.3.1",
- "walkdir",
- "webfinger",
- "whatlang",
-]
-
-[[package]]
 name = "polyval"
 version = "0.6.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3797,6 +3632,160 @@ name = "precomputed-hash"
 version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "925383efa346730478fb4838dbe9137d2a47675ad789c546d150a6e1dd4ab31c"
+
+[[package]]
+name = "presence"
+version = "0.7.3-dev"
+dependencies = [
+ "activitystreams",
+ "atom_syndication",
+ "chrono",
+ "clap",
+ "ctrlc",
+ "diesel",
+ "dotenv",
+ "gettext",
+ "gettext-macros",
+ "gettext-utils",
+ "guid-create",
+ "lettre_email",
+ "multipart",
+ "num_cpus",
+ "presence-api",
+ "presence-common",
+ "presence-models",
+ "riker",
+ "rocket",
+ "rsass",
+ "ructe",
+ "scheduled-thread-pool",
+ "serde 1.0.230",
+ "serde_json",
+ "shrinkwraprs",
+ "tracing",
+ "tracing-subscriber",
+ "validator",
+ "webfinger",
+]
+
+[[package]]
+name = "presence-api"
+version = "0.7.2"
+dependencies = [
+ "serde 1.0.230",
+ "serde_derive",
+]
+
+[[package]]
+name = "presence-cli"
+version = "0.7.2"
+dependencies = [
+ "clap",
+ "diesel",
+ "dotenv",
+ "presence-models",
+ "rpassword",
+]
+
+[[package]]
+name = "presence-common"
+version = "0.7.2"
+dependencies = [
+ "activitystreams",
+ "activitystreams-ext",
+ "array_tool",
+ "askama_escape",
+ "assert-json-diff",
+ "base64 0.13.1",
+ "chrono",
+ "flume",
+ "futures 0.3.25",
+ "hex",
+ "once_cell",
+ "openssl",
+ "pulldown-cmark",
+ "regex-syntax 0.6.28",
+ "reqwest 0.11.13",
+ "rocket",
+ "serde 1.0.230",
+ "serde_derive",
+ "serde_json",
+ "shrinkwraprs",
+ "syntect",
+ "tokio 1.55.0",
+ "tracing",
+ "url 2.3.1",
+]
+
+[[package]]
+name = "presence-front"
+version = "0.7.2"
+dependencies = [
+ "console_error_panic_hook",
+ "gettext",
+ "gettext-macros",
+ "gettext-utils",
+ "js-sys",
+ "lazy_static",
+ "serde 1.0.230",
+ "serde_derive",
+ "serde_json",
+ "wasm-bindgen",
+ "web-sys",
+]
+
+[[package]]
+name = "presence-macro"
+version = "0.7.2"
+dependencies = [
+ "proc-macro2 0.4.30",
+ "quote 0.6.13",
+ "syn 0.15.44",
+]
+
+[[package]]
+name = "presence-models"
+version = "0.7.2"
+dependencies = [
+ "activitystreams",
+ "ammonia",
+ "assert-json-diff",
+ "bcrypt",
+ "chrono",
+ "diesel",
+ "diesel-derive-newtype",
+ "diesel_migrations",
+ "gettext",
+ "glob",
+ "guid-create",
+ "itertools 0.10.5",
+ "lazy_static",
+ "ldap3",
+ "lettre",
+ "lindera-tantivy",
+ "migrations_internals",
+ "native-tls",
+ "once_cell",
+ "openssl",
+ "presence-api",
+ "presence-common",
+ "presence-macro",
+ "reqwest 0.11.13",
+ "riker",
+ "rocket",
+ "rust-s3",
+ "scheduled-thread-pool",
+ "serde 1.0.230",
+ "serde_derive",
+ "serde_json",
+ "shrinkwraprs",
+ "tantivy 0.13.3",
+ "tracing",
+ "url 2.3.1",
+ "walkdir",
+ "webfinger",
+ "whatlang",
+]
 
 [[package]]
 name = "proc-macro-error"

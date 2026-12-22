@@ -1,4 +1,4 @@
-use plume_common::utils::random_hex;
+use presence_common::utils::random_hex;
 use rocket::{
     data::Data,
     fairing::{Fairing, Info, Kind},

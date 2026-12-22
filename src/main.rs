@@ -9,7 +9,7 @@ extern crate serde_json;
 
 use clap::App;
 use diesel::r2d2::ConnectionManager;
-use plume_models::{
+use presence_models::{
     db_conn::{DbPool, PragmaForeignKey},
     instance::Instance,
     migrations::IMPORTED_MIGRATIONS,
@@ -25,7 +25,7 @@ use std::time::Duration;
 use tracing::warn;
 
 init_i18n!(
-    "plume", af, ar, bg, ca, cs, cy, da, de, el, en, eo, es, eu, fa, fi, fr, gl, he, hi, hr, hu,
+    "presence", af, ar, bg, ca, cs, cy, da, de, el, en, eo, es, eu, fa, fi, fr, gl, he, hi, hr, hu,
     it, ja, ko, nb, nl, no, pl, pt, ro, ru, sat, si, sk, sl, sr, sv, tr, uk, vi, zh
 );
 
@@ -60,6 +60,7 @@ fn init_pool() -> Option<DbPool> {
     Instance::cache_local(&conn);
     let _ = Instance::create_local_instance_user(&conn);
     Instance::cache_local_instance_user(&conn);
+    let _ = presence_models::notes::Note::backfill_ap_urls(&conn);
     Some(pool)
 }
 
@@ -71,16 +72,16 @@ pub(crate) fn init_rocket() -> rocket::Rocket<rocket::Build> {
     }
     tracing_subscriber::fmt::init();
 
-    App::new("Plume")
-        .bin_name("plume")
+    App::new("Presence")
+        .bin_name("presence")
         .version(env!("CARGO_PKG_VERSION"))
-        .about("Plume backend server")
+        .about("Presence backend server")
         .after_help(
             r#"
-The plume command should be run inside the directory
+The presence command should be run inside the directory
 containing the `.env` configuration file and `static` directory.
-See https://docs.joinplu.me/installation/config
-and https://docs.joinplu.me/installation/init for more info.
+See https://github.com/sematula/presence
+and https://github.com/sematula/presence for more info.
         "#,
         )
         .get_matches();
@@ -92,12 +93,12 @@ and https://docs.joinplu.me/installation/init for more info.
         panic!(
             r#"
 It appear your database migration does not run the migration required
-by this version of Plume. To fix this, you can run migrations via
+by this version of Presence. To fix this, you can run migrations via
 this command:
 
-    plm migration run
+    prs migration run
 
-Then try to restart Plume.
+Then try to restart Presence.
 "#
         )
     }
@@ -172,15 +173,23 @@ Then try to restart Plume.
                 routes::instance::web_manifest,
                 routes::likes::create,
                 routes::likes::create_auth,
-                routes::log_entries::list,
-                routes::log_entries::new,
-                routes::log_entries::new_auth,
-                routes::log_entries::create,
-                routes::log_entries::details,
-                routes::log_entries::edit,
-                routes::log_entries::edit_auth,
-                routes::log_entries::update,
-                routes::log_entries::delete,
+                routes::notes::list,
+                routes::notes::new,
+                routes::notes::new_auth,
+                routes::notes::create,
+                routes::notes::details,
+                routes::notes::activity_details,
+                routes::notes::edit,
+                routes::notes::edit_auth,
+                routes::notes::update,
+                routes::notes::delete,
+                routes::organizations::details,
+                routes::organizations::activity_details,
+                routes::organizations::new,
+                routes::organizations::new_auth,
+                routes::organizations::create,
+                routes::organizations::add_domain,
+                routes::organizations::add_member,
                 routes::medias::list,
                 routes::medias::new,
                 routes::medias::upload,
@@ -210,9 +219,9 @@ Then try to restart Plume.
                 routes::session::password_reset_form,
                 routes::session::password_reset,
                 routes::theme_files,
-                routes::plume_static_files,
+                routes::presence_static_files,
                 routes::static_files,
-                routes::plume_media_files,
+                routes::presence_media_files,
                 routes::tags::tag,
                 routes::timelines::details,
                 routes::timelines::new,

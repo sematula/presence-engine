@@ -8,16 +8,18 @@ Credit for the inherited design, implementation, translations, documentation, an
 
 Presence has no long-term intent to maintain Plume's original design philosophy. The inherited architecture, product assumptions, and project identity are historical context for the current code. Presence will follow its own product direction as features are added and the application is reshaped.
 
-## Inherited stack
+Articles and notes share one `content` table. Notes federate as ActivityPub `Note` objects. Comments stay replies on articles. Blogs remain the required publication container and the ActivityPub `Group`. Organizations are ActivityPub `Organization` actors; members may attach an organization to content, and an aliased hostname is an HTML view of that organization's pages. Canonical ActivityPub ids stay on the instance domain.
 
-The current tree is still the Plume application at `0.7.3-dev`:
+## Stack
+
+The current tree is Presence at `0.7.3-dev`:
 
 - Rust, with the Rocket framework and Diesel for the database
 - Ructe templates, WebAssembly, and SCSS on the front end
 - ActivityPub federation
 - PostgreSQL-compatible storage, including the local YugabyteDB Compose stack in this repository
 
-The binaries, environment variables, and on-disk layout still use Plume's names. That is the working system this application starts from.
+The binaries are `presence` and `prs`. Environment lives in `presence.env`.
 
 ## Development compile
 
@@ -28,33 +30,35 @@ Use the pinned toolchain in [`rust-toolchain`](rust-toolchain) (`1.100.1`), the 
 ```sh
 rustup target add wasm32-unknown-unknown
 cargo install wasm-pack --locked
-wasm-pack build --target web --release plume-front
+wasm-pack build --target web --release presence-front
 cargo build --locked --no-default-features --features postgres
-cargo build --locked -p plume-cli --no-default-features --features postgres
+cargo build --locked -p presence-cli --no-default-features --features postgres
 ```
 
-`build.rs` copies `plume-front/pkg` into `static/` during the native build, so the WASM frontend is built first. These commands write `target/` in this tree. Leave `~/.cache/dev-seanmatula/presence-rockcraft` for Rockcraft packs so the two caches stay separate.
+`build.rs` copies `presence-front/pkg` into `static/` during the native build, so the WASM frontend is built first. These commands write `target/` in this tree. Leave `~/.cache/dev-seanmatula/presence-rockcraft` for Rockcraft packs so the two caches stay separate.
 
-[`script/dev.sh`](script/dev.sh) wraps the same cargo commands with the environment below. `./script/dev.sh doctor` lists missing host packages, `check` and `build` compile, `test` runs the app tests, and `run` and `plm` start the app and the CLI.
+[`script/dev.sh`](script/dev.sh) wraps the same cargo commands with the environment below. `./script/dev.sh doctor` lists missing host packages, `check` and `build` compile, `test` runs the app tests, and `run` and `prs` start the app and the CLI.
 
 Pack with `./script/rockcraft-pack.sh` when the image is needed: runtime packages, Pebble, Compose, or a check that the rock still builds.
 
 ## Run on the host
 
-Day-to-day work runs the host-built binary against the Yugabyte container. The `plume` container is not needed, and a second listener on port 7878 conflicts with it.
+Day-to-day work runs the host-built binary against the Yugabyte container. The `presence` container is not needed, and a second listener on port 7878 conflicts with it.
 
 ```sh
-cp plume.env.example plume.env      # once; set ROCKET_SECRET_KEY
+cp presence.env.example presence.env      # once; set ROCKET_SECRET_KEY
 docker compose up -d yugabyte yugabyte-init
-docker compose stop plume           # if the image container is running
-./script/dev.sh plm migration run
-./script/dev.sh plm search init     # once
-./script/dev.sh plm instance new -d '127.0.0.1:7878' -n 'Presence' -l 'CC-BY-SA'
-./script/dev.sh plm users new -n 'admin' -N 'Admin' -b 'Local admin' -e 'admin@localhost' -p 'change-me' --admin
+docker compose stop presence        # if the image container is running
+./script/dev.sh prs migration run
+./script/dev.sh prs search init     # once
+./script/dev.sh prs instance new -d '127.0.0.1:7878' -n 'Presence' -l 'CC-BY-SA'
+./script/dev.sh prs users new -n 'admin' -N 'Admin' -b 'Local admin' -e 'admin@localhost' -p 'change-me' --admin
 ./script/dev.sh run
 ```
 
-`script/dev.sh` loads `plume.env` and then points `DATABASE_URL` at `postgres://yugabyte:yugabyte@127.0.0.1:5433/plume` and `ROCKET_ADDRESS` at `127.0.0.1`. `plume.env` itself keeps the compose-network host `yugabyte` for the container. Export `DATABASE_URL` or `ROCKET_ADDRESS` before the command to override either. The script compiles in a synced copy at `~/.cache/dev-seanmatula/presence-host` (override with `DEV_BUILD_DIR`) rather than in place, because the parent repo's `Cargo.toml` makes `gettext-macros` look for `po/` in the parent directory; it copies `po/` back afterwards. Incremental builds still work. The binaries run with this directory as the working directory, so `static/`, `migrations/`, and `search_index` stay here. The first migration run after a Rocket or schema change applies to the same Yugabyte volume the container uses.
+`script/dev.sh` loads `presence.env` and then points `DATABASE_URL` at `postgres://yugabyte:yugabyte@127.0.0.1:5433/presence` and `ROCKET_ADDRESS` at `127.0.0.1`. `presence.env` itself keeps the compose-network host `yugabyte` for the container. Export `DATABASE_URL` or `ROCKET_ADDRESS` before the command to override either. The script compiles in a synced copy at `~/.cache/dev-seanmatula/presence-host` (override with `DEV_BUILD_DIR`) rather than in place, because the parent repo's `Cargo.toml` makes `gettext-macros` look for `po/` in the parent directory; it copies `po/` back afterwards. Incremental builds still work. The binaries run with this directory as the working directory, so `static/`, `migrations/`, and `search_index` stay here. The first migration run after a Rocket or schema change applies to the same Yugabyte volume the container uses.
+
+Create a local organization with `./script/dev.sh prs organizations new -n acme -t 'Acme' -u admin`, attach a hostname with `./script/dev.sh prs organizations domain -n acme -d orgdomain.com`, and add a member with `./script/dev.sh prs organizations member -n acme -u admin`. The HTML view for that hostname filters to the organization's content.
 
 ## Local stack
 
@@ -62,27 +66,27 @@ YugabyteDB and the application container run from this repository. Rockcraft bui
 
 ```sh
 ./script/rockcraft-pack.sh
-rockcraft.skopeo --insecure-policy copy oci-archive:plume_0.7.3_amd64.rock docker-daemon:plume:latest
-cp plume.env.example plume.env
-# set ROCKET_SECRET_KEY in plume.env
+rockcraft.skopeo --insecure-policy copy oci-archive:presence_0.7.3_amd64.rock docker-daemon:presence:latest
+cp presence.env.example presence.env
+# set ROCKET_SECRET_KEY in presence.env
 docker compose up -d yugabyte
-docker compose run --rm --entrypoint /bin/plm plume migration run
-docker compose run --rm --entrypoint /bin/plm plume search init
-docker compose run --rm --entrypoint /bin/plm plume instance new -d '127.0.0.1:7878' -n 'Presence' -l 'CC-BY-SA'
-docker compose run --rm --entrypoint /bin/plm plume users new -n 'admin' -N 'Admin' -b 'Local admin' -e 'admin@localhost' -p 'change-me' --admin
+docker compose run --rm --entrypoint /bin/prs presence migration run
+docker compose run --rm --entrypoint /bin/prs presence search init
+docker compose run --rm --entrypoint /bin/prs presence instance new -d '127.0.0.1:7878' -n 'Presence' -l 'CC-BY-SA'
+docker compose run --rm --entrypoint /bin/prs presence users new -n 'admin' -N 'Admin' -b 'Local admin' -e 'admin@localhost' -p 'change-me' --admin
 docker compose up -d
 ```
 
 The app listens at `http://127.0.0.1:7878`. Yugabyte YSQL listens at `127.0.0.1:5433`.
 
-`plume.env` holds local secrets and is not committed. `plume.env.example` is the template.
+`presence.env` holds local secrets and is not committed. `presence.env.example` is the template.
 
 The Rockcraft build uses the pinned stable toolchain in [`rust-toolchain`](rust-toolchain) (`1.100.1`) and the lockfile. `script/rockcraft-pack.sh` keeps rustup, the Cargo registry, and `CARGO_TARGET_DIR` on the host under `~/.cache/dev-seanmatula/presence-rockcraft`, so a later pack reuses those compilers and artifacts.
 
-Rockcraft does not compile crates. Each pack re-runs the `override-build` in [`rockcraft.yaml`](rockcraft.yaml), and Cargo decides what is stale. Unchanged crates.io dependencies are reused when `CARGO_HOME` and `CARGO_TARGET_DIR` still hold matching fingerprints. A change in a local crate rebuilds that crate and the crates that depend on it. `cargo install --path` always builds the local package, and `--force` always reinstalls `plume` and `plm` into the rock. `rockcraft clean` deletes the LXD packing instance; the host cache is what survives that.
+Rockcraft does not compile crates. Each pack re-runs the `override-build` in [`rockcraft.yaml`](rockcraft.yaml), and Cargo decides what is stale. Unchanged crates.io dependencies are reused when `CARGO_HOME` and `CARGO_TARGET_DIR` still hold matching fingerprints. A change in a local crate rebuilds that crate and the crates that depend on it. `cargo install --path` always builds the local package, and `--force` always reinstalls `presence` and `prs` into the rock. `rockcraft clean` deletes the LXD packing instance; the host cache is what survives that.
 
 `vendor/conv-0.3.3` restores the `std` feature that `chomp` still requests after crates.io corrected the `conv` 0.3.3 metadata.
 
-Crate-cache behaviour, Rockcraft rebuilds, and the host-compile recommendation are recorded in [`../docs/research/rockcraft-build-caches.md`](../docs/research/rockcraft-build-caches.md).
+Crate-cache behaviour, Rockcraft rebuilds, and the host-compile recommendation are recorded in [`docs/research/rockcraft-build-caches.md`](docs/research/rockcraft-build-caches.md).
 
-On a first start, `plume` stops if migrations are pending. Run the `plm` commands above before leaving the application container up.
+On a first start, `presence` stops if migrations are pending. Run the `prs` commands above before leaving the application container up.

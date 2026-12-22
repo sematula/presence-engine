@@ -5,13 +5,13 @@ use multipart::server::{
     save::{SaveResult, SavedField, SavedData},
     Multipart,
 };
-use plume_models::{db_conn::DbConn, medias::*, users::User, Error, PlumeRocket, CONFIG};
+use presence_models::{db_conn::DbConn, medias::*, users::User, Error, PresenceRocket, CONFIG};
 use rocket::{
     data::{Data, ToByteUnit},
     http::ContentType,
     response::{status, Flash, Redirect},
 };
-use plume_models::i18n::I18n;
+use presence_models::i18n::I18n;
 use std::fs;
 
 #[get("/medias?<page>")]
@@ -19,7 +19,7 @@ pub fn list(
     user: User,
     page: Option<Page>,
     conn: DbConn,
-    rockets: PlumeRocket,
+    rockets: PresenceRocket,
 ) -> Result<Ructe, ErrorPage> {
     let page = page.unwrap_or_default();
     let medias = Media::page_for_user(&conn, &user, page.limits())?;
@@ -32,7 +32,7 @@ pub fn list(
 }
 
 #[get("/medias/new")]
-pub fn new(_user: User, conn: DbConn, rockets: PlumeRocket) -> Ructe {
+pub fn new(_user: User, conn: DbConn, rockets: PresenceRocket) -> Ructe {
     render!(medias::new(&(&conn, &rockets).to_context()))
 }
 
@@ -101,7 +101,7 @@ pub async fn upload(
     }
 }
 
-fn save_uploaded_file(file: &SavedField) -> Result<Option<String>, plume_models::Error> {
+fn save_uploaded_file(file: &SavedField) -> Result<Option<String>, presence_models::Error> {
     // Remove extension if it contains something else than just letters and numbers
     let ext = file
         .headers
@@ -182,7 +182,7 @@ pub fn details(
     id: i32,
     user: User,
     conn: DbConn,
-    rockets: PlumeRocket,
+    rockets: PresenceRocket,
 ) -> Result<Ructe, ErrorPage> {
     let media = Media::get(&conn, id)?;
     if media.owner_id == user.id {

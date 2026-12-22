@@ -4,9 +4,9 @@ use crate::{
     template_utils::{IntoContext, Ructe},
 };
 
-use plume_models::{
+use presence_models::{
     db_conn::DbConn, email_signups::EmailSignup, instance::Instance, lettre::Transport, signups,
-    Error, PlumeRocket, CONFIG,
+    Error, PresenceRocket, CONFIG,
 };
 use rocket::{
     http::Status,
@@ -73,7 +73,7 @@ pub fn create(
     mail: &State<Arc<Mutex<Mailer>>>,
     form: Form<EmailSignupForm>,
     conn: DbConn,
-    rockets: PlumeRocket,
+    rockets: PresenceRocket,
     _enabled: signups::Email,
 ) -> Result<RespondOrRedirect, ErrorPage> {
     let registration_open = Instance::get_local()
@@ -154,7 +154,7 @@ pub fn create(
 }
 
 #[get("/email_signups/new")]
-pub fn created(conn: DbConn, rockets: PlumeRocket, _enabled: signups::Email) -> Ructe {
+pub fn created(conn: DbConn, rockets: PresenceRocket, _enabled: signups::Email) -> Ructe {
     render!(email_signups::create(&(&conn, &rockets).to_context()))
 }
 
@@ -162,7 +162,7 @@ pub fn created(conn: DbConn, rockets: PlumeRocket, _enabled: signups::Email) -> 
 pub fn show(
     token: String,
     conn: DbConn,
-    rockets: PlumeRocket,
+    rockets: PresenceRocket,
     _enabled: signups::Email,
 ) -> Result<Ructe, ErrorPage> {
     let signup = EmailSignup::find_by_token(&conn, token.into())?;
@@ -221,7 +221,7 @@ pub fn show(
 pub fn signup(
     form: Form<NewUserForm>,
     conn: DbConn,
-    rockets: PlumeRocket,
+    rockets: PresenceRocket,
     _enabled: signups::Email,
 ) -> Result<RespondOrRedirect, Status> {
     use RespondOrRedirect::{FlashRedirect, Response};

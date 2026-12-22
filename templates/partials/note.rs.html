@@ -1,0 +1,31 @@
+@use presence_models::blogs::Blog;
+@use presence_models::notes::Note;
+@use crate::template_utils::*;
+@use crate::routes::*;
+
+@(ctx: BaseContext, blog: Blog, note: Note)
+
+<article class="log-entry h-entry">
+    <header>
+        <time class="dt-published" datetime="@note.creation_date.format("%F %T")">
+            <a class="u-url" href="@uri!(notes::details(blog = &blog.fqn, id = note.id))">
+                @note.creation_date.format("%B %e, %Y")
+            </a>
+        </time>
+        @if ctx.2.clone().and_then(|u| u.is_author_in(ctx.0, &blog).ok()).unwrap_or(false) {
+            <div class="controls">
+                <a class="button" href="@uri!(notes::edit(blog = &blog.fqn, id = note.id))">@i18n!(ctx.1, "Edit")</a>
+            </div>
+        }
+    </header>
+    <p class="p-name e-content" dir="auto">@note.statement()</p>
+    <footer>
+        @if let Ok(Some(article)) = note.get_article(ctx.0) {
+            <a href="@uri!(posts::details(blog = &blog.fqn, slug = &article.slug, responding_to = _))">@article.title</a>
+        }
+        @if let Some(url) = note.url.as_ref() {
+            @if note.article_id.is_some() { ⋅ }
+            <a href="@url" rel="noopener noreferrer">@url</a>
+        }
+    </footer>
+</article>

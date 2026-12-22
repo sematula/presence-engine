@@ -1,5 +1,5 @@
 # plumeLogos
-Logos designed for Plume, a federated blogging platform similar to Medium. Licensed under CC0.
+Logos designed for Presence, a federated blogging platform similar to Medium. Licensed under CC0.
 
 # 1st place design - "Feather"
 Path | Filled | Silhouette

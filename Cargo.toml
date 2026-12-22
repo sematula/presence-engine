@@ -1,8 +1,8 @@
 [package]
 authors = ["Plume contributors"]
-name = "plume"
+name = "presence"
 version = "0.7.3-dev"
-repository = "https://github.com/Plume-org/Plume"
+repository = "https://github.com/sematula/presence"
 edition = "2018"
 
 [dependencies]
@@ -28,7 +28,7 @@ riker = "0.4.2"
 activitystreams = "=0.7.0-alpha.20"
 
 [[bin]]
-name = "plume"
+name = "presence"
 path = "src/main.rs"
 
 [dependencies.chrono]
@@ -48,14 +48,14 @@ default-features = false
 features = ["server"]
 version = "0.18"
 
-[dependencies.plume-api]
-path = "plume-api"
+[dependencies.presence-api]
+path = "presence-api"
 
-[dependencies.plume-common]
-path = "plume-common"
+[dependencies.presence-common]
+path = "presence-common"
 
-[dependencies.plume-models]
-path = "plume-models"
+[dependencies.presence-models]
+path = "presence-models"
 
 [build-dependencies]
 ructe = "0.15.0"
@@ -63,15 +63,14 @@ rsass = "0.26"
 
 [features]
 default = ["postgres", "s3"]
-postgres = ["plume-models/postgres", "diesel/postgres"]
-sqlite = ["plume-models/sqlite", "diesel/sqlite"]
+postgres = ["presence-models/postgres", "diesel/postgres"]
 debug-mailer = []
 test = []
-search-lindera = ["plume-models/search-lindera"]
-s3 = ["plume-models/s3"]
+search-lindera = ["presence-models/search-lindera"]
+s3 = ["presence-models/s3"]
 
 [workspace]
-members = ["plume-api", "plume-cli", "plume-models", "plume-common", "plume-front", "plume-macro"]
+members = ["presence-api", "presence-cli", "presence-models", "presence-common", "presence-front", "presence-macro"]
 
 # crates.io corrected conv 0.3.3 metadata in 2024 and dropped the phantom
 # `std` feature that chomp still requests. Restore it locally so the lockfile resolves.

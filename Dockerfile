@@ -21,9 +21,9 @@ WORKDIR /app
 
 COPY . .
 RUN cargo install wasm-pack
-RUN chmod a+x ./script/plume-front.sh && sleep 1 && ./script/plume-front.sh
+RUN chmod a+x ./script/presence-front.sh && sleep 1 && ./script/presence-front.sh
 RUN cargo install --path ./ --force --no-default-features --features postgres
-RUN cargo install --path plume-cli --force --no-default-features --features postgres
+RUN cargo install --path presence-cli --force --no-default-features --features postgres
 RUN cargo clean
 
 FROM debian:stable-slim
@@ -36,9 +36,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 WORKDIR /app
 
 COPY --from=builder /app /app
-COPY --from=builder /usr/local/cargo/bin/plm /bin/
-COPY --from=builder /usr/local/cargo/bin/plume /bin/
+COPY --from=builder /usr/local/cargo/bin/prs /bin/
+COPY --from=builder /usr/local/cargo/bin/presence /bin/
 
-CMD ["plume"]
+CMD ["presence"]
 
 EXPOSE 7878

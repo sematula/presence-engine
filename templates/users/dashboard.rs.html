@@ -1,10 +1,11 @@
-@use plume_models::blogs::Blog;
-@use plume_models::posts::Post;
+@use presence_models::blogs::Blog;
+@use presence_models::organizations::Organization;
+@use presence_models::posts::Post;
 @use crate::templates::{base, partials::post_card};
 @use crate::template_utils::*;
 @use crate::routes::*;
 
-@(ctx: BaseContext, blogs: Vec<Blog>, drafts: Vec<Post>)
+@(ctx: BaseContext, blogs: Vec<Blog>, organizations: Vec<Organization>, drafts: Vec<Post>)
 
 @:base(ctx, i18n!(ctx.1, "Your Dashboard"), {}, {}, {
     <h1>@i18n!(ctx.1, "Your Dashboard")</h1>
@@ -29,6 +30,19 @@
             }
         </div>
         <a class="button" href="@uri!(blogs::new)">@i18n!(ctx.1, "Start a new blog")</a>
+    </section>
+
+    <section>
+        <h2>@i18n!(ctx.1, "Your organizations")</h2>
+        @if organizations.is_empty() {
+            <p>@i18n!(ctx.1, "You don't belong to an organization yet.")</p>
+        }
+        <ul>
+            @for organization in organizations {
+                <li><a href="@uri!(organizations::details(name = &organization.fqn, page = _))">@organization.title</a></li>
+            }
+        </ul>
+        <a class="button" href="@uri!(organizations::new)">@i18n!(ctx.1, "Create an organization")</a>
     </section>
 
     @if !drafts.is_empty() {

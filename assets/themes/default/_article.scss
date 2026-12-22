@@ -363,7 +363,7 @@ main .article-meta {
   }
 }
 
-#plume-editor {
+#presence-editor {
   header {
     display: flex;
     flex-direction: row-reverse;
@@ -493,7 +493,7 @@ input:checked ~ .cw-container > .cw-text {
 
 // Small screens
 @media screen and (max-width: 600px) {
-  #plume-editor header {
+  #presence-editor header {
     flex-direction: column-reverse;
 
     button {

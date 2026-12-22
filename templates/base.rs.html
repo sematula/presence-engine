@@ -1,8 +1,8 @@
 @use std::path::PathBuf;
 @use rocket::form::Form;
 @use crate::routes::search::SearchQuery;
-@use plume_models::CONFIG;
-@use plume_models::instance::Instance;
+@use presence_models::CONFIG;
+@use presence_models::instance::Instance;
 @use std::path::Path;
 @use crate::template_utils::*;
 @use crate::routes::*;
@@ -13,11 +13,11 @@
 <html class="@ctx.2.clone().and_then(|u| u.preferred_theme).unwrap_or_else(|| CONFIG.default_theme.clone())">
     <head>
         <meta charset="utf-8" />
-        <title>@title ⋅ @i18n!(ctx.1, "Plume")</title>
+        <title>@title ⋅ @i18n!(ctx.1, "Presence")</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <link rel="stylesheet" href="@uri!(plume_static_files(file = Path::new("css").join(ctx.2.clone().and_then(|u| u.preferred_theme).unwrap_or_else(|| CONFIG.default_theme.clone())).join("theme.css"), build_id = CACHE_NAME))" />
+        <link rel="stylesheet" href="@uri!(presence_static_files(file = Path::new("css").join(ctx.2.clone().and_then(|u| u.preferred_theme).unwrap_or_else(|| CONFIG.default_theme.clone())).join("theme.css"), build_id = CACHE_NAME))" />
         <link rel="manifest" href="@uri!(instance::web_manifest)" />
-        <link rel="icon" type="image/png" href="@uri!(plume_static_files(file = CONFIG.logo.favicon.as_str(), build_id = CACHE_NAME))">
+        <link rel="icon" type="image/png" href="@uri!(presence_static_files(file = CONFIG.logo.favicon.as_str(), build_id = CACHE_NAME))">
         <meta content='#282c37' name='theme-color'/>
         @:head()
     </head>
@@ -29,8 +29,8 @@
             <div id="content" role="menu" aria-labelled-by="menu">
                 <nav>
                     <a href="@uri!(instance::index)" class="title">
-                        <img src="@uri!(plume_static_files(file = CONFIG.logo.main.as_str(), build_id = CACHE_NAME))">
-                        <p>@i18n!(ctx.1, "Plume")</p>
+                        <img src="@uri!(presence_static_files(file = CONFIG.logo.main.as_str(), build_id = CACHE_NAME))">
+                        <p>@i18n!(ctx.1, "Presence")</p>
                     </a>
                     <hr/>
                     @:header()
@@ -95,14 +95,14 @@
                 }
             </div>
             <div>
-                <h3>@concat!("Plume ", env!("CARGO_PKG_VERSION"))</h3>
-                <a href="https://docs.joinplu.me">@i18n!(ctx.1, "Documentation")</a>
-                <a href="https://github.com/Plume-org/Plume">@i18n!(ctx.1, "Source code")</a>
-                <a href="https://matrix.to/#/#plume-blog:matrix.org">@i18n!(ctx.1, "Matrix room")</a>
+                <h3>@concat!("Presence ", env!("CARGO_PKG_VERSION"))</h3>
+                <a href="https://github.com/sematula/presence">@i18n!(ctx.1, "Documentation")</a>
+                <a href="https://github.com/sematula/presence">@i18n!(ctx.1, "Source code")</a>
+                <a href="https://matrix.to/#/#presence:matrix.org">@i18n!(ctx.1, "Matrix room")</a>
             </div>
         </footer>
         <script type="module">
-          import init from '@uri!(plume_static_files(file = "plume_front.js", build_id = CACHE_NAME))';
+          import init from '@uri!(presence_static_files(file = "presence_front.js", build_id = CACHE_NAME))';
           (async () => await init())();
         </script>
     </body>

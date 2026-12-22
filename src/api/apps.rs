@@ -1,9 +1,9 @@
 use rocket::serde::json::Json;
 
 use crate::api::Api;
-use plume_api::apps::NewAppData;
-use plume_common::utils::random_hex;
-use plume_models::{apps::*, db_conn::DbConn};
+use presence_api::apps::NewAppData;
+use presence_common::utils::random_hex;
+use presence_models::{apps::*, db_conn::DbConn};
 
 #[post("/apps", data = "<data>")]
 pub fn create(conn: DbConn, data: Json<NewAppData>) -> Api<App> {

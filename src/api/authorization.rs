@@ -1,4 +1,4 @@
-use plume_models::{self, api_tokens::ApiToken};
+use presence_models::{self, api_tokens::ApiToken};
 use rocket::{
     http::Status,
     request::{FromRequest, Outcome, Request},
@@ -26,7 +26,7 @@ impl Action for Write {
 pub trait Scope {
     fn to_str() -> &'static str;
 }
-impl Scope for plume_models::posts::Post {
+impl Scope for presence_models::posts::Post {
     fn to_str() -> &'static str {
         "posts"
     }

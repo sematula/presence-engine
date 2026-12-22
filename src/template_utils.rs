@@ -1,4 +1,4 @@
-use plume_models::{db_conn::DbConn, notifications::*, users::User, Connection, PlumeRocket};
+use presence_models::{db_conn::DbConn, notifications::*, users::User, Connection, PresenceRocket};
 
 use crate::templates::Html;
 use gettext::Catalog;
@@ -8,7 +8,7 @@ use rocket::response::{self, content::RawHtml, Responder, Response};
 use std::collections::{btree_map::BTreeMap, hash_map::DefaultHasher};
 use std::hash::Hasher;
 
-pub use plume_common::utils::escape;
+pub use presence_common::utils::escape;
 
 pub static CACHE_NAME: &str = env!("CACHE_ID");
 
@@ -30,7 +30,7 @@ pub trait IntoContext {
     );
 }
 
-impl IntoContext for (&DbConn, &PlumeRocket) {
+impl IntoContext for (&DbConn, &PresenceRocket) {
     fn to_context(
         &self,
     ) -> (

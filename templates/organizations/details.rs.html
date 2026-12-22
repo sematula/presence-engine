@@ -1,0 +1,56 @@
+@use presence_models::organizations::{Organization, OrganizationDomain};
+@use presence_models::posts::Post;
+@use presence_models::users::User;
+@use crate::templates::{base, partials::post_card};
+@use crate::template_utils::*;
+@use crate::routes::*;
+
+@(ctx: BaseContext, org: Organization, members: Vec<User>, domains: Vec<OrganizationDomain>, posts: Vec<Post>, page: i32, n_pages: i32)
+
+@:base(ctx, org.title.clone(), {
+    <link href="@org.ap_url" rel="alternate" type="application/activity+json">
+    <link href="@org.ap_url" rel="canonical">
+}, {
+    <a href="@uri!(organizations::details(name = &org.fqn, page = _))" dir="auto">@org.title</a>
+}, {
+    <h1 dir="auto">@org.title</h1>
+    <p dir="auto">@Html(org.summary_html.clone())</p>
+    <p dir="auto">
+        @i18n!(ctx.1, "Members:")
+        @for (i, member) in members.iter().enumerate() {@if i >= 1 {, }
+            <a href="@uri!(user::details(name = &member.fqn))">@member.name()</a>
+        }
+    </p>
+    @if !domains.is_empty() {
+        <p dir="auto">
+            @i18n!(ctx.1, "Domains:")
+            @for (i, domain) in domains.iter().enumerate() {@if i >= 1 {, }
+                @domain.hostname
+            }
+        </p>
+    }
+    @if ctx.2.clone().and_then(|u| org.is_member(ctx.0, &u).ok()).unwrap_or(false) {
+        <form method="post" action="@uri!(organizations::add_domain(name = &org.fqn))">
+            @(Input::new("hostname", i18n!(ctx.1, "Domain"))
+                .html(ctx.1))
+            <input type="submit" value="@i18n!(ctx.1, "Attach domain")" />
+        </form>
+        <form method="post" action="@uri!(organizations::add_member(name = &org.fqn))">
+            @(Input::new("username", i18n!(ctx.1, "Member username"))
+                .html(ctx.1))
+            <input type="submit" value="@i18n!(ctx.1, "Add member")" />
+        </form>
+    }
+    <section>
+        <h2 dir="auto">@i18n!(ctx.1, "Articles")</h2>
+        @if posts.is_empty() {
+            <p dir="auto">@i18n!(ctx.1, "No posts to see here yet.")</p>
+        }
+        <div class="cards">
+            @for article in posts {
+                @:post_card(ctx, article)
+            }
+        </div>
+        @paginate(ctx.1, page, n_pages)
+    </section>
+})

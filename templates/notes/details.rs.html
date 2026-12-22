@@ -1,0 +1,27 @@
+@use presence_models::blogs::Blog;
+@use presence_models::notes::Note;
+@use crate::templates::{base, partials::note};
+@use crate::template_utils::*;
+@use crate::routes::*;
+
+@(ctx: BaseContext, blog: Blog, entry: Note)
+
+@:base(ctx, entry.statement(), {
+    <meta property="og:title" content="@entry.statement()"/>
+    <meta property="og:type" content="article"/>
+    <link rel="canonical" href="@entry.ap_url"/>
+    <link href="@entry.ap_url" rel="alternate" type="application/activity+json"/>
+}, {
+    <a href="@uri!(notes::list(blog = &blog.fqn, page = _))" dir="auto">@i18n!(ctx.1, "Log")</a>
+}, {
+    @:note(ctx, blog.clone(), entry.clone())
+    <p dir="auto">
+        <a href="@uri!(notes::list(blog = &blog.fqn, page = _))">@i18n!(ctx.1, "Back to the log")</a>
+        @if ctx.2.clone().and_then(|u| u.is_author_in(ctx.0, &blog).ok()).unwrap_or(false) {
+            ⋅
+            <form class="inline" method="post" action="@uri!(notes::delete(blog = &blog.fqn, id = entry.id))">
+                <input class="button destructive" onclick="return confirm('@i18n!(ctx.1, "Are you sure?")')" type="submit" value="@i18n!(ctx.1, "Delete")">
+            </form>
+        }
+    </p>
+})

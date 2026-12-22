@@ -4,7 +4,7 @@ use atom_syndication::{
     ContentBuilder, Entry, EntryBuilder, Feed, FeedBuilder, LinkBuilder, Person, PersonBuilder,
 };
 use chrono::{naive::NaiveDateTime, DateTime, Utc};
-use plume_models::{posts::Post, Connection, CONFIG, ITEMS_PER_PAGE};
+use presence_models::{posts::Post, Connection, CONFIG, ITEMS_PER_PAGE};
 use rocket::{
     form::{FromFormField, Result as FormResult, ValueField},
     fs::NamedFile,
@@ -12,6 +12,22 @@ use rocket::{
     request::{FromRequest, Outcome, Request},
     response::{self, Flash, Redirect, Responder, Response},
 };
+
+pub struct HostName(pub String);
+
+#[rocket::async_trait]
+impl<'r> FromRequest<'r> for HostName {
+    type Error = ();
+
+    async fn from_request(request: &'r Request<'_>) -> Outcome<Self, Self::Error> {
+        let host = request
+            .host()
+            .map(|h| h.to_string())
+            .or_else(|| request.headers().get_one("Host").map(str::to_string))
+            .unwrap_or_default();
+        Outcome::Success(HostName(host))
+    }
+}
 use std::{
     collections::hash_map::DefaultHasher,
     hash::Hasher,
@@ -187,8 +203,9 @@ pub mod email_signups;
 pub mod errors;
 pub mod instance;
 pub mod likes;
-pub mod log_entries;
 pub mod medias;
+pub mod notes;
+pub mod organizations;
 pub mod notifications;
 pub mod posts;
 pub mod reshares;
@@ -258,11 +275,11 @@ pub async fn theme_files(file: PathBuf, _build_id: &str) -> Option<ThemeFile> {
 
 #[allow(unused_variables)]
 #[get("/static/cached/<build_id>/<file..>", rank = 2)]
-pub async fn plume_static_files(file: PathBuf, build_id: &str) -> Option<CachedFile> {
+pub async fn presence_static_files(file: PathBuf, build_id: &str) -> Option<CachedFile> {
     static_files(file).await
 }
 #[get("/static/media/<file..>")]
-pub async fn plume_media_files(file: PathBuf) -> Option<CachedFile> {
+pub async fn presence_media_files(file: PathBuf) -> Option<CachedFile> {
     if CONFIG.s3.is_some() {
         #[cfg(not(feature="s3"))]
         unreachable!();

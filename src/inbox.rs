@@ -1,9 +1,9 @@
-use plume_common::activity_pub::{
+use presence_common::activity_pub::{
     inbox::FromId,
     request::Digest,
     sign::{verify_http_headers, Signable},
 };
-use plume_models::{
+use presence_models::{
     db_conn::DbConn, headers::Headers, inbox::inbox, instance::Instance, users::User, Error, CONFIG,
 };
 use rocket::{

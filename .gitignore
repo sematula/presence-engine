@@ -9,9 +9,6 @@ Rocket.toml
 !.gitkeep
 static
 docker-compose.yml
-*.db
-*.sqlite
-*.sqlite3
 *.swp
 tags.*
 !tags.rs
@@ -20,7 +17,6 @@ search_index
 __pycache__
 .vscode/
 *-journal
-.direnv/
 *.rock
-plume.env
+presence.env
 rocket-secret.txt

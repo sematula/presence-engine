@@ -1,0 +1,27 @@
+@use validator::ValidationErrors;
+@use crate::templates::base;
+@use crate::template_utils::*;
+@use crate::routes::organizations::NewOrganizationForm;
+@use crate::routes::*;
+
+@(ctx: BaseContext, form: &NewOrganizationForm, errors: ValidationErrors)
+
+@:base(ctx, i18n!(ctx.1, "New organization"), {}, {}, {
+    <h1 dir="auto">@i18n!(ctx.1, "New organization")</h1>
+    <form method="post" action="@uri!(organizations::create)">
+        @(Input::new("actor_id", i18n!(ctx.1, "Name"))
+            .default(&form.actor_id)
+            .error(&errors)
+            .html(ctx.1))
+        @(Input::new("title", i18n!(ctx.1, "Title"))
+            .default(&form.title)
+            .error(&errors)
+            .html(ctx.1))
+        @(Input::new("summary", i18n!(ctx.1, "Summary"))
+            .default(&form.summary)
+            .error(&errors)
+            .optional()
+            .html(ctx.1))
+        <input type="submit" value="@i18n!(ctx.1, "Create")" />
+    </form>
+})

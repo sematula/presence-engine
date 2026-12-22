@@ -1,4 +1,4 @@
-@use plume_models::{instance::Instance, users::User};
+@use presence_models::{instance::Instance, users::User};
 @use crate::templates::base;
 @use crate::template_utils::*;
 @use crate::routes::*;
@@ -10,7 +10,7 @@
     <section>
     @Html(instance.short_description_html)
 
-    <p>@i18n!(ctx.1, "Runs Plume {0}"; env!("CARGO_PKG_VERSION"))</p>
+    <p>@i18n!(ctx.1, "Runs Presence {0}"; env!("CARGO_PKG_VERSION"))</p>
     </section>
     <div class="banner">
         <section class="stats">

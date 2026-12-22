@@ -6,7 +6,7 @@ pub use self::mailer::*;
 
 #[cfg(feature = "debug-mailer")]
 mod mailer {
-    use plume_models::smtp::{SendableEmail, Transport};
+    use presence_models::smtp::{SendableEmail, Transport};
     use std::io::Read;
 
     pub struct DebugTransport;
@@ -46,12 +46,12 @@ mod mailer {
 
 #[cfg(not(feature = "debug-mailer"))]
 mod mailer {
-    use plume_models::smtp::{
+    use presence_models::smtp::{
         authentication::{Credentials, Mechanism},
         extension::ClientId,
         ConnectionReuseParameters, SmtpClient, SmtpTransport,
     };
-    use plume_models::{SmtpNewWithAddr, CONFIG};
+    use presence_models::{SmtpNewWithAddr, CONFIG};
 
     pub type Mailer = Option<SmtpTransport>;
 

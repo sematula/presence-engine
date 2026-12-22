@@ -3,14 +3,14 @@
 use crate::routes::Page;
 use crate::template_utils::IntoContext;
 use crate::{routes::errors::ErrorPage, template_utils::Ructe};
-use plume_models::{db_conn::DbConn, timeline::*, PlumeRocket};
+use presence_models::{db_conn::DbConn, timeline::*, PresenceRocket};
 use rocket::response::Redirect;
 
 #[get("/timeline/<id>?<page>")]
 pub fn details(
     id: i32,
     conn: DbConn,
-    rockets: PlumeRocket,
+    rockets: PresenceRocket,
     page: Option<Page>,
 ) -> Result<Ructe, ErrorPage> {
     let page = page.unwrap_or_default();

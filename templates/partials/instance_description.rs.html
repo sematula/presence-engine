@@ -1,4 +1,4 @@
-@use plume_models::instance::Instance;
+@use presence_models::instance::Instance;
 @use crate::template_utils::*;
 @use crate::routes::*;
 
@@ -6,11 +6,11 @@
 
 <section class="split" dir="auto">
     <div class="presentation card">
-        <h2>@i18n!(ctx.1, "What is Plume?")</h2>
+        <h2>@i18n!(ctx.1, "What is Presence?")</h2>
         <main>
-            <p>@i18n!(ctx.1, "Plume is a decentralized blogging engine.")</p>
+            <p>@i18n!(ctx.1, "Presence is a publishing application.")</p>
             <p>@i18n!(ctx.1, "Authors can manage multiple blogs, each as its own website.")</p>
-            <p>@i18n!(ctx.1, "Articles are also visible on other Plume instances, and you can interact with them directly from other platforms like Mastodon.")</p>
+            <p>@i18n!(ctx.1, "Articles are also visible on other Presence instances, and you can interact with them directly from other platforms like Mastodon.")</p>
         </main>
         <a href="@uri!(user::new)">@i18n!(ctx.1, "Create your account")</a>
     </div>

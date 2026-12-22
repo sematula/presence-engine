@@ -1,12 +1,12 @@
 use rocket::response::{Flash, Redirect};
-use plume_models::i18n::I18n;
+use presence_models::i18n::I18n;
 
 use crate::routes::errors::ErrorPage;
 use crate::utils::requires_login;
-use plume_common::activity_pub::broadcast;
-use plume_models::{
+use presence_common::activity_pub::broadcast;
+use presence_models::{
     blogs::Blog, db_conn::DbConn, inbox::inbox, posts::Post, reshares::*, timeline::*, users::User,
-    Error, PlumeRocket, CONFIG,
+    Error, PresenceRocket, CONFIG,
 };
 
 #[post("/~/<blog>/<slug>/reshare")]
@@ -15,7 +15,7 @@ pub fn create(
     slug: String,
     user: User,
     conn: DbConn,
-    rockets: PlumeRocket,
+    rockets: PresenceRocket,
 ) -> Result<Redirect, ErrorPage> {
     let b = Blog::find_by_fqn(&conn, &blog)?;
     let post = Post::find_by_slug(&conn, &slug, b.id)?;

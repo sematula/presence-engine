@@ -4,31 +4,46 @@ use rocket::{
     response::{status, Flash, Redirect},
     serde::json::Json,
 };
-use plume_models::i18n::I18n;
+use presence_models::i18n::I18n;
 use scheduled_thread_pool::ScheduledThreadPool;
 use std::str::FromStr;
 use validator::{Validate, ValidationErrors};
 
 use crate::inbox;
-use crate::routes::{errors::ErrorPage, Page, RespondOrRedirect};
+use crate::routes::{errors::ErrorPage, HostName, Page, RespondOrRedirect};
 use crate::template_utils::{IntoContext, Ructe};
-use plume_common::activity_pub::{broadcast, inbox::FromId};
-use plume_models::{
+use presence_common::activity_pub::{broadcast, inbox::FromId};
+use presence_models::{
     admin::*,
     blocklisted_emails::*,
     comments::Comment,
     db_conn::DbConn,
     headers::Headers,
     instance::*,
+    organizations::org_for_host,
     posts::Post,
     safe_string::SafeString,
     timeline::Timeline,
     users::{Role, User},
-    Connection, Error, PlumeRocket, CONFIG,
+    Connection, Error, PresenceRocket, CONFIG,
 };
 
 #[get("/")]
-pub fn index(conn: DbConn, rockets: PlumeRocket) -> Result<Ructe, ErrorPage> {
+pub fn index(host: HostName, conn: DbConn, rockets: PresenceRocket) -> Result<Ructe, ErrorPage> {
+    if let Some(org) = org_for_host(&conn, &host.0) {
+        let page = Page::from(1);
+        let posts = Post::page_for_organization(&conn, org.id, page.limits())?;
+        let total_posts = Post::count_for_organization(&conn, org.id)?;
+        return Ok(render!(organizations::details(
+            &(&conn, &rockets).to_context(),
+            org.clone(),
+            org.list_members(&conn)?,
+            org.list_domains(&conn)?,
+            posts,
+            page.0,
+            Page::total(total_posts as i32)
+        )));
+    }
     let all_tl = Timeline::list_all_for_user(&conn, rockets.user.clone().map(|u| u.id))?;
     if all_tl.is_empty() {
         Err(Error::NotFound.into())
@@ -52,7 +67,7 @@ pub fn index(conn: DbConn, rockets: PlumeRocket) -> Result<Ructe, ErrorPage> {
 }
 
 #[get("/admin")]
-pub fn admin(_admin: InclusiveAdmin, conn: DbConn, rockets: PlumeRocket) -> Result<Ructe, ErrorPage> {
+pub fn admin(_admin: InclusiveAdmin, conn: DbConn, rockets: PresenceRocket) -> Result<Ructe, ErrorPage> {
     let local_inst = Instance::get_local()?;
     Ok(render!(instance::admin(
         &(&conn, &rockets).to_context(),
@@ -69,7 +84,7 @@ pub fn admin(_admin: InclusiveAdmin, conn: DbConn, rockets: PlumeRocket) -> Resu
 }
 
 #[get("/admin", rank = 2)]
-pub fn admin_mod(_mod: Moderator, conn: DbConn, rockets: PlumeRocket) -> Ructe {
+pub fn admin_mod(_mod: Moderator, conn: DbConn, rockets: PresenceRocket) -> Ructe {
     render!(instance::admin_mod(&(&conn, &rockets).to_context()))
 }
 
@@ -89,7 +104,7 @@ pub fn update_settings(
     _admin: Admin,
     form: Form<InstanceSettingsForm>,
     conn: DbConn,
-    rockets: PlumeRocket,
+    rockets: PresenceRocket,
 ) -> RespondOrRedirect {
     if let Err(e) = form.validate() {
         let local_inst =
@@ -127,7 +142,7 @@ pub fn admin_instances(
     _mod: Moderator,
     page: Option<Page>,
     conn: DbConn,
-    rockets: PlumeRocket,
+    rockets: PresenceRocket,
 ) -> Result<Ructe, ErrorPage> {
     let page = page.unwrap_or_default();
     let instances = Instance::page(&conn, page.limits())?;
@@ -166,7 +181,7 @@ pub fn admin_users(
     _mod: Moderator,
     page: Option<Page>,
     conn: DbConn,
-    rockets: PlumeRocket,
+    rockets: PresenceRocket,
 ) -> Result<Ructe, ErrorPage> {
     let page = page.unwrap_or_default();
     Ok(render!(instance::users(
@@ -183,7 +198,7 @@ pub fn admin_search_users(
     user: String,
     page: Option<Page>,
     conn: DbConn,
-    rockets: PlumeRocket,
+    rockets: PresenceRocket,
 ) -> Result<Ructe, ErrorPage> {
     let page = page.unwrap_or_default();
     let users = if user.is_empty() {
@@ -230,7 +245,7 @@ pub fn delete_email_blocklist(
     _mod: Moderator,
     form: Form<BlocklistEmailDeletion>,
     conn: DbConn,
-    rockets: PlumeRocket,
+    rockets: PresenceRocket,
 ) -> Result<Flash<Redirect>, ErrorPage> {
     BlocklistedEmail::delete_entries(&conn, form.ids.clone())?;
     Ok(Flash::success(
@@ -244,7 +259,7 @@ pub fn add_email_blocklist(
     _mod: Moderator,
     form: Form<NewBlocklistedEmail>,
     conn: DbConn,
-    rockets: PlumeRocket,
+    rockets: PresenceRocket,
 ) -> Result<Flash<Redirect>, ErrorPage> {
     let result = BlocklistedEmail::insert(&conn, form.into_inner());
 
@@ -265,7 +280,7 @@ pub fn admin_email_blocklist(
     _mod: Moderator,
     page: Option<Page>,
     conn: DbConn,
-    rockets: PlumeRocket,
+    rockets: PresenceRocket,
 ) -> Result<Ructe, ErrorPage> {
     let page = page.unwrap_or_default();
     Ok(render!(instance::emailblocklist(
@@ -356,7 +371,7 @@ pub fn edit_users(
     moderator: Moderator,
     form: Form<MultiAction<UserActions>>,
     conn: DbConn,
-    rockets: PlumeRocket,
+    rockets: PresenceRocket,
 ) -> Result<Flash<Redirect>, ErrorPage> {
     // you can't change your own rights
     if form.ids.contains(&moderator.0.id) {
@@ -510,7 +525,7 @@ pub fn nodeinfo(conn: DbConn, version: String) -> Result<Json<serde_json::Value>
 }
 
 #[get("/about")]
-pub fn about(conn: DbConn, rockets: PlumeRocket) -> Result<Ructe, ErrorPage> {
+pub fn about(conn: DbConn, rockets: PresenceRocket) -> Result<Ructe, ErrorPage> {
     Ok(render!(instance::about(
         &(&conn, &rockets).to_context(),
         Instance::get_local()?,
@@ -522,7 +537,7 @@ pub fn about(conn: DbConn, rockets: PlumeRocket) -> Result<Ructe, ErrorPage> {
 }
 
 #[get("/privacy")]
-pub fn privacy(conn: DbConn, rockets: PlumeRocket) -> Ructe {
+pub fn privacy(conn: DbConn, rockets: PresenceRocket) -> Ructe {
     render!(instance::privacy(&(&conn, &rockets).to_context()))
 }
 

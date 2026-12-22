@@ -9,7 +9,7 @@ use rocket::{
     form::Form,
     response::{status, Flash, Redirect},
 };
-use plume_models::i18n::I18n;
+use presence_models::i18n::I18n;
 use std::{borrow::Cow, collections::HashMap};
 use validator::{Validate, ValidationError, ValidationErrors};
 
@@ -19,9 +19,9 @@ use crate::routes::{
 };
 use crate::template_utils::{IntoContext, Ructe};
 use crate::utils::requires_login;
-use plume_common::activity_pub::{broadcast, ActivityStream, ApRequest, CustomPerson};
-use plume_common::utils::md_to_html;
-use plume_models::{
+use presence_common::activity_pub::{broadcast, ActivityStream, ApRequest, CustomPerson};
+use presence_common::utils::md_to_html;
+use presence_models::{
     blogs::Blog,
     db_conn::DbConn,
     follows,
@@ -34,7 +34,7 @@ use plume_models::{
     safe_string::SafeString,
     signups::{self, Strategy as SignupStrategy},
     users::*,
-    Error, PlumeRocket, CONFIG,
+    Error, PresenceRocket, CONFIG,
 };
 
 #[get("/me")]
@@ -46,7 +46,7 @@ pub fn me(user: Option<User>) -> RespondOrRedirect {
 }
 
 #[get("/@/<name>", rank = 2)]
-pub fn details(name: String, rockets: PlumeRocket, conn: DbConn) -> Result<Ructe, ErrorPage> {
+pub fn details(name: String, rockets: PresenceRocket, conn: DbConn) -> Result<Ructe, ErrorPage> {
     let user = User::find_by_fqn(&conn, &name)?;
     let recents = Post::get_recents_for_author(&conn, &user, 6)?;
     let reshares = Reshare::get_recents_for_author(&conn, &user, 6)?;
@@ -75,11 +75,13 @@ pub fn details(name: String, rockets: PlumeRocket, conn: DbConn) -> Result<Ructe
 }
 
 #[get("/dashboard")]
-pub fn dashboard(user: User, conn: DbConn, rockets: PlumeRocket) -> Result<Ructe, ErrorPage> {
+pub fn dashboard(user: User, conn: DbConn, rockets: PresenceRocket) -> Result<Ructe, ErrorPage> {
     let blogs = Blog::find_for_author(&conn, &user)?;
+    let organizations = presence_models::organizations::Organization::find_for_member(&conn, &user)?;
     Ok(render!(users::dashboard(
         &(&conn, &rockets).to_context(),
         blogs,
+        organizations,
         Post::drafts_by_author(&conn, &user)?
     )))
 }
@@ -100,7 +102,7 @@ pub fn follow(
     name: String,
     user: User,
     conn: DbConn,
-    rockets: PlumeRocket,
+    rockets: PresenceRocket,
 ) -> Result<Flash<Redirect>, ErrorPage> {
     let target = User::find_by_fqn(&conn, &name)?;
     let message = if let Ok(follow) = follows::Follow::find(&conn, user.id, target.id) {
@@ -142,7 +144,7 @@ pub fn follow(
 #[post("/@/<name>/follow", data = "<remote_form>", rank = 2)]
 pub fn follow_not_connected(
     conn: DbConn,
-    rockets: PlumeRocket,
+    rockets: PresenceRocket,
     name: String,
     remote_form: Option<Form<RemoteForm>>,
     i18n: I18n,
@@ -154,7 +156,7 @@ pub fn follow_not_connected(
             .and_then(|uri| {
                 Some(uri.replace(
                     "{uri}",
-                    &plume_common::utils::percent_encode(&target.acct_authority(&conn).ok()?),
+                    &presence_common::utils::percent_encode(&target.acct_authority(&conn).ok()?),
                 ))
             })
         {
@@ -216,7 +218,7 @@ pub fn followers(
     name: String,
     page: Option<Page>,
     conn: DbConn,
-    rockets: PlumeRocket,
+    rockets: PresenceRocket,
 ) -> Result<Ructe, ErrorPage> {
     let page = page.unwrap_or_default();
     let user = User::find_by_fqn(&conn, &name)?;
@@ -243,7 +245,7 @@ pub fn followed(
     name: String,
     page: Option<Page>,
     conn: DbConn,
-    rockets: PlumeRocket,
+    rockets: PresenceRocket,
 ) -> Result<Ructe, ErrorPage> {
     let page = page.unwrap_or_default();
     let user = User::find_by_fqn(&conn, &name)?;
@@ -276,7 +278,7 @@ pub fn activity_details(
 }
 
 #[get("/users/new")]
-pub fn new(conn: DbConn, rockets: PlumeRocket) -> Result<Ructe, ErrorPage> {
+pub fn new(conn: DbConn, rockets: PresenceRocket) -> Result<Ructe, ErrorPage> {
     use SignupStrategy::*;
 
     let rendered = match CONFIG.signup {
@@ -301,7 +303,7 @@ pub fn edit(
     name: String,
     user: User,
     conn: DbConn,
-    rockets: PlumeRocket,
+    rockets: PresenceRocket,
 ) -> Result<Ructe, ErrorPage> {
     if user.username == name && !name.contains('@') {
         Ok(render!(users::edit(
@@ -380,7 +382,7 @@ pub fn delete(
     user: User,
     cookies: &CookieJar<'_>,
     conn: DbConn,
-    rockets: PlumeRocket,
+    rockets: PresenceRocket,
 ) -> Result<Flash<Redirect>, ErrorPage> {
     let account = User::find_by_fqn(&conn, &name)?;
     if user.id == account.id {
@@ -479,7 +481,7 @@ fn to_validation(x: Error) -> ValidationErrors {
 pub fn create(
     form: Form<NewUserForm>,
     conn: DbConn,
-    rockets: PlumeRocket,
+    rockets: PresenceRocket,
     _enabled: signups::Password,
 ) -> Result<Flash<Redirect>, Ructe> {
     if !Instance::get_local()

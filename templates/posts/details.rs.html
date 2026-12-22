@@ -1,9 +1,9 @@
 @use std::path::PathBuf;
-@use plume_models::blogs::Blog;
-@use plume_models::comments::{Comment, CommentTree};
-@use plume_models::posts::Post;
-@use plume_models::tags::Tag;
-@use plume_models::users::User;
+@use presence_models::blogs::Blog;
+@use presence_models::comments::{Comment, CommentTree};
+@use presence_models::posts::Post;
+@use presence_models::tags::Tag;
+@use presence_models::users::User;
 @use std::path::Path;
 @use validator::ValidationErrors;
 @use crate::templates::{base, partials::comment};
@@ -25,7 +25,7 @@
 
     @if !ctx.2.clone().map(|u| u.hide_custom_css).unwrap_or(false) {
         @if let Some(ref theme) = blog.theme {
-            <link rel="stylesheet" href="@uri!(plume_static_files(file = Path::new("css").join(theme).join("theme.css"), build_id = CACHE_NAME))">
+            <link rel="stylesheet" href="@uri!(presence_static_files(file = Path::new("css").join(theme).join("theme.css"), build_id = CACHE_NAME))">
         }
     }
 }, {
@@ -152,11 +152,11 @@
                         .optional()
                         .html(ctx.1))
 
-                    <label for="plume-editor">@i18n!(ctx.1, "Your comment")</label>
+                    <label for="presence-editor">@i18n!(ctx.1, "Your comment")</label>
                     @if let Some(ref prev) = previous_comment {
                         <input type="hidden" name="responding_to" value="@prev.id"/>
                     }
-                    <textarea id="plume-editor" name="content" dir="auto" required>@comment_form.content</textarea>
+                    <textarea id="presence-editor" name="content" dir="auto" required>@comment_form.content</textarea>
                     <input type="submit" value="@i18n!(ctx.1, "Submit comment")" />
                 </form>
             }

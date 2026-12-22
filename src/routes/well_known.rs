@@ -1,7 +1,7 @@
 use rocket::http::ContentType;
 use ::webfinger::{Prefix, Resolver, ResolverError, Webfinger};
 
-use plume_models::{ap_url, blogs::Blog, db_conn::DbConn, users::User, CONFIG};
+use presence_models::{ap_url, blogs::Blog, db_conn::DbConn, users::User, CONFIG};
 
 #[get("/.well-known/nodeinfo")]
 pub fn nodeinfo() -> (ContentType, String) {

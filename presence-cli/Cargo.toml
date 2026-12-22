@@ -1,0 +1,26 @@
+[package]
+name = "presence-cli"
+version = "0.7.2"
+authors = ["Plume contributors"]
+edition = "2018"
+
+[[bin]]
+name = "prs"
+path = "src/main.rs"
+
+[dependencies]
+clap = "2.33"
+dotenv = "0.15"
+rpassword = "6.0.1"
+
+[dependencies.diesel]
+features = ["r2d2", "chrono"]
+version = "1.4.5"
+
+[dependencies.presence-models]
+path = "../presence-models"
+
+[features]
+postgres = ["presence-models/postgres", "diesel/postgres"]
+search-lindera = ["presence-models/search-lindera"]
+s3 = ["presence-models/s3"]
