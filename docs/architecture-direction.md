@@ -96,9 +96,17 @@ The remaining build-time pull of this kind is Plume's `pulldown-cmark` fork at `
 
 ## 4. Persistence and scalability
 
-Design with horizontal scalability in mind. YugabyteDB is a candidate for eventual distributed persistence, given the natural partitioning boundaries of actors, objects, collections and activity delivery. It is not an immediate requirement, and database migration should not precede proof of the generalized data model and protocol functionality.
+YugabyteDB YSQL is Presence Engine's current authoritative store. See [ADR 0005](adr/0005-yugabyte-ysql-is-the-authoritative-store.md). Local Compose runs a single-node YSQL universe and database `presence`. Multi-node topology, replication factor, tablespaces, and backup tooling are later infrastructure work. The public protocol stays independent of database topology, partitioning, and replication.
 
-The public protocol stays independent of database topology, partitioning and replication. External applications must not require direct access to Presence Engine's database.
+Consuming programs, including fedblog, ride that store through ActivityPub. They keep their own stores. fedblog stores ingested articles and notes as XML in its own BaseX. Readers of a consuming program query that program's store. External applications must not require direct access to Presence Engine's database. A later shared Yugabyte cluster is an operations choice. Presence still connects only to its own database.
+
+Presence ActivityPub reads of actors, outboxes, articles, and notes come from the authoritative YSQL store. Tantivy `search_index` is already a local Presence search copy. A later Presence BaseX, if added, would be a separate Presence-owned copy rebuilt from YSQL. It would stay distinct from any consuming program's BaseX. Copies must be reconstructible from authoritative records. The mechanism that later updates those copies stays undecided. Yugabyte facts for XML, partitioning, change propagation, and topology live in [`docs/research/`](research/).
+
+Current tables remain the inherited Plume relational schema, including `content` for articles and notes. Leave those tables unpartitioned. Yugabyte already splits table data into tablets as tables grow. Candidate partition dimensions, named only: Instance, then the owning Person, Blog, or Application. An Organization stays an attachment on content.
+
+XML envelopes are provisional future direction: relational columns for identity, ownership, uniqueness, versioning, lifecycle, placement, and indexing, with XML as the substantive record where that fits. Existing Plume rows stay unconverted until a later migration decision. Storage and wire representation stay distinct, as in [section 5](#storage-and-representation).
+
+Cheap-early constraints for later schema work: keep YSQL and database `presence`; leave tables unpartitioned; keep current identity keys; leave Plume rows unconverted in this increment; leave change-data-capture, Presence BaseX, API keys, and consumer database access for later decisions.
 
 ## 5. Federation and authorization
 
@@ -118,7 +126,9 @@ ActivityPub is the basis for federation. Additional security policies and conven
 
 ### Storage and representation
 
-How content is stored and how it is represented on the wire are distinct. An actor may keep a rich internal document, including XML, while inbox and outbox exchange a representation suited to the consumer. The default federated representation is HTML in standard ActivityStreams `content`, which ordinary Fediverse servers can read. A later Presence Engine profile may offer a raw or XML representation when two parties that understand the stored document need the full object. That extension is mid-term. Near-term federation uses existing ActivityPub and ActivityStreams concepts.
+How content is stored and how it is represented on the wire are distinct. An actor may keep a rich internal document, including XML, while inbox and outbox exchange a representation suited to the consumer. The default federated representation is HTML in standard ActivityStreams `content`, which ordinary Fediverse servers can read. A later Presence Engine profile may offer a raw or XML representation when two parties that understand the stored document need the full object. That extension is mid-term. Near-term federation uses existing ActivityPub and ActivityStreams concepts. Federation authentication stays HTTP Signature and actor identity.
+
+A consuming program writes back through ActivityPub to the Presence inbox. Presence updates its authoritative store, then delivers Create, Update, or Delete to authorized followers. Each consuming program refreshes its own store from that delivery.
 
 ## 6. Reference consumer application: seanmatula.com
 
@@ -194,5 +204,6 @@ Presence Engine provides the social and informational fabric; independent applic
 - Validate assumptions against the Plume codebase and primary specifications.
 - Make architectural decisions incrementally, recording significant decisions and their rationale.
 - Preserve the independence of Presence Engine and its consuming applications.
+- Keep Yugabyte YSQL as the authoritative store. Leave XML conversion, SQL partitioning, Presence BaseX, and change-data-capture until a later decision asks for them.
 
 The near-term objective is a useful, demonstrable foundation on which the broader architecture can evolve. Avoid prematurely implementing all anticipated Holarchy functionality.
