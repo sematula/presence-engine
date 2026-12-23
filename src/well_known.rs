@@ -1,29 +1,23 @@
-use rocket::http::ContentType;
 use ::webfinger::{Prefix, Resolver, ResolverError, Webfinger};
 
 use presence_models::{ap_url, blogs::Blog, db_conn::DbConn, users::User, CONFIG};
 
-#[get("/.well-known/nodeinfo")]
-pub fn nodeinfo() -> (ContentType, String) {
-    (
-        ContentType::new("application", "jrd+json"),
-        json!({
-            "links": [
-                {
-                    "rel": "http://nodeinfo.diaspora.software/ns/schema/2.0",
-                    "href": ap_url(&format!("{domain}/nodeinfo/2.0", domain = CONFIG.base_url.as_str()))
-                },
-                {
-                    "rel": "http://nodeinfo.diaspora.software/ns/schema/2.1",
-                    "href": ap_url(&format!("{domain}/nodeinfo/2.1", domain = CONFIG.base_url.as_str()))
-                }
-            ]
-        })
-        .to_string(),
-    )
+pub fn nodeinfo_links() -> String {
+    json!({
+        "links": [
+            {
+                "rel": "http://nodeinfo.diaspora.software/ns/schema/2.0",
+                "href": ap_url(&format!("{domain}/nodeinfo/2.0", domain = CONFIG.base_url.as_str()))
+            },
+            {
+                "rel": "http://nodeinfo.diaspora.software/ns/schema/2.1",
+                "href": ap_url(&format!("{domain}/nodeinfo/2.1", domain = CONFIG.base_url.as_str()))
+            }
+        ]
+    })
+    .to_string()
 }
 
-#[get("/.well-known/host-meta")]
 pub fn host_meta() -> String {
     format!(
         r#"
@@ -69,12 +63,4 @@ pub fn webfinger_body(resource: String, conn: DbConn) -> Result<String, &'static
             ResolverError::NotFound => "Requested resource was not found",
             ResolverError::WrongDomain => "This is not the instance of the requested resource",
         })
-}
-
-#[get("/.well-known/webfinger?<resource>")]
-pub fn webfinger(resource: String, conn: DbConn) -> (ContentType, String) {
-    match webfinger_body(resource, conn) {
-        Ok(wf) => (ContentType::new("application", "jrd+json"), wf),
-        Err(err) => (ContentType::new("text", "plain"), String::from(err)),
-    }
 }

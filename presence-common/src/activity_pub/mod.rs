@@ -12,11 +12,6 @@ use activitystreams_ext::{Ext1, Ext2, UnparsedExtension};
 use array_tool::vec::Uniq;
 use futures::future::join_all;
 use reqwest::{header::HeaderValue, ClientBuilder, RequestBuilder, Url};
-use rocket::{
-    http::Status,
-    request::{FromRequest, Outcome, Request},
-    response::{self, Responder},
-};
 use tokio::{
     runtime,
     time::{sleep, Duration},
@@ -76,54 +71,14 @@ impl<T> ActivityStream<T> {
     }
 }
 
-impl<'r, 'o: 'r, O: serde::Serialize> Responder<'r, 'o> for ActivityStream<O> {
-    fn respond_to(self, request: &'r Request<'_>) -> response::Result<'o> {
-        let mut json = serde_json::to_value(&self.0).map_err(|_| Status::InternalServerError)?;
-        json["@context"] = context();
-        serde_json::to_string(&json)
-            .map_err(|_| Status::InternalServerError)?
-            .respond_to(request)
-            .map(|mut r| {
-                r.set_raw_header("Content-Type", "application/activity+json");
-                r
-            })
-    }
-}
-
-#[derive(Clone)]
-pub struct ApRequest;
-
-#[rocket::async_trait]
-impl<'r> FromRequest<'r> for ApRequest {
-    type Error = ();
-
-    async fn from_request(request: &'r Request<'_>) -> Outcome<Self, Self::Error> {
-        request
-            .headers()
-            .get_one("Accept")
-            .map(|header| {
-                header
-                    .split(',')
-                    .map(|ct| match ct.trim() {
-                        "application/ld+json; profile=\"https://www.w3.org/ns/activitystreams\""
-                        | "application/ld+json;profile=\"https://www.w3.org/ns/activitystreams\""
-                        | "application/activity+json"
-                        | "application/ld+json" => Outcome::Success(ApRequest),
-                        "text/html" => Outcome::Forward(Status::NotAcceptable),
-                        _ => Outcome::Forward(Status::NotAcceptable),
-                    })
-                    .fold(Outcome::Forward(Status::NotAcceptable), |out, ct| {
-                        if out.is_success() {
-                            out
-                        } else if matches!(ct, Outcome::Success(_)) {
-                            ct
-                        } else {
-                            out
-                        }
-                    })
-            })
-            .unwrap_or(Outcome::Forward(Status::NotAcceptable))
-    }
+pub fn wants_activitypub(accept: Option<&str>) -> bool {
+    let Some(accept) = accept else {
+        return true;
+    };
+    accept.split(',').any(|part| {
+        let media = part.trim();
+        media == "*/*" || ap_accept_header().iter().any(|candidate| media == *candidate)
+    })
 }
 
 pub fn broadcast<S, A, T, C>(sender: &S, act: A, to: Vec<T>, proxy: Option<reqwest::Proxy>)

@@ -201,12 +201,3 @@ impl AsRef<str> for SafeString {
         &self.value
     }
 }
-
-use rocket::form::{FromFormField, Result as FormResult, ValueField};
-
-#[rocket::async_trait]
-impl<'v> FromFormField<'v> for SafeString {
-    fn from_value(field: ValueField<'v>) -> FormResult<'v, Self> {
-        Ok(SafeString::new(field.value))
-    }
-}

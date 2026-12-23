@@ -2,7 +2,7 @@ openapi: 3.0.3
 info:
   title: Presence HTTP
   version: 0.7.3-dev
-  description: Loco health routes and the existing Rocket nodeinfo surface during the Loco expand step.
+  description: Loco health, NodeInfo discovery, and remounted ActivityPub routes on the Presence Loco process.
 servers:
   - url: http://127.0.0.1:7878
 paths:
@@ -47,12 +47,106 @@ paths:
       summary: NodeInfo discovery
       responses:
         '200':
-          description: NodeInfo links served by Rocket through the Loco listener
+          description: NodeInfo links served by Loco
           content:
             application/jrd+json:
               schema:
                 type: object
+  /.well-known/webfinger:
+    get:
+      summary: WebFinger lookup
+      parameters:
+        - in: query
+          name: resource
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: JRD for a local Person or Blog
+          content:
+            application/jrd+json:
+              schema:
+                type: object
+  /@/{name}/:
+    get:
+      summary: Person actor document
+      parameters:
+        - $ref: '#/components/parameters/ActorName'
+        - $ref: '#/components/parameters/ActivityPubAccept'
+      responses:
+        '200':
+          description: Person ActivityStreams document. Canonical IDs use the trailing slash.
+          content:
+            application/activity+json:
+              schema:
+                $ref: '#/components/schemas/Actor'
+  /@/{name}/outbox:
+    get:
+      summary: Person outbox
+      parameters:
+        - $ref: '#/components/parameters/ActorName'
+      responses:
+        '200':
+          description: OrderedCollection of Person activities
+          content:
+            application/activity+json:
+              schema:
+                $ref: '#/components/schemas/OrderedCollection'
+  /~/{name}/:
+    get:
+      summary: Blog actor document
+      parameters:
+        - $ref: '#/components/parameters/ActorName'
+        - $ref: '#/components/parameters/ActivityPubAccept'
+      responses:
+        '200':
+          description: Blog ActivityStreams document. Canonical IDs use the trailing slash.
+          content:
+            application/activity+json:
+              schema:
+                $ref: '#/components/schemas/Actor'
+  /o/{name}/:
+    get:
+      summary: Organization actor document
+      parameters:
+        - $ref: '#/components/parameters/ActorName'
+        - $ref: '#/components/parameters/ActivityPubAccept'
+      responses:
+        '200':
+          description: Organization ActivityStreams document. Canonical IDs use the trailing slash.
+          content:
+            application/activity+json:
+              schema:
+                $ref: '#/components/schemas/Actor'
+  /inbox:
+    post:
+      summary: Shared inbox
+      requestBody:
+        required: true
+        content:
+          application/activity+json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Activity accepted
+        '400':
+          description: Missing actor, unknown actor, or invalid signature
 components:
+  parameters:
+    ActorName:
+      in: path
+      name: name
+      required: true
+      schema:
+        type: string
+    ActivityPubAccept:
+      in: header
+      name: Accept
+      schema:
+        type: string
+        default: application/activity+json
   schemas:
     Ok:
       type: object
@@ -61,3 +155,18 @@ components:
         ok:
           type: boolean
           enum: [true]
+    Actor:
+      type: object
+      required: [type, preferredUsername]
+      properties:
+        type:
+          type: string
+        preferredUsername:
+          type: string
+    OrderedCollection:
+      type: object
+      required: [type]
+      properties:
+        type:
+          type: string
+          enum: [OrderedCollection]

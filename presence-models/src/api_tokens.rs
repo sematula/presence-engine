@@ -1,11 +1,6 @@
-use crate::{db_conn::DbConn, schema::api_tokens, Error, Result};
+use crate::{schema::api_tokens, Error, Result};
 use chrono::NaiveDateTime;
 use diesel::{self, ExpressionMethods, QueryDsl, RunQueryDsl};
-use rocket::{
-    http::Status,
-    outcome::Outcome,
-    request::{self, FromRequest, Request},
-};
 
 #[derive(Clone, Queryable)]
 pub struct ApiToken {
@@ -74,38 +69,4 @@ pub enum TokenError {
 
     /// Error while connecting to the database to retrieve all the token metadata
     DbError,
-}
-
-#[rocket::async_trait]
-impl<'r> FromRequest<'r> for ApiToken {
-    type Error = TokenError;
-
-    async fn from_request(request: &'r Request<'_>) -> request::Outcome<ApiToken, TokenError> {
-        let headers: Vec<_> = request.headers().get("Authorization").collect();
-        if headers.len() != 1 {
-            return Outcome::Error((Status::BadRequest, TokenError::NoHeader));
-        }
-
-        let mut parsed_header = headers[0].split(' ');
-        let auth_type = match parsed_header.next() {
-            Some(value) => value,
-            None => return Outcome::Error((Status::BadRequest, TokenError::NoType)),
-        };
-        let val = match parsed_header.next() {
-            Some(value) => value,
-            None => return Outcome::Error((Status::BadRequest, TokenError::NoValue)),
-        };
-
-        if auth_type == "Bearer" {
-            let conn = match request.guard::<DbConn>().await {
-                Outcome::Success(conn) => conn,
-                _ => return Outcome::Error((Status::InternalServerError, TokenError::DbError)),
-            };
-            if let Ok(token) = ApiToken::find_by_value(&conn, val) {
-                return Outcome::Success(token);
-            }
-        }
-
-        Outcome::Forward(Status::Unauthorized)
-    }
 }

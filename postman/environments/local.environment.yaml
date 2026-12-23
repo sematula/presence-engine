@@ -3,3 +3,9 @@ values:
   - key: base_url
     value: 'http://127.0.0.1:7878'
     description: Local Presence listen address
+  - key: host
+    value: '127.0.0.1:7878'
+    description: Host used in local WebFinger acct URIs
+  - key: person
+    value: admin
+    description: Local Person preferred username

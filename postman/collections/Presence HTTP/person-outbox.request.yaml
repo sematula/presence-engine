@@ -1,0 +1,15 @@
+$kind: http-request
+method: GET
+url: '{{base_url}}/@/{{person}}/outbox'
+order: 6000
+headers:
+  - key: Accept
+    value: application/activity+json
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Person outbox returns an OrderedCollection', () => {
+        pm.response.to.have.status(200);
+        pm.expect(pm.response.json().type).to.eql('OrderedCollection');
+      });

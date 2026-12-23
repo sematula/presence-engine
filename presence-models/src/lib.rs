@@ -4,8 +4,6 @@ extern crate diesel;
 extern crate lazy_static;
 #[macro_use]
 extern crate presence_macro;
-#[macro_use]
-extern crate rocket;
 extern crate serde_derive;
 #[macro_use]
 extern crate serde_json;
@@ -409,7 +407,6 @@ pub mod mentions;
 pub mod migrations;
 pub mod notifications;
 pub mod password_reset_requests;
-pub mod presence_rocket;
 pub mod post_authors;
 pub mod posts;
 pub mod remote_fetch_actor;
@@ -422,4 +419,3 @@ pub mod signups;
 pub mod tags;
 pub mod timeline;
 pub mod users;
-pub use presence_rocket::PresenceRocket;

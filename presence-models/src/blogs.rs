@@ -1,6 +1,6 @@
 use crate::{
     instance::*, medias::Media, posts::Post, safe_string::SafeString, schema::blogs, users::User,
-    Connection, Error, PresenceRocket, Result, CONFIG, ITEMS_PER_PAGE,
+    Connection, Error, Result, CONFIG, ITEMS_PER_PAGE,
 };
 use activitystreams::{
     actor::{ApActor, ApActorExt, AsApActor, Group},
@@ -492,7 +492,7 @@ impl FromId<Connection> for Blog {
     }
 }
 
-impl AsActor<&PresenceRocket> for Blog {
+impl AsActor<&Connection> for Blog {
     fn get_inbox_url(&self) -> String {
         self.inbox_url.clone()
     }

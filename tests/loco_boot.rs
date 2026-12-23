@@ -2,6 +2,7 @@ use diesel::{Connection, RunQueryDsl};
 use loco_rs::testing::prelude::*;
 use presence::app::App;
 use serde_json::json;
+use std::net::TcpStream;
 
 #[tokio::test]
 async fn loco_ping_returns_ok() {
@@ -38,10 +39,7 @@ async fn loco_boot_keeps_listen_port_and_base_url() {
     request::<App, _, _>(|_request, ctx| async move {
         assert_eq!(ctx.config.server.port, 7878);
         assert_eq!(ctx.config.server.host, presence_models::CONFIG.base_url);
-        assert_eq!(
-            presence_models::CONFIG.rocket.as_ref().unwrap().port,
-            7878
-        );
+        assert_eq!(presence_models::CONFIG.http.as_ref().unwrap().port, 7878);
         assert!(!presence_models::CONFIG.media_directory.is_empty());
         assert!(!presence_models::CONFIG.search_index.is_empty());
         let mail_configured = std::env::var("MAIL_SERVER").is_ok()
@@ -66,7 +64,7 @@ async fn loco_boot_connects_diesel_to_yugabyte() {
 }
 
 #[tokio::test]
-async fn loco_proxies_existing_rocket_nodeinfo() {
+async fn loco_serves_nodeinfo() {
     request::<App, _, _>(|request, _ctx| async move {
         let response = request.get("/.well-known/nodeinfo").await;
         response.assert_status_ok();
@@ -77,21 +75,13 @@ async fn loco_proxies_existing_rocket_nodeinfo() {
 }
 
 #[tokio::test]
-async fn loco_proxy_accepts_bodies_larger_than_loco_default() {
-    request::<App, _, _>(|request, _ctx| async move {
-        let body = "x".repeat(3_000_000);
-        let response = request.post("/medias/new").text(body).await;
-        assert_ne!(response.status_code(), 413);
+async fn loco_process_does_not_start_rocket() {
+    request::<App, _, _>(|_request, ctx| async move {
+        let rocket_port = ctx.config.server.port.saturating_add(10_000) as u16;
+        assert!(
+            TcpStream::connect(("127.0.0.1", rocket_port)).is_err(),
+            "Presence should not start Rocket beside Loco on 127.0.0.1:{rocket_port}"
+        );
     })
     .await;
-}
-
-#[test]
-fn rocket_still_serves_nodeinfo() {
-    let rocket = presence::init_rocket();
-    let client = rocket::local::blocking::Client::tracked(rocket).expect("Rocket client");
-    let response = client.get("/.well-known/nodeinfo").dispatch();
-    assert_eq!(response.status(), rocket::http::Status::Ok);
-    let body = response.into_string().expect("nodeinfo body");
-    assert!(body.contains("http://nodeinfo.diaspora.software/ns/schema/2.0"));
 }

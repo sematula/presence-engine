@@ -6,4 +6,5 @@ extern crate serde_derive;
 extern crate serde_json;
 
 pub mod activity_pub;
+pub mod headers;
 pub mod utils;

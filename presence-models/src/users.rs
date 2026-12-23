@@ -1,4 +1,3 @@
-use rocket::outcome::try_outcome;
 use crate::{
     ap_url, blocklisted_emails::BlocklistedEmail, blogs::Blog, comments::Comment, db_conn::DbConn,
     follows::Follow, instance::*, medias::Media, notifications::Notification,
@@ -38,10 +37,6 @@ use presence_common::{
     utils,
 };
 use riker::actors::{Publish, Tell};
-use rocket::{
-    outcome::IntoOutcome,
-    request::{self, FromRequest, Outcome, Request},
-};
 use std::{
     cmp::PartialEq,
     hash::{Hash, Hasher},
@@ -933,21 +928,6 @@ impl User {
             },
             None,
         )
-    }
-}
-
-#[rocket::async_trait]
-impl<'r> FromRequest<'r> for User {
-    type Error = ();
-
-    async fn from_request(request: &'r Request<'_>) -> request::Outcome<User, ()> {
-        let conn = try_outcome!(request.guard::<DbConn>().await);
-        request
-            .cookies()
-            .get_private(AUTH_COOKIE)
-            .and_then(|cookie| cookie.value().parse().ok())
-            .and_then(|id| User::get(&conn, id).ok())
-            .or_forward(rocket::http::Status::Unauthorized)
     }
 }
 

@@ -3,3 +3,7 @@ name: Presence HTTP
 variables:
   - key: base_url
     value: 'http://127.0.0.1:7878'
+  - key: host
+    value: '127.0.0.1:7878'
+  - key: person
+    value: admin

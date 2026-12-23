@@ -1,0 +1,18 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/inbox'
+order: 8000
+headers:
+  - key: Content-Type
+    value: application/activity+json
+body:
+  type: json
+  content: '{}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('inbox rejects an activity without an actor', () => {
+        pm.response.to.have.status(400);
+        pm.expect(pm.response.text()).to.include('Missing actor id');
+      });

@@ -9,7 +9,6 @@ array_tool = "1.0"
 base64 = "0.13"
 hex = "0.4"
 openssl = "0.10.40"
-rocket = { version = "0.5.4", features = ["json", "secrets"] }
 reqwest = { version = "0.11.11", features = ["blocking", "json", "socks"] }
 serde = "1.0.137"
 serde_derive = "1.0"

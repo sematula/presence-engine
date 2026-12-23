@@ -1,0 +1,17 @@
+$kind: http-request
+method: GET
+url: '{{base_url}}/.well-known/webfinger?resource=acct:{{person}}@{{host}}'
+order: 7000
+queryParams:
+  - key: resource
+    value: 'acct:{{person}}@{{host}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('WebFinger advertises the canonical Person ID', () => {
+        pm.response.to.have.status(200);
+        const self = (pm.response.json().links || []).find((link) => link.rel === 'self');
+        pm.expect(self).to.exist;
+        pm.expect(self.href).to.include('/@/' + (pm.environment.get('person') || 'admin') + '/');
+      });

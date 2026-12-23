@@ -294,8 +294,6 @@ impl Media {
 
             #[cfg(feature = "s3")]
             {
-                use rocket::http::ContentType;
-
                 let dest = determine_mirror_s3_path(&remote_url);
 
                 let media = request::get(
@@ -308,8 +306,8 @@ impl Media {
                     .headers()
                     .get(reqwest::header::CONTENT_TYPE)
                     .and_then(|x| x.to_str().ok())
-                    .and_then(ContentType::parse_flexible)
-                    .unwrap_or(ContentType::Binary);
+                    .unwrap_or("application/octet-stream")
+                    .to_string();
 
                 let bytes = media.bytes()?;
 
@@ -317,7 +315,7 @@ impl Media {
                 bucket.put_object_with_content_type_blocking(
                     &dest,
                     &bytes,
-                    &content_type.to_string()
+                    &content_type
                 )?;
 
                 dest

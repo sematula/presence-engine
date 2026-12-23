@@ -9,7 +9,7 @@ scripts:
   - type: afterResponse
     language: text/javascript
     code: |-
-      pm.test('Rocket still serves nodeinfo through Loco', () => {
+      pm.test('Loco serves nodeinfo', () => {
         pm.response.to.have.status(200);
         pm.expect(pm.response.text()).to.include('http://nodeinfo.diaspora.software/ns/schema/2.0');
       });

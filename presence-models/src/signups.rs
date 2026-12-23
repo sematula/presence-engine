@@ -1,5 +1,3 @@
-use crate::CONFIG;
-use rocket::request::{FromRequest, Outcome, Request};
 use std::fmt;
 use std::str::FromStr;
 
@@ -45,30 +43,3 @@ impl fmt::Display for StrategyError {
 }
 
 impl std::error::Error for StrategyError {}
-
-pub struct Password();
-pub struct Email();
-
-#[rocket::async_trait]
-impl<'r> FromRequest<'r> for Password {
-    type Error = ();
-
-    async fn from_request(_request: &'r Request<'_>) -> Outcome<Self, ()> {
-        match matches!(CONFIG.signup, Strategy::Password) {
-            true => Outcome::Success(Self()),
-            false => Outcome::Forward(rocket::http::Status::NotFound),
-        }
-    }
-}
-
-#[rocket::async_trait]
-impl<'r> FromRequest<'r> for Email {
-    type Error = ();
-
-    async fn from_request(_request: &'r Request<'_>) -> Outcome<Self, ()> {
-        match matches!(CONFIG.signup, Strategy::Email) {
-            true => Outcome::Success(Self()),
-            false => Outcome::Forward(rocket::http::Status::NotFound),
-        }
-    }
-}

@@ -32,7 +32,6 @@ impl Hooks for App {
 
     async fn before_run(_app_context: &AppContext) -> Result<()> {
         crate::init_presence_runtime();
-        crate::rocket_bridge::start_rocket_beside_loco();
         Ok(())
     }
 
@@ -44,9 +43,7 @@ impl Hooks for App {
         router: axum::Router,
         _ctx: &AppContext,
     ) -> Result<axum::Router> {
-        Ok(router
-            .merge(crate::loco_routes::router())
-            .fallback(crate::rocket_bridge::proxy_to_rocket))
+        Ok(router.merge(crate::loco_routes::router()))
     }
 
     async fn connect_workers(_ctx: &AppContext, _queue: &Queue) -> Result<()> {
