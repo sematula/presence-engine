@@ -88,6 +88,12 @@ Research should identify:
 
 Make no assumptions about the suitability or completeness of existing Plume functionality without examining the codebase.
 
+### Mid-term: no Plume repository pulls in the build
+
+Mid-term, Presence Engine removes every upstream Plume dependency from the build. Compile, pack, and dependency fetch use this tree, crates.io, and other sources outside Plume repositories. Inherited source already in this repository may remain. Credit, history, and research citations to Plume stay documentation.
+
+The remaining build-time pull of this kind is Plume's `pulldown-cmark` fork at `https://git.joinplu.me/Plume/pulldown-cmark`, declared in [`presence-common/Cargo.toml`](../presence-common/Cargo.toml). Replacement notes for the official crates.io crate are on [issue #9](https://github.com/sematula/presence-engine/issues/9).
+
 ## 4. Persistence and scalability
 
 Design with horizontal scalability in mind. YugabyteDB is a candidate for eventual distributed persistence, given the natural partitioning boundaries of actors, objects, collections and activity delivery. It is not an immediate requirement, and database migration should not precede proof of the generalized data model and protocol functionality.

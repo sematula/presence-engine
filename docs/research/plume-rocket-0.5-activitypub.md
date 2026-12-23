@@ -1,6 +1,6 @@
 # Rocket 0.5.4 bump
 
-Status: in progress. `presence/` compiles on stable Rust 1.100.1 with Rocket 0.5.4; runtime verification and the Rockcraft pack are pending. Updated 21 December 2026.
+Historical note. This Rocket 0.5.4 slice later landed, and Presence [#4](https://github.com/sematula/presence-engine/issues/4) then removed Rocket. Current `main` is Loco-only at `1c916912`. The investigation below is the 21 December 2026 snapshot, when the note still said the bump was in progress.
 
 Bump the Presence tree from Rocket 0.4.11 to stable Rocket 0.5.4. This slice is for short-term stability, a predictable compiler and HTTP stack, and security patches on the maintained Rocket line. Presence starts from Plume and then iterates toward a larger content-publication platform. Rocket 0.5.4 keeps the running application on a maintained server while that work proceeds.
 

@@ -8,16 +8,18 @@ Credit for the inherited design, implementation, translations, documentation, an
 
 Presence Engine has no long-term intent to maintain Plume's original design philosophy. The inherited architecture, product assumptions, and project identity are historical context for the current code. Presence Engine will follow its own product direction as features are added and the application is reshaped.
 
-Articles and notes share one `content` table. Notes federate as ActivityPub `Note` objects. Comments stay replies on articles. Blogs remain the required publication container and the ActivityPub `Group`. Organizations are ActivityPub `Organization` actors; members may attach an organization to content, and an aliased hostname is an HTML view of that organization's pages. Canonical ActivityPub ids stay on the instance domain.
+The current tree stores articles and notes in one `content` table; that storage layout is subject to change. Notes federate as ActivityPub `Note` objects. Comments stay replies on articles. Blogs are a publication container and the ActivityPub `Group`. An Application is a separate publication container; that actor is not in the HTTP surface yet. Organizations are ActivityPub `Organization` actors; members may attach an organization to content. Canonical ActivityPub ids stay on the instance domain as path IDs.
+
+GUI and public HTML are out of the current increment. Inherited Ructe templates, the WASM front end, and SCSS still build, but Loco does not serve login, admin, or organization HTML.
 
 ## Stack
 
 The current tree is Presence Engine at `0.7.3-dev`:
 
-- Rust, with the Rocket framework and Diesel for the database
-- Ructe templates, WebAssembly, and SCSS on the front end
+- Rust, with Loco 1.4 (Axum) and Diesel for the database
 - ActivityPub federation
 - PostgreSQL-compatible storage, including the local YugabyteDB Compose stack in this repository
+- Inherited Ructe templates, WebAssembly, and SCSS, still compiled and not served as the product HTTP surface
 
 The binaries are `presence` and `prs`. Environment lives in `presence.env`.
 
@@ -25,17 +27,22 @@ The binaries are `presence` and `prs`. Environment lives in `presence.env`.
 
 Primary edit-compile cycles compile the Rust workspace on the host. A Rockcraft pack still starts LXD, refreshes the part tree, rebuilds the WASM frontend, runs two `cargo install`s, and writes the OCI image. That loop is for the container. Ordinary Rust changes compile with Cargo.
 
-Use the pinned toolchain in [`rust-toolchain`](rust-toolchain) (`1.100.1`), the `wasm32-unknown-unknown` target, and `wasm-pack`. The host also needs the same native build packages the rock uses: `build-essential`, `clang`, `gettext`, `libpq-dev`, `libssl-dev`, `openssl`, and `pkg-config`.
+Ordinary host compile needs the pinned toolchain in [`rust-toolchain`](rust-toolchain) (`1.100.1`) and the native build packages the rock uses: `build-essential`, `clang`, `gettext`, `libpq-dev`, `libssl-dev`, `openssl`, and `pkg-config`.
+
+```sh
+cargo build --locked --no-default-features --features postgres
+cargo build --locked -p presence-cli --no-default-features --features postgres
+```
+
+The inherited WASM front end still builds when needed:
 
 ```sh
 rustup target add wasm32-unknown-unknown
 cargo install wasm-pack --locked
 wasm-pack build --target web --release presence-front
-cargo build --locked --no-default-features --features postgres
-cargo build --locked -p presence-cli --no-default-features --features postgres
 ```
 
-`build.rs` copies `presence-front/pkg` into `static/` during the native build, so the WASM frontend is built first. These commands write `target/` in this tree. Leave `~/.cache/dev-seanmatula/presence-rockcraft` for Rockcraft packs so the two caches stay separate.
+`build.rs` still compiles Ructe templates and copies `presence-front/pkg` into `static/` when that WASM build is present. Ordinary host `cargo build` and `./script/dev.sh build` do not require the WASM step. These commands write `target/` in this tree. Leave `~/.cache/dev-seanmatula/presence-rockcraft` for Rockcraft packs so the two caches stay separate.
 
 [`script/dev.sh`](script/dev.sh) wraps the same cargo commands with the environment below. `./script/dev.sh doctor` lists missing host packages, `check` and `build` compile, `test` runs the app tests, and `run` and `prs` start the app and the CLI.
 
@@ -56,13 +63,15 @@ docker compose stop presence        # if the image container is running
 ./script/dev.sh run
 ```
 
-`script/dev.sh` loads `presence.env` and then points `DATABASE_URL` at `postgres://yugabyte:yugabyte@127.0.0.1:5433/presence` and `ROCKET_ADDRESS` at `127.0.0.1`. `presence.env` itself keeps the compose-network host `yugabyte` for the container. Export `DATABASE_URL` or `ROCKET_ADDRESS` before the command to override either. The script compiles in a synced copy at `~/.cache/dev-seanmatula/presence-host` (override with `DEV_BUILD_DIR`) rather than in place, because the parent repo's `Cargo.toml` makes `gettext-macros` look for `po/` in the parent directory; it copies `po/` back afterwards. Incremental builds still work. The binaries run with this directory as the working directory, so `static/`, `migrations/`, and `search_index` stay here. The first migration run after a Rocket or schema change applies to the same Yugabyte volume the container uses.
+`script/dev.sh` loads `presence.env` and then points `DATABASE_URL` at `postgres://yugabyte:yugabyte@127.0.0.1:5433/presence` and `ROCKET_ADDRESS` at `127.0.0.1`. `presence.env` itself keeps the compose-network host `yugabyte` for the container. Export `DATABASE_URL` or `ROCKET_ADDRESS` before the command to override either. The script compiles in a synced copy at `~/.cache/dev-seanmatula/presence-host` (override with `DEV_BUILD_DIR`) rather than in place, because the parent repo's `Cargo.toml` makes `gettext-macros` look for `po/` in the parent directory; it copies `po/` back afterwards. Incremental builds still work. The binaries run with this directory as the working directory, so `static/`, `migrations/`, and `search_index` stay here. The first migration run after a schema change applies to the same Yugabyte volume the container uses.
 
-Create a local organization with `./script/dev.sh prs organizations new -n acme -t 'Acme' -u admin`, attach a hostname with `./script/dev.sh prs organizations domain -n acme -d orgdomain.com`, and add a member with `./script/dev.sh prs organizations member -n acme -u admin`. The HTML view for that hostname filters to the organization's content.
+Create a local organization with `./script/dev.sh prs organizations new -n acme -t 'Acme' -u admin`, attach a hostname with `./script/dev.sh prs organizations domain -n acme -d orgdomain.com`, and add a member with `./script/dev.sh prs organizations member -n acme -u admin`. Organization actor documents are served at `/o/<name>/`. The inherited aliased-host HTML view is not served.
+
+Loco serves `/_ping`, `/_health`, and `/_readiness`. Remounted ActivityPub routes include Person, Blog, and Organization actor documents, outboxes, article, note, and comment objects, Person and shared inboxes, WebFinger, NodeInfo, and host-meta. Canonical actor and article IDs keep their trailing slash. Unsigned GET of those documents returns ActivityPub.
 
 ## Local stack
 
-YugabyteDB and the application container run from this repository. Rockcraft builds the application image from this tree. Generate a Rocket secret with `openssl rand -base64 32`.
+YugabyteDB and the application container run from this repository. Rockcraft builds the application image from this tree. Boot still requires `ROCKET_SECRET_KEY`; generate a value with `openssl rand -base64 32` until that leftover check is removed.
 
 ```sh
 ./script/rockcraft-pack.sh

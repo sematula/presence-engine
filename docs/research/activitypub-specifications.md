@@ -1,5 +1,7 @@
 # W3C Social Web protocols as a conformance target for Presence
 
+Historical gap analysis against Presence at Rocket 0.5.4 (`5bfa5ab8`, 22 December 2026). Current `main` is Loco-only at `1c916912`; Rocket routes and HTML negotiation in the tables below are that earlier tree. Spec citations remain the conformance target.
+
 This note is a primary-source reference for moving Presence from the Plume-style ActivityPub it inherited toward a server that implements the W3C Social Web protocols correctly. It reads ActivityPub, Activity Streams 2.0, JSON-LD, HTTP Signatures, Linked Data Notifications, and WebFinger. It then checks the current Presence code against them. Presence is a Plume fork (Rust, Rocket 0.5.4, Diesel; crates `presence-common`, `presence-models`, `presence-api`, `presence-front`, root `src/`). Its domain objects are Instance, Person (actor), Blog (`Group` actor), Organization (`Organization` actor), Article, Note, and Comment (a `Note` with `inReplyTo`); see `GLOSSARY.md`. The prior note on the actor and content model is [`presence-content-instances-activitypub.md`](presence-content-instances-activitypub.md).
 
 Tags used in this file:

@@ -25,7 +25,7 @@ The people who author a blog.
 _Avoid_: Team, organization, community product
 
 **Organization**:
-An ActivityPub `Organization` actor on the instance. Members may attach it to articles and notes. An aliased domain is an HTML view of that organization's content.
+An ActivityPub `Organization` actor on the instance. Members may attach it to articles and notes. An aliased domain was an inherited HTML view of that organization's content; that HTML is not served while GUI is out.
 _Avoid_: Tenant, company account, second instance
 
 **Application**:

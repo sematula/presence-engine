@@ -1,6 +1,6 @@
 # Loco mid-term integration
 
-Status: planned, not implemented. Saved 21 December 2026 for later implementation.
+Historical plan, saved 21 December 2026. Presence now boots as Loco 1.4 and Rocket is gone (`1c916912`). Diesel stayed. SeaORM, inherited HTML, login, and OIDC from this checklist were not this increment. The investigation below is the original mid-term plan.
 
 Bring Loco into Presence as a mid-term application framework, after the short-term [Rocket 0.5.4 bump](plume-rocket-0.5-activitypub.md). Loco is Axum 0.8 with pre-wired application pieces: sessions, mail, jobs, storage, cache, JWT, and optional OAuth/OIDC sign-in. That kit is what mid-term Presence can use while it iterates from the inherited Plume tree toward a larger content-publication platform.
 
@@ -48,7 +48,7 @@ Google and generic providers request `openid email profile`. A generic provider 
 
 The 1.4.0 provider code reads `access_token` from the token response and then loads userinfo over HTTP. Discovery documents, JWKS, and ID-token verification sit outside that path. Callback URLs use one public origin: `auth.oauth.base_url`, or `server.host`. Multi-domain Presence will need an explicit callback origin per site, or one auth host.
 
-Presence’s current [`/api/oauth2`](../../src/api/mod.rs) route issues a client token from username and password. That stays a separate API from browser OIDC login.
+Presence’s inherited `/api/oauth2` route issued a client token from username and password. That HTTP module is gone with Rocket; the `presence-api` crate remains.
 
 ## Integration shape
 

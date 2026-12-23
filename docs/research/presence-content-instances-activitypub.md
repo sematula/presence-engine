@@ -1,5 +1,7 @@
 # Presence content, instances, and ActivityPub actors
 
+Historical reading of the Presence tree at `5bfa5ab8` (21 December 2026). Current `main` is Loco-only at `1c916912`. Application is now a separate publication container in the glossary and ADR 0002; that actor is not on the HTTP surface yet.
+
 Presence stores articles and notes in one `content` table. A blog is the required publication container and the ActivityPub `Group`. An organization is an ActivityPub `Organization` actor that content may attach to. An instance is the Fediverse server: one local host, plus remote hosts learned through federation. The tilde in `/~/blog` is the URL prefix for that Group, not an ActivityPub rule.
 
 This note consolidates a reading of the Presence tree and of the ActivityStreams, ActivityPub, Plume, and Mastodon sources listed below. The DocBook editor in this repository stores pages as XML in BaseX; that store is separate from Presence.
