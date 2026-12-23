@@ -8,16 +8,19 @@ use crate::{
     Connection, Error, Result, CONFIG, ITEMS_PER_PAGE,
 };
 use activitystreams::{
+    activity::{Create, Delete, Update},
     actor::{ApActor, Application as AsApplication, AsApActor},
-    base::AnyBase,
+    base::{AnyBase, Base},
     collection::{OrderedCollection, OrderedCollectionPage},
     iri_string::types::IriString,
+    object::{ObjectExt, Tombstone},
     prelude::*,
 };
 use presence_common::activity_pub::{
+    broadcast,
     inbox::FromId,
     request::get,
-    CustomApplication,
+    CustomApplication, PUBLIC_VISIBILITY,
 };
 use chrono::{NaiveDateTime, Utc};
 use diesel::{self, ExpressionMethods, QueryDsl, RunQueryDsl, SaveChangesDsl};
@@ -256,7 +259,36 @@ impl Application {
                 application_id: Some(self.id),
             })
             .execute(conn)?;
-        self.find_article(conn, &slug)
+        let article = self.find_article(conn, &slug)?;
+        self.deliver_create_article(conn, &article)?;
+        Ok(article)
+    }
+
+    fn deliver_create_article(&self, conn: &Connection, article: &Post) -> Result<()> {
+        let object = article.to_activity(conn)?;
+        let mut act = Create::new(
+            self.ap_url.parse::<IriString>()?,
+            Base::retract(object)
+                .map_err(|_| Error::SerDe)?
+                .into_generic()
+                .map_err(|_| Error::SerDe)?,
+        );
+        act.set_id(format!("{}/activity", article.ap_url).parse::<IriString>()?);
+        act.set_many_tos(vec![PUBLIC_VISIBILITY.parse::<IriString>()?]);
+        self.deliver_to_followers(conn, act)
+    }
+
+    fn deliver_to_followers<A>(&self, conn: &Connection, act: A) -> Result<()>
+    where
+        A: activitystreams::markers::Activity + serde::Serialize,
+    {
+        broadcast(
+            self,
+            act,
+            self.followers(conn)?,
+            CONFIG.proxy().cloned(),
+        );
+        Ok(())
     }
 
     pub fn find_article(&self, conn: &Connection, slug: &str) -> Result<Post> {
@@ -310,7 +342,22 @@ impl Application {
             .execute(conn)?;
         note.slug = slug;
         note.ap_url = ap;
+        self.deliver_create_note(conn, &note)?;
         Ok(note)
+    }
+
+    fn deliver_create_note(&self, conn: &Connection, note: &Note) -> Result<()> {
+        let object = note.to_activity(conn)?;
+        let mut act = Create::new(
+            self.ap_url.parse::<IriString>()?,
+            Base::retract(object)
+                .map_err(|_| Error::SerDe)?
+                .into_generic()
+                .map_err(|_| Error::SerDe)?,
+        );
+        act.set_id(format!("{}/activity", note.ap_url).parse::<IriString>()?);
+        act.set_many_tos(vec![PUBLIC_VISIBILITY.parse::<IriString>()?]);
+        self.deliver_to_followers(conn, act)
     }
 
     pub fn find_note(&self, conn: &Connection, id: i32) -> Result<Note> {
@@ -339,7 +386,9 @@ impl Application {
                 posts::content.eq(SafeString::new(&html)),
             ))
             .execute(conn)?;
-        self.find_article(conn, slug)
+        let article = self.find_article(conn, slug)?;
+        self.deliver_update_article(conn, &article)?;
+        Ok(article)
     }
 
     pub fn update_note(&self, conn: &Connection, id: i32, statement: String) -> Result<Note> {
@@ -352,19 +401,70 @@ impl Application {
                 posts::source.eq(statement),
             ))
             .execute(conn)?;
-        self.find_note(conn, id)
+        let note = self.find_note(conn, id)?;
+        self.deliver_update_note(conn, &note)?;
+        Ok(note)
+    }
+
+    fn deliver_update_article(&self, conn: &Connection, article: &Post) -> Result<()> {
+        let object = article.to_activity(conn)?;
+        let mut act = Update::new(
+            self.ap_url.parse::<IriString>()?,
+            Base::retract(object)
+                .map_err(|_| Error::SerDe)?
+                .into_generic()
+                .map_err(|_| Error::SerDe)?,
+        );
+        act.set_id(
+            format!("{}/update-{}", article.ap_url, Utc::now().timestamp()).parse::<IriString>()?,
+        );
+        act.set_many_tos(vec![PUBLIC_VISIBILITY.parse::<IriString>()?]);
+        self.deliver_to_followers(conn, act)
+    }
+
+    fn deliver_update_note(&self, conn: &Connection, note: &Note) -> Result<()> {
+        let object = note.to_activity(conn)?;
+        let mut act = Update::new(
+            self.ap_url.parse::<IriString>()?,
+            Base::retract(object)
+                .map_err(|_| Error::SerDe)?
+                .into_generic()
+                .map_err(|_| Error::SerDe)?,
+        );
+        act.set_id(
+            format!("{}/update-{}", note.ap_url, Utc::now().timestamp()).parse::<IriString>()?,
+        );
+        act.set_many_tos(vec![PUBLIC_VISIBILITY.parse::<IriString>()?]);
+        self.deliver_to_followers(conn, act)
     }
 
     pub fn delete_article(&self, conn: &Connection, slug: &str) -> Result<()> {
         let article = self.find_article(conn, slug)?;
+        let delete = self.delete_activity(&article.ap_url)?;
         diesel::delete(posts::table.filter(posts::id.eq(article.id))).execute(conn)?;
-        Ok(())
+        self.deliver_to_followers(conn, delete)
     }
 
     pub fn delete_note(&self, conn: &Connection, id: i32) -> Result<()> {
         let note = self.find_note(conn, id)?;
+        let delete = self.delete_activity(&note.ap_url)?;
         diesel::delete(posts::table.filter(posts::id.eq(note.id))).execute(conn)?;
-        Ok(())
+        self.deliver_to_followers(conn, delete)
+    }
+
+    fn delete_activity(&self, object_id: &str) -> Result<Delete> {
+        let mut tombstone = Tombstone::new();
+        tombstone.set_id(object_id.parse::<IriString>()?);
+        let mut act = Delete::new(
+            self.ap_url.parse::<IriString>()?,
+            Base::retract(tombstone)
+                .map_err(|_| Error::SerDe)?
+                .into_generic()
+                .map_err(|_| Error::SerDe)?,
+        );
+        act.set_id(format!("{object_id}#delete").parse::<IriString>()?);
+        act.set_many_tos(vec![PUBLIC_VISIBILITY.parse::<IriString>()?]);
+        Ok(act)
     }
 
     fn published_count(&self, conn: &Connection) -> Result<i64> {

@@ -1008,6 +1008,13 @@ impl RemoteApplication {
             .iter()
             .any(|activity| activity["type"] == "Accept")
     }
+
+    fn received(&self) -> Vec<serde_json::Value> {
+        self.received
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
+            .clone()
+    }
 }
 
 fn handle_remote_connection(
@@ -1365,5 +1372,345 @@ async fn application_inbox_refuses_follow_of_another_application() {
     assert!(
         !follower.accepted_follow(),
         "Follow of another Application is not Accepted"
+    );
+}
+
+fn activity_object_id(activity: &serde_json::Value) -> Option<&str> {
+    activity["object"]
+        .as_str()
+        .or_else(|| activity["object"]["id"].as_str())
+}
+
+fn received_activity<'a>(
+    received: &'a [serde_json::Value],
+    activity_type: &str,
+    object_id: &str,
+) -> Option<&'a serde_json::Value> {
+    received.iter().find(|activity| {
+        activity["type"] == activity_type
+            && activity_object_id(activity)
+                .is_some_and(|id| id.trim_end_matches('/') == object_id.trim_end_matches('/'))
+    })
+}
+
+async fn authorize_and_follow(actor_id: &str, follower: &RemoteApplication) {
+    run_prs(&[
+        "applications",
+        "authorize",
+        "-n",
+        actor_id,
+        "--follower",
+        &follower.actor_id,
+    ]);
+    let target_id = local_application_id(actor_id);
+    let body = follow_activity(follower, &target_id);
+    let path = format!("/a/{actor_id}/inbox");
+    let headers = signed_follow_headers(follower, &path, &body);
+    request::<App, _, _>({
+        let path = path.clone();
+        |request, _ctx| async move {
+            let mut post = request
+                .post(&path)
+                .content_type("application/activity+json")
+                .text(&body);
+            for (name, value) in headers {
+                post = post.add_header(name, value);
+            }
+            let response = post.await;
+            response.assert_status_ok();
+        }
+    })
+    .await;
+    assert!(
+        follower.accepted_follow(),
+        "authorized Follow is auto-Accepted before publication delivery"
+    );
+}
+
+#[tokio::test]
+async fn publishing_an_application_article_delivers_create_to_the_follower_inbox() {
+    let _serial = serial_test();
+    let actor_id = seed_application();
+    let follower = RemoteApplication::start();
+    authorize_and_follow(&actor_id, &follower).await;
+    let slug = format!("delivered-{}", &random_hex()[..8]);
+    let stdout = run_prs(&[
+        "applications",
+        "article",
+        "-n",
+        &actor_id,
+        "-t",
+        "Delivered Article",
+        "-c",
+        "Article delivered to the follower",
+        "--slug",
+        &slug,
+    ]);
+    let article_url = stdout
+        .lines()
+        .find_map(|line| line.strip_prefix("Published article "))
+        .expect("prs prints the published article URL")
+        .to_string();
+    let received = follower.received();
+    let create = received_activity(&received, "Create", &article_url).unwrap_or_else(|| {
+        panic!(
+            "Create of an Application article is POSTed to the follower inbox: {:?}",
+            received
+        )
+    });
+    assert_eq!(
+        create["object"]["type"], "Article",
+        "delivered Create carries the Application Article"
+    );
+    assert!(
+        create["actor"]
+            .as_str()
+            .is_some_and(|actor| actor.contains(&format!("/a/{actor_id}/"))),
+        "Create actor is the Application: {}",
+        create["actor"]
+    );
+}
+
+#[tokio::test]
+async fn publishing_an_application_note_delivers_create_to_the_follower_inbox() {
+    let _serial = serial_test();
+    let actor_id = seed_application();
+    let follower = RemoteApplication::start();
+    authorize_and_follow(&actor_id, &follower).await;
+    let stdout = run_prs(&[
+        "applications",
+        "note",
+        "-n",
+        &actor_id,
+        "-c",
+        "Note delivered to the follower",
+    ]);
+    let note_url = stdout
+        .lines()
+        .find_map(|line| line.strip_prefix("Published note "))
+        .expect("prs prints the published note URL")
+        .to_string();
+    let received = follower.received();
+    let create = received_activity(&received, "Create", &note_url).unwrap_or_else(|| {
+        panic!(
+            "Create of an Application note is POSTed to the follower inbox: {:?}",
+            received
+        )
+    });
+    assert_eq!(
+        create["object"]["type"], "Note",
+        "delivered Create carries the Application Note"
+    );
+}
+
+#[tokio::test]
+async fn updating_an_application_article_or_note_delivers_update_to_the_follower_inbox() {
+    let _serial = serial_test();
+    let actor_id = seed_application();
+    let follower = RemoteApplication::start();
+    authorize_and_follow(&actor_id, &follower).await;
+    let slug = format!("updated-{}", &random_hex()[..8]);
+    let article_stdout = run_prs(&[
+        "applications",
+        "article",
+        "-n",
+        &actor_id,
+        "-t",
+        "Original Title",
+        "-c",
+        "Original article body",
+        "--slug",
+        &slug,
+    ]);
+    let article_url = article_stdout
+        .lines()
+        .find_map(|line| line.strip_prefix("Published article "))
+        .expect("prs prints the published article URL")
+        .to_string();
+    let note_stdout = run_prs(&[
+        "applications",
+        "note",
+        "-n",
+        &actor_id,
+        "-c",
+        "Original note body",
+    ]);
+    let note_url = note_stdout
+        .lines()
+        .find_map(|line| line.strip_prefix("Published note "))
+        .expect("prs prints the published note URL")
+        .to_string();
+    let note_id = note_url
+        .rsplit('/')
+        .find(|part| !part.is_empty())
+        .expect("note id")
+        .to_string();
+    run_prs(&[
+        "applications",
+        "update",
+        "-n",
+        &actor_id,
+        "--slug",
+        &slug,
+        "-t",
+        "Updated Title",
+        "-c",
+        "Updated article body",
+    ]);
+    run_prs(&[
+        "applications",
+        "update",
+        "-n",
+        &actor_id,
+        "--note",
+        &note_id,
+        "-c",
+        "Updated note body",
+    ]);
+    let received = follower.received();
+    let article_update = received_activity(&received, "Update", &article_url).unwrap_or_else(|| {
+        panic!(
+            "Update of an Application article is POSTed to the follower inbox: {:?}",
+            received
+        )
+    });
+    assert!(
+        article_update["object"]["content"]
+            .as_str()
+            .is_some_and(|content| content.contains("Updated article body")),
+        "delivered Update carries the changed article"
+    );
+    let note_update = received_activity(&received, "Update", &note_url).unwrap_or_else(|| {
+        panic!(
+            "Update of an Application note is POSTed to the follower inbox: {:?}",
+            received
+        )
+    });
+    assert!(
+        note_update["object"]["content"]
+            .as_str()
+            .is_some_and(|content| content.contains("Updated note body")),
+        "delivered Update carries the changed note"
+    );
+}
+
+#[tokio::test]
+async fn deleting_an_application_article_or_note_delivers_delete_to_the_follower_inbox() {
+    let _serial = serial_test();
+    let actor_id = seed_application();
+    let follower = RemoteApplication::start();
+    authorize_and_follow(&actor_id, &follower).await;
+    let slug = format!("deleted-{}", &random_hex()[..8]);
+    let article_stdout = run_prs(&[
+        "applications",
+        "article",
+        "-n",
+        &actor_id,
+        "-t",
+        "Doomed Article",
+        "-c",
+        "This article will be deleted",
+        "--slug",
+        &slug,
+    ]);
+    let article_url = article_stdout
+        .lines()
+        .find_map(|line| line.strip_prefix("Published article "))
+        .expect("prs prints the published article URL")
+        .to_string();
+    let note_stdout = run_prs(&[
+        "applications",
+        "note",
+        "-n",
+        &actor_id,
+        "-c",
+        "This note will be deleted",
+    ]);
+    let note_url = note_stdout
+        .lines()
+        .find_map(|line| line.strip_prefix("Published note "))
+        .expect("prs prints the published note URL")
+        .to_string();
+    let note_id = note_url
+        .rsplit('/')
+        .find(|part| !part.is_empty())
+        .expect("note id")
+        .to_string();
+    run_prs(&[
+        "applications",
+        "delete",
+        "-n",
+        &actor_id,
+        "--slug",
+        &slug,
+    ]);
+    run_prs(&[
+        "applications",
+        "delete",
+        "-n",
+        &actor_id,
+        "--note",
+        &note_id,
+    ]);
+    let received = follower.received();
+    received_activity(&received, "Delete", &article_url).unwrap_or_else(|| {
+        panic!(
+            "Delete of an Application article is POSTed to the follower inbox: {:?}",
+            received
+        )
+    });
+    received_activity(&received, "Delete", &note_url).unwrap_or_else(|| {
+        panic!(
+            "Delete of an Application note is POSTed to the follower inbox: {:?}",
+            received
+        )
+    });
+}
+
+#[tokio::test]
+async fn application_delivery_targets_the_recorded_authorized_follower() {
+    let _serial = serial_test();
+    let actor_id = seed_application();
+    let follower = RemoteApplication::start();
+    let stranger = RemoteApplication::start();
+    authorize_and_follow(&actor_id, &follower).await;
+    run_prs(&[
+        "applications",
+        "authorize",
+        "-n",
+        &actor_id,
+        "--follower",
+        &stranger.actor_id,
+    ]);
+    let slug = format!("targeted-{}", &random_hex()[..8]);
+    let stdout = run_prs(&[
+        "applications",
+        "article",
+        "-n",
+        &actor_id,
+        "-t",
+        "Targeted Article",
+        "-c",
+        "Only the recorded follower should receive this",
+        "--slug",
+        &slug,
+    ]);
+    let article_url = stdout
+        .lines()
+        .find_map(|line| line.strip_prefix("Published article "))
+        .expect("prs prints the published article URL")
+        .to_string();
+    let follower_received = follower.received();
+    received_activity(&follower_received, "Create", &article_url).unwrap_or_else(|| {
+        panic!(
+            "recorded authorized follower receives Create: {:?}",
+            follower_received
+        )
+    });
+    let stranger_received = stranger.received();
+    assert!(
+        received_activity(&stranger_received, "Create", &article_url).is_none(),
+        "delivery does not target an actor that has not Followed: {:?}",
+        stranger_received
     );
 }

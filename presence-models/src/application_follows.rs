@@ -197,6 +197,18 @@ impl AsActor<&Connection> for Application {
     }
 }
 
+impl AsActor<&Connection> for ApplicationFollow {
+    fn get_inbox_url(&self) -> String {
+        self.follower_inbox.clone()
+    }
+
+    fn is_local(&self) -> bool {
+        Instance::get_local()
+            .map(|instance| self.instance_id == instance.id)
+            .unwrap_or(false)
+    }
+}
+
 impl AsObject<Application, FollowAct, &Connection> for Application {
     type Error = Error;
     type Output = ApplicationFollow;
