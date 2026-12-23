@@ -110,6 +110,10 @@ An external application may receive a narrowly authorized subset of the network'
 
 ActivityPub is the basis for federation. Additional security policies and conventions are documented as a **Presence Engine profile**, not misrepresented as requirements of the underlying standard.
 
+### Storage and representation
+
+How content is stored and how it is represented on the wire are distinct. An actor may keep a rich internal document, including XML, while inbox and outbox exchange a representation suited to the consumer. The default federated representation is HTML in standard ActivityStreams `content`, which ordinary Fediverse servers can read. A later Presence Engine profile may offer a raw or XML representation when two parties that understand the stored document need the full object. That extension is mid-term. Near-term federation uses existing ActivityPub and ActivityStreams concepts.
+
 ## 6. Reference consumer application: seanmatula.com
 
 seanmatula.com is an early example of an independently developed application consuming Presence Engine. It is served by **fedblog** (`sematula/fedblog`), a generic federated blog application whose first deployment is seanmatula.com. fedblog and this repository are developed together for now, as submodules of the parent development repository `sematula/dev-seanmatula.com`, but remain independent. The application is not a frontend tightly coupled to Presence Engine, and Presence Engine must not acquire functionality specific to the blog.
