@@ -740,10 +740,10 @@ msgstr ""
 msgid "Send"
 msgstr ""
 
-msgid "What is Presence?"
+msgid "What is Presence Engine?"
 msgstr ""
 
-msgid "Presence is a publishing application."
+msgid "Presence Engine is a Collaboration Network."
 msgstr ""
 
 msgid "Authors can manage multiple blogs, each as its own website."

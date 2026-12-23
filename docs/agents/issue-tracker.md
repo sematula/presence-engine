@@ -1,6 +1,6 @@
 # Issue tracker: GitHub
 
-Issues and specs for Presence Engine live as GitHub issues on `sematula/presence`. Use the `gh` CLI for all operations.
+Issues and specs for Presence Engine live as GitHub issues on `sematula/presence-engine`. Use the `gh` CLI for all operations.
 
 This repository is checked out as a submodule of `sematula/dev-seanmatula.com`, alongside `sematula/fedblog`, the reference consumer application (first deployed as seanmatula.com). Presence Engine is standalone: its issues, specs, research and ADRs belong here. Work specific to fedblog or to deploying seanmatula.com belongs in those repos, not here.
 
@@ -16,9 +16,9 @@ This repository is checked out as a submodule of `sematula/dev-seanmatula.com`, 
 - **Apply / remove labels**: `gh issue edit <number> --add-label "..."` / `--remove-label "..."`
 - **Close**: post the explanation with `gh issue comment <number> --body "..."`, then `gh issue close <number>`. On an already-closed issue, `gh issue close --comment` drops the comment and still exits 0.
 
-Always target this repo explicitly, because from a parent checkout `gh` resolves to the parent: pass `-R sematula/presence` to every `gh` command, or run it from inside `presence/`.
+Always target this repo explicitly, because from a parent checkout `gh` resolves to the parent: pass `-R sematula/presence-engine` to every `gh` command, or run it from inside `presence/`.
 
-File issues only into `sematula/presence`. Never file into `mattpocock/skills` (the repo these skills come from) or `plume-org/Plume` (the upstream this tree was forked from), and never into the parent `sematula/dev-seanmatula.com` for Presence Engine work. Before the first `gh issue create` of a session, check the target with `gh repo view -R sematula/presence --json nameWithOwner`.
+File issues only into `sematula/presence-engine`. Never file into `mattpocock/skills` (the repo these skills come from) or `plume-org/Plume` (the upstream this tree was forked from), and never into the parent `sematula/dev-seanmatula.com` for Presence Engine work. Before the first `gh issue create` of a session, check the target with `gh repo view -R sematula/presence-engine --json nameWithOwner`.
 
 ## Pull requests as a triage surface
 

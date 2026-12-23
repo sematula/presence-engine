@@ -1,9 +1,9 @@
 name: presence
 base: ubuntu@24.04
 version: "0.7.3"
-summary: Presence publishing application
+summary: Presence Engine Collaboration Network
 description: |
-  Presence is a publishing application that starts from the Plume federated
+  Presence Engine is a Collaboration Network that starts from the Plume federated
   ActivityPub blogging engine written in Rust.
 license: AGPL-3.0
 

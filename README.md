@@ -1,18 +1,18 @@
-# Presence
+# Presence Engine
 
-Presence is a new publishing application. This repository is the working codebase for that application.
+Presence Engine is a Collaboration Network: a social network focused on collaborative, productive efforts. This repository is the working codebase.
 
-The starting tree is [Plume](https://github.com/Plume-org/Plume), the federated ActivityPub blogging engine written by the Plume contributors. Plume already runs, stores posts, serves an admin interface, and federates. Presence uses that running application as a functional basis from which features can be iterated.
+The starting tree is [Plume](https://github.com/Plume-org/Plume), the federated ActivityPub blogging engine written by the Plume contributors. Plume already runs, stores posts, serves an admin interface, and federates. Presence Engine uses that running application as a functional basis from which features can be iterated.
 
 Credit for the inherited design, implementation, translations, documentation, and community work belongs to the original Plume authors and contributors. The upstream project, documentation, and history remain at [joinplu.me](https://joinplu.me/), [docs.joinplu.me](https://docs.joinplu.me/), and [Plume-org/Plume](https://github.com/Plume-org/Plume). This fork is licensed under the GNU Affero General Public License v3.0, the same license as Plume.
 
-Presence has no long-term intent to maintain Plume's original design philosophy. The inherited architecture, product assumptions, and project identity are historical context for the current code. Presence will follow its own product direction as features are added and the application is reshaped.
+Presence Engine has no long-term intent to maintain Plume's original design philosophy. The inherited architecture, product assumptions, and project identity are historical context for the current code. Presence Engine will follow its own product direction as features are added and the application is reshaped.
 
 Articles and notes share one `content` table. Notes federate as ActivityPub `Note` objects. Comments stay replies on articles. Blogs remain the required publication container and the ActivityPub `Group`. Organizations are ActivityPub `Organization` actors; members may attach an organization to content, and an aliased hostname is an HTML view of that organization's pages. Canonical ActivityPub ids stay on the instance domain.
 
 ## Stack
 
-The current tree is Presence at `0.7.3-dev`:
+The current tree is Presence Engine at `0.7.3-dev`:
 
 - Rust, with the Rocket framework and Diesel for the database
 - Ructe templates, WebAssembly, and SCSS on the front end
@@ -51,7 +51,7 @@ docker compose up -d yugabyte yugabyte-init
 docker compose stop presence        # if the image container is running
 ./script/dev.sh prs migration run
 ./script/dev.sh prs search init     # once
-./script/dev.sh prs instance new -d '127.0.0.1:7878' -n 'Presence' -l 'CC-BY-SA'
+./script/dev.sh prs instance new -d '127.0.0.1:7878' -n 'Presence Engine' -l 'CC-BY-SA'
 ./script/dev.sh prs users new -n 'admin' -N 'Admin' -b 'Local admin' -e 'admin@localhost' -p 'change-me' --admin
 ./script/dev.sh run
 ```
@@ -72,7 +72,7 @@ cp presence.env.example presence.env
 docker compose up -d yugabyte
 docker compose run --rm --entrypoint /bin/prs presence migration run
 docker compose run --rm --entrypoint /bin/prs presence search init
-docker compose run --rm --entrypoint /bin/prs presence instance new -d '127.0.0.1:7878' -n 'Presence' -l 'CC-BY-SA'
+docker compose run --rm --entrypoint /bin/prs presence instance new -d '127.0.0.1:7878' -n 'Presence Engine' -l 'CC-BY-SA'
 docker compose run --rm --entrypoint /bin/prs presence users new -n 'admin' -N 'Admin' -b 'Local admin' -e 'admin@localhost' -p 'change-me' --admin
 docker compose up -d
 ```

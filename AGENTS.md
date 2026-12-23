@@ -8,7 +8,7 @@ Everything about Presence Engine lives in this repository, not the parent: issue
 
 ### Issue tracker
 
-Issues live as GitHub issues on `sematula/presence`. Pass `-R sematula/presence` to `gh`. See `docs/agents/issue-tracker.md`.
+Issues live as GitHub issues on `sematula/presence-engine`. Pass `-R sematula/presence-engine` to `gh`. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 

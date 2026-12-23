@@ -1,8 +1,12 @@
-# Presence
+# Presence Engine
 
-Presence is a publishing application. An instance hosts people, blogs, organizations, and applications. People publish articles and notes on blogs. An application is a publication container for its own articles and notes. Organizations can be attached to that content. Comments are replies on articles.
+Presence Engine is a Collaboration Network: a social network focused on collaborative, productive efforts. An instance hosts people, blogs, organizations, and applications. People share articles and notes on blogs. An application is a publication container for its own articles and notes. Organizations can be attached to that content. Comments are replies on articles.
 
 ## Language
+
+**Collaboration Network**:
+A social network focused on collaborative, productive efforts.
+_Avoid_: Publishing application, blogging engine, conventional social media
 
 **Instance**:
 The Fediverse server that hosts local accounts and publications, identified by one public domain. It tracks other instances so inboxes and outboxes can interact.
