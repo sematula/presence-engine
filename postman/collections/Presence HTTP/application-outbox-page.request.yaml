@@ -1,0 +1,26 @@
+$kind: http-request
+method: GET
+url: '{{base_url}}/a/{{application}}/outbox?page=1'
+order: 5650
+queryParams:
+  - key: page
+    value: '1'
+headers:
+  - key: Accept
+    value: application/activity+json
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Application outbox page lists published objects', () => {
+        pm.response.to.have.status(200);
+        pm.expect(pm.response.headers.get('Content-Type')).to.include('application/activity+json');
+        const body = pm.response.json();
+        pm.expect(body.type).to.eql('OrderedCollectionPage');
+        const dumped = JSON.stringify(body);
+        const name = pm.collectionVariables.get('application') || pm.environment.get('application');
+        const slug = pm.environment.get('article_slug') || pm.collectionVariables.get('article_slug');
+        const noteId = pm.environment.get('note_id') || pm.collectionVariables.get('note_id');
+        pm.expect(dumped).to.include('/a/' + name + '/' + slug + '/');
+        pm.expect(dumped).to.include('/a/' + name + '/log/' + noteId + '/');
+      });

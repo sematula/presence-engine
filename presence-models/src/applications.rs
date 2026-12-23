@@ -1,15 +1,20 @@
 use crate::{
+    ap_url,
     instance::Instance,
+    notes::Note,
+    posts::Post,
     safe_string::SafeString,
-    schema::applications,
-    Connection, Error, Result,
+    schema::{applications, posts},
+    Connection, Error, Result, CONFIG, ITEMS_PER_PAGE,
 };
 use activitystreams::{
     actor::{ApActor, Application as AsApplication},
+    base::AnyBase,
+    collection::{OrderedCollection, OrderedCollectionPage},
     iri_string::types::IriString,
     prelude::*,
 };
-use chrono::NaiveDateTime;
+use chrono::{NaiveDateTime, Utc};
 use diesel::{self, ExpressionMethods, QueryDsl, RunQueryDsl, SaveChangesDsl};
 use openssl::{
     hash::MessageDigest,
@@ -24,6 +29,29 @@ use presence_common::{
 use webfinger::*;
 
 const APPLICATION_PREFIX: &str = "a";
+const RESERVED_SLUGS: &[&str] = &["inbox", "outbox", "followers", "log"];
+
+#[derive(Insertable)]
+#[table_name = "posts"]
+struct NewApplicationContent {
+    blog_id: Option<i32>,
+    slug: String,
+    title: String,
+    content: SafeString,
+    published: bool,
+    license: String,
+    creation_date: Option<NaiveDateTime>,
+    ap_url: String,
+    subtitle: String,
+    source: String,
+    cover_id: Option<i32>,
+    kind: String,
+    author_id: Option<i32>,
+    url: Option<String>,
+    article_id: Option<i32>,
+    organization_id: Option<i32>,
+    application_id: Option<i32>,
+}
 
 #[derive(Queryable, Identifiable, Clone, AsChangeset, Debug)]
 #[changeset_options(treat_none_as_null = "true")]
@@ -119,6 +147,13 @@ impl Application {
             .map_err(Error::from)
     }
 
+    pub fn get(conn: &Connection, id: i32) -> Result<Self> {
+        applications::table
+            .filter(applications::id.eq(id))
+            .first(conn)
+            .map_err(Error::from)
+    }
+
     pub fn webfinger(&self, conn: &Connection) -> Result<Webfinger> {
         let instance = Instance::get(conn, self.instance_id)?;
         Ok(Webfinger {
@@ -147,6 +182,239 @@ impl Application {
             "publicKeyPem": self.public_key,
         });
         Ok(value)
+    }
+
+    pub fn article_url(&self, slug: &str) -> String {
+        ap_url(&format!(
+            "{}/a/{}/{}/",
+            CONFIG.base_url,
+            iri_percent_encode_seg(&self.fqn),
+            iri_percent_encode_seg(slug)
+        ))
+    }
+
+    pub fn publish_article(
+        &self,
+        conn: &Connection,
+        title: String,
+        source: String,
+        slug: Option<String>,
+    ) -> Result<Post> {
+        let slug = slug.unwrap_or_else(|| title.clone());
+        if slug.is_empty() || RESERVED_SLUGS.contains(&slug.as_str()) {
+            return Err(Error::InvalidValue);
+        }
+        let (html, _, _) = md_to_html(&source, None, false, None);
+        diesel::insert_into(posts::table)
+            .values(NewApplicationContent {
+                blog_id: None,
+                slug: slug.clone(),
+                title,
+                content: SafeString::new(&html),
+                published: true,
+                license: String::new(),
+                creation_date: Some(Utc::now().naive_utc()),
+                ap_url: self.article_url(&slug),
+                subtitle: String::new(),
+                source,
+                cover_id: None,
+                kind: "article".into(),
+                author_id: None,
+                url: None,
+                article_id: None,
+                organization_id: None,
+                application_id: Some(self.id),
+            })
+            .execute(conn)?;
+        self.find_article(conn, &slug)
+    }
+
+    pub fn find_article(&self, conn: &Connection, slug: &str) -> Result<Post> {
+        posts::table
+            .filter(posts::application_id.eq(self.id))
+            .filter(posts::slug.eq(slug))
+            .filter(posts::kind.eq("article"))
+            .filter(posts::published.eq(true))
+            .first(conn)
+            .map_err(Error::from)
+    }
+
+    pub fn note_url(&self, id: i32) -> String {
+        ap_url(&format!(
+            "{}/a/{}/log/{}/",
+            CONFIG.base_url,
+            iri_percent_encode_seg(&self.fqn),
+            id
+        ))
+    }
+
+    pub fn publish_note(&self, conn: &Connection, statement: String) -> Result<Note> {
+        let now = Utc::now().naive_utc();
+        let (html, _, _) = md_to_html(&statement, None, false, None);
+        diesel::insert_into(posts::table)
+            .values(NewApplicationContent {
+                blog_id: None,
+                slug: format!("note-{}", now.timestamp()),
+                title: statement.chars().take(500).collect(),
+                content: SafeString::new(&html),
+                published: true,
+                license: String::new(),
+                creation_date: Some(now),
+                ap_url: String::new(),
+                subtitle: String::new(),
+                source: statement,
+                cover_id: None,
+                kind: "note".into(),
+                author_id: None,
+                url: None,
+                article_id: None,
+                organization_id: None,
+                application_id: Some(self.id),
+            })
+            .execute(conn)?;
+        let mut note = Note::last(conn)?;
+        let slug = format!("note-{}", note.id);
+        let ap = self.note_url(note.id);
+        diesel::update(posts::table.filter(posts::id.eq(note.id)))
+            .set((posts::slug.eq(&slug), posts::ap_url.eq(&ap)))
+            .execute(conn)?;
+        note.slug = slug;
+        note.ap_url = ap;
+        Ok(note)
+    }
+
+    pub fn find_note(&self, conn: &Connection, id: i32) -> Result<Note> {
+        let note = Note::get(conn, id)?;
+        if note.application_id != Some(self.id) {
+            return Err(Error::NotFound);
+        }
+        Ok(note)
+    }
+
+    pub fn update_article(
+        &self,
+        conn: &Connection,
+        slug: &str,
+        title: Option<String>,
+        source: Option<String>,
+    ) -> Result<Post> {
+        let article = self.find_article(conn, slug)?;
+        let title = title.unwrap_or(article.title);
+        let source = source.unwrap_or(article.source);
+        let (html, _, _) = md_to_html(&source, None, false, None);
+        diesel::update(posts::table.filter(posts::id.eq(article.id)))
+            .set((
+                posts::title.eq(title),
+                posts::source.eq(source),
+                posts::content.eq(SafeString::new(&html)),
+            ))
+            .execute(conn)?;
+        self.find_article(conn, slug)
+    }
+
+    pub fn update_note(&self, conn: &Connection, id: i32, statement: String) -> Result<Note> {
+        let note = self.find_note(conn, id)?;
+        let (html, _, _) = md_to_html(&statement, None, false, None);
+        diesel::update(posts::table.filter(posts::id.eq(note.id)))
+            .set((
+                posts::title.eq(statement.chars().take(500).collect::<String>()),
+                posts::content.eq(SafeString::new(&html)),
+                posts::source.eq(statement),
+            ))
+            .execute(conn)?;
+        self.find_note(conn, id)
+    }
+
+    pub fn delete_article(&self, conn: &Connection, slug: &str) -> Result<()> {
+        let article = self.find_article(conn, slug)?;
+        diesel::delete(posts::table.filter(posts::id.eq(article.id))).execute(conn)?;
+        Ok(())
+    }
+
+    pub fn delete_note(&self, conn: &Connection, id: i32) -> Result<()> {
+        let note = self.find_note(conn, id)?;
+        diesel::delete(posts::table.filter(posts::id.eq(note.id))).execute(conn)?;
+        Ok(())
+    }
+
+    fn published_count(&self, conn: &Connection) -> Result<i64> {
+        posts::table
+            .filter(posts::application_id.eq(self.id))
+            .filter(posts::published.eq(true))
+            .count()
+            .get_result(conn)
+            .map_err(Error::from)
+    }
+
+    fn published_objects(
+        &self,
+        conn: &Connection,
+        (min, max): (i32, i32),
+    ) -> Result<Vec<serde_json::Value>> {
+        let rows = posts::table
+            .filter(posts::application_id.eq(self.id))
+            .filter(posts::published.eq(true))
+            .order(posts::creation_date.desc())
+            .then_order_by(posts::id.desc())
+            .offset(min.into())
+            .limit((max - min).into())
+            .load::<Post>(conn)?;
+        let mut objects = Vec::new();
+        for row in rows {
+            let value = if row.kind == "note" {
+                serde_json::to_value(Note::get(conn, row.id)?.to_activity(conn)?)
+                    .map_err(|_| Error::SerDe)?
+            } else {
+                serde_json::to_value(row.to_activity(conn)?).map_err(|_| Error::SerDe)?
+            };
+            objects.push(value);
+        }
+        Ok(objects)
+    }
+
+    pub fn outbox_collection(&self, conn: &Connection) -> Result<OrderedCollection> {
+        let n_acts = self.published_count(conn)?;
+        let mut coll = OrderedCollection::new();
+        coll.set_total_items(n_acts as u64);
+        coll.set_first(format!("{}?page=1", &self.outbox_url).parse::<IriString>()?);
+        coll.set_last(
+            format!(
+                "{}?page={}",
+                &self.outbox_url,
+                (n_acts as u64 + ITEMS_PER_PAGE as u64 - 1) as u64 / ITEMS_PER_PAGE as u64
+            )
+            .parse::<IriString>()?,
+        );
+        Ok(coll)
+    }
+
+    pub fn outbox_collection_page(
+        &self,
+        conn: &Connection,
+        (min, max): (i32, i32),
+    ) -> Result<OrderedCollectionPage> {
+        let objects = self.published_objects(conn, (min, max))?;
+        let n_acts = self.published_count(conn)?;
+        let mut coll = OrderedCollectionPage::new();
+        coll.set_many_items(
+            objects
+                .iter()
+                .filter_map(|value| AnyBase::from_arbitrary_json(value).ok()),
+        );
+        coll.set_part_of(self.outbox_url.parse::<IriString>()?);
+        if min > 0 {
+            coll.set_prev(
+                format!("{}?page={}", &self.outbox_url, min / ITEMS_PER_PAGE)
+                    .parse::<IriString>()?,
+            );
+        }
+        if n_acts - i64::from(min) > i64::from(ITEMS_PER_PAGE) {
+            coll.set_next(
+                format!("{}?page={}", &self.outbox_url, min / ITEMS_PER_PAGE + 2)
+                    .parse::<IriString>()?,
+            );
+        }
+        Ok(coll)
     }
 
     fn get_keypair(&self) -> Result<PKey<Private>> {

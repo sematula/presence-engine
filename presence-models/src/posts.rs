@@ -1,5 +1,5 @@
 use crate::{
-    ap_url, blogs::Blog, instance::Instance, medias::Media, mentions::Mention, post_authors::*,
+    ap_url, applications::Application, blogs::Blog, instance::Instance, medias::Media, mentions::Mention, post_authors::*,
     safe_string::SafeString, schema::posts, tags::*, timeline::*, users::User, Connection, Error,
     PostEvent::*, Result, CONFIG, POST_CHAN,
 };
@@ -34,7 +34,7 @@ static BLOG_FQN_CACHE: Lazy<Mutex<HashMap<i32, String>>> = Lazy::new(|| Mutex::n
 #[changeset_options(treat_none_as_null = "true")]
 pub struct Post {
     pub id: i32,
-    pub blog_id: i32,
+    pub blog_id: Option<i32>,
     pub slug: String,
     pub title: String,
     pub content: SafeString,
@@ -50,6 +50,7 @@ pub struct Post {
     pub url: Option<String>,
     pub article_id: Option<i32>,
     pub organization_id: Option<i32>,
+    pub application_id: Option<i32>,
 }
 
 #[derive(Insertable)]
@@ -72,7 +73,7 @@ pub struct NewPost {
 #[derive(Insertable)]
 #[table_name = "posts"]
 struct NewArticleRow {
-    pub blog_id: i32,
+    pub blog_id: Option<i32>,
     pub slug: String,
     pub title: String,
     pub content: SafeString,
@@ -88,6 +89,7 @@ struct NewArticleRow {
     pub url: Option<String>,
     pub article_id: Option<i32>,
     pub organization_id: Option<i32>,
+    pub application_id: Option<i32>,
 }
 
 impl Post {
@@ -175,7 +177,7 @@ impl Post {
         }
         diesel::insert_into(posts::table)
             .values(NewArticleRow {
-                blog_id: new.blog_id,
+                blog_id: Some(new.blog_id),
                 slug: new.slug,
                 title: new.title,
                 content: new.content,
@@ -191,6 +193,7 @@ impl Post {
                 url: None,
                 article_id: None,
                 organization_id: new.organization_id,
+                application_id: None,
             })
             .execute(conn)?;
         let post = Self::last(conn)?;
@@ -416,7 +419,7 @@ impl Post {
     pub fn get_blog(&self, conn: &Connection) -> Result<Blog> {
         use crate::schema::blogs;
         blogs::table
-            .filter(blogs::id.eq(self.blog_id))
+            .filter(blogs::id.eq(self.blog_id.ok_or(Error::NotFound)?))
             .first(conn)
             .map_err(Error::from)
     }
@@ -428,14 +431,15 @@ impl Post {
     /// but Diesel doesn't allow it currently.
     /// If sometime Diesel allow it, this method should be removed.
     pub fn get_blog_fqn(&self, conn: &Connection) -> String {
-        if let Some(blog_fqn) = BLOG_FQN_CACHE.lock().unwrap().get(&self.blog_id) {
+        let blog_id = self.blog_id.expect("blog article");
+        if let Some(blog_fqn) = BLOG_FQN_CACHE.lock().unwrap().get(&blog_id) {
             return blog_fqn.to_string();
         }
         let blog_fqn = self.get_blog(conn).unwrap().fqn;
         BLOG_FQN_CACHE
             .lock()
             .unwrap()
-            .insert(self.blog_id, blog_fqn.clone());
+            .insert(blog_id, blog_fqn.clone());
         blog_fqn
     }
 
@@ -493,7 +497,15 @@ impl Post {
             .into_iter()
             .filter_map(|x| x.ap_url.parse::<IriString>().ok())
             .collect::<Vec<IriString>>();
-        authors.push(self.get_blog(conn)?.ap_url.parse::<IriString>()?); // add the blog URL here too
+        if let Some(application_id) = self.application_id {
+            authors.push(
+                Application::get(conn, application_id)?
+                    .ap_url
+                    .parse::<IriString>()?,
+            );
+        } else if let Ok(blog) = self.get_blog(conn) {
+            authors.push(blog.ap_url.parse::<IriString>()?);
+        }
         article.set_many_attributed_tos(authors);
         article.set_content(self.content.get().clone());
         let source = AnyBase::from_arbitrary_json(serde_json::json!({
@@ -1222,7 +1234,7 @@ mod tests {
                 InboxResult::Post(p) => {
                     assert!(p.is_author(conn, users[0].id).unwrap());
                     assert_eq!(p.source, "Hello".to_owned());
-                    assert_eq!(p.blog_id, blogs[0].id);
+                    assert_eq!(p.blog_id, Some(blogs[0].id));
                     assert_eq!(p.content, SafeString::new("Hello"));
                     assert_eq!(p.subtitle, "Testing".to_owned());
                     assert_eq!(p.title, "Yo".to_owned());

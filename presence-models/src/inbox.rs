@@ -291,7 +291,7 @@ pub(crate) mod tests {
             match super::inbox(&conn, act).unwrap() {
                 super::InboxResult::Note(n) => {
                     assert_eq!(n.author_id(), users[0].id);
-                    assert_eq!(n.blog_id, blogs[0].id);
+                    assert_eq!(n.blog_id, Some(blogs[0].id));
                     assert_eq!(n.source, "A standalone note.");
                     assert!(n.article_id.is_none());
                 }
@@ -330,7 +330,7 @@ pub(crate) mod tests {
                 super::InboxResult::Post(p) => {
                     assert!(p.is_author(&conn, users[0].id).unwrap());
                     assert_eq!(p.source, "Hello".to_owned());
-                    assert_eq!(p.blog_id, blogs[0].id);
+                    assert_eq!(p.blog_id, Some(blogs[0].id));
                     assert_eq!(p.content, SafeString::new("Hello"));
                     assert_eq!(p.subtitle, "Bye".to_owned());
                     assert_eq!(p.title, "Testing".to_owned());

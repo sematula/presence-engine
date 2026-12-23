@@ -1,0 +1,19 @@
+$kind: http-request
+method: GET
+url: '{{base_url}}/a/{{application}}/outbox'
+order: 5600
+headers:
+  - key: Accept
+    value: application/activity+json
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Application outbox is a paged OrderedCollection', () => {
+        pm.response.to.have.status(200);
+        pm.expect(pm.response.headers.get('Content-Type')).to.include('application/activity+json');
+        const body = pm.response.json();
+        pm.expect(body.type).to.eql('OrderedCollection');
+        pm.expect(body.totalItems).to.be.at.least(2);
+        pm.expect(body.first).to.include('/outbox?page=1');
+      });

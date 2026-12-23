@@ -255,7 +255,7 @@ table! {
     #[sql_name = "content"]
     posts (id) {
         id -> Int4,
-        blog_id -> Int4,
+        blog_id -> Nullable<Int4>,
         slug -> Varchar,
         title -> Varchar,
         content -> Text,
@@ -271,6 +271,7 @@ table! {
         url -> Nullable<Text>,
         article_id -> Nullable<Int4>,
         organization_id -> Nullable<Int4>,
+        application_id -> Nullable<Int4>,
     }
 }
 
@@ -365,6 +366,7 @@ joinable!(mentions -> users (mentioned_id));
 joinable!(notifications -> users (user_id));
 joinable!(post_authors -> posts (post_id));
 joinable!(post_authors -> users (author_id));
+joinable!(posts -> applications (application_id));
 joinable!(posts -> blogs (blog_id));
 joinable!(posts -> medias (cover_id));
 joinable!(reshares -> posts (post_id));

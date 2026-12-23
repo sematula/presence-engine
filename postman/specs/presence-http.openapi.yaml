@@ -2,7 +2,7 @@ openapi: 3.0.3
 info:
   title: Presence HTTP
   version: 0.7.3-dev
-  description: Loco health, NodeInfo discovery, and remounted ActivityPub routes on the Presence Loco process.
+  description: Loco health, NodeInfo discovery, remounted ActivityPub routes, and Application articles, notes, and outbox.
 servers:
   - url: http://127.0.0.1:7878
 paths:
@@ -139,6 +139,70 @@ paths:
                 outbox: http://127.0.0.1:7878/a/demo/outbox
         '406':
           description: HTML Accept is not served
+  /a/{name}/outbox:
+    get:
+      summary: Application outbox
+      parameters:
+        - $ref: '#/components/parameters/ActorName'
+        - in: query
+          name: page
+          schema:
+            type: integer
+            minimum: 1
+          description: When present, returns an OrderedCollectionPage.
+      responses:
+        '200':
+          description: OrderedCollection of published Application articles and notes. Read objects from `?page=`. Unsigned local GET succeeds.
+          content:
+            application/activity+json:
+              schema:
+                $ref: '#/components/schemas/OrderedCollection'
+        '404':
+          description: Application not found
+  /a/{name}/{slug}/:
+    get:
+      summary: Application article
+      parameters:
+        - $ref: '#/components/parameters/ActorName'
+        - in: path
+          name: slug
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/ActivityPubAccept'
+      responses:
+        '200':
+          description: Standard ActivityPub Article. Canonical IDs use the trailing slash. Unsigned local GET succeeds.
+          content:
+            application/activity+json:
+              schema:
+                $ref: '#/components/schemas/Article'
+        '404':
+          description: Application or article not found
+        '406':
+          description: HTML Accept is not served
+  /a/{name}/log/{id}/:
+    get:
+      summary: Application note
+      parameters:
+        - $ref: '#/components/parameters/ActorName'
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+        - $ref: '#/components/parameters/ActivityPubAccept'
+      responses:
+        '200':
+          description: Standard ActivityPub Note. Canonical IDs use the trailing slash. Unsigned local GET succeeds.
+          content:
+            application/activity+json:
+              schema:
+                $ref: '#/components/schemas/Note'
+        '404':
+          description: Application or note not found
+        '406':
+          description: HTML Accept is not served
   /inbox:
     post:
       summary: Shared inbox
@@ -213,3 +277,45 @@ components:
         type:
           type: string
           enum: [OrderedCollection]
+        totalItems:
+          type: integer
+        first:
+          type: string
+        last:
+          type: string
+        items:
+          type: array
+          items:
+            type: object
+    Article:
+      type: object
+      required: [type, id, name, content, attributedTo]
+      properties:
+        type:
+          type: string
+          enum: [Article]
+        id:
+          type: string
+        name:
+          type: string
+        content:
+          type: string
+        attributedTo:
+          type: array
+          items:
+            type: string
+    Note:
+      type: object
+      required: [type, id, content, attributedTo]
+      properties:
+        type:
+          type: string
+          enum: [Note]
+        id:
+          type: string
+        content:
+          type: string
+        attributedTo:
+          type: array
+          items:
+            type: string

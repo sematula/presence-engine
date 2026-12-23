@@ -12,3 +12,9 @@ values:
   - key: application
     value: demo
     description: Local Application preferred username
+  - key: article_slug
+    value: hello-application
+    description: Published Application article slug used by local GET checks
+  - key: note_id
+    value: '6201'
+    description: Published Application note id used by local GET checks

@@ -234,7 +234,10 @@ impl WithList {
             List::List(name) => {
                 let list = lists::List::find_for_user_by_name(conn, timeline.user_id, name)?;
                 match (self, list.kind()) {
-                    (WithList::Blog, ListType::Blog) => list.contains_blog(conn, post.blog_id),
+                    (WithList::Blog, ListType::Blog) => match post.blog_id {
+                        Some(blog_id) => list.contains_blog(conn, blog_id),
+                        None => Ok(false),
+                    },
                     (WithList::Author { boosts, likes }, ListType::User) => match kind {
                         Kind::Original => Ok(list
                             .list_users(conn)?
@@ -287,7 +290,7 @@ impl WithList {
                 WithList::Blog => Ok(list
                     .iter()
                     .filter_map(|b| Blog::find_by_fqn(conn, b).ok())
-                    .any(|b| b.id == post.blog_id)),
+                    .any(|b| Some(b.id) == post.blog_id)),
                 WithList::Author { boosts, likes } => match kind {
                     Kind::Original => Ok(list
                         .iter()

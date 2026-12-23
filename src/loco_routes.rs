@@ -55,6 +55,12 @@ pub fn router() -> Router {
         .route("/o/{name}/", get(organization))
         .route("/a/{name}", get(application))
         .route("/a/{name}/", get(application))
+        .route("/a/{name}/outbox", get(application_outbox))
+        .route("/a/{name}/outbox/", get(application_outbox))
+        .route("/a/{name}/log/{id}", get(application_note))
+        .route("/a/{name}/log/{id}/", get(application_note))
+        .route("/a/{name}/{slug}", get(application_article))
+        .route("/a/{name}/{slug}/", get(application_article))
         .route("/inbox", post(shared_inbox))
         .route("/inbox/", post(shared_inbox))
         .route("/.well-known/webfinger", get(webfinger))
@@ -217,6 +223,67 @@ async fn person_followers(Path(name): Path<String>, headers: HeaderMap) -> Respo
     })
 }
 
+async fn application_outbox(Path(name): Path<String>, Query(query): Query<OutboxQuery>) -> Response {
+    let Some(conn) = crate::db_conn() else {
+        return StatusCode::SERVICE_UNAVAILABLE.into_response();
+    };
+    let Ok(application) = Application::find_by_fqn(&conn, &name) else {
+        return StatusCode::NOT_FOUND.into_response();
+    };
+    match query.page {
+        Some(page) => match application.outbox_collection_page(&conn, page_limits(page)) {
+            Ok(collection) => activity_json(collection),
+            Err(_) => StatusCode::INTERNAL_SERVER_ERROR.into_response(),
+        },
+        None => match application.outbox_collection(&conn) {
+            Ok(collection) => activity_json(collection),
+            Err(_) => StatusCode::INTERNAL_SERVER_ERROR.into_response(),
+        },
+    }
+}
+
+async fn application_note(
+    Path((name, id)): Path<(String, i32)>,
+    headers: HeaderMap,
+) -> Response {
+    actor_document(&headers, || {
+        let Some(conn) = crate::db_conn() else {
+            return StatusCode::SERVICE_UNAVAILABLE.into_response();
+        };
+        let Ok(application) = Application::find_by_fqn(&conn, &name) else {
+            return StatusCode::NOT_FOUND.into_response();
+        };
+        let Ok(note) = application.find_note(&conn, id) else {
+            return StatusCode::NOT_FOUND.into_response();
+        };
+        match note.to_activity(&conn) {
+            Ok(activity) => activity_json(activity),
+            Err(_) => StatusCode::INTERNAL_SERVER_ERROR.into_response(),
+        }
+    })
+}
+
+async fn application_article(
+    Path((name, slug)): Path<(String, String)>,
+    headers: HeaderMap,
+) -> Response {
+    actor_document(&headers, || {
+        let Some(conn) = crate::db_conn() else {
+            return StatusCode::SERVICE_UNAVAILABLE.into_response();
+        };
+        let Ok(application) = Application::find_by_fqn(&conn, &name) else {
+            return StatusCode::NOT_FOUND.into_response();
+        };
+        let Ok(article) = application.find_article(&conn, &slug) else {
+            return StatusCode::NOT_FOUND.into_response();
+        };
+        match article.to_activity(&conn) {
+            Ok(activity) => activity_json(activity),
+            Err(_) => StatusCode::INTERNAL_SERVER_ERROR.into_response(),
+        }
+    })
+}
+
 async fn article(
     Path((blog, slug)): Path<(String, String)>,
     headers: HeaderMap,
@@ -252,7 +319,7 @@ async fn note(Path((blog, id)): Path<(String, i32)>, headers: HeaderMap) -> Resp
         let Ok(note) = Note::get(&conn, id) else {
             return StatusCode::NOT_FOUND.into_response();
         };
-        if note.blog_id != blog.id {
+        if note.blog_id != Some(blog.id) {
             return StatusCode::NOT_FOUND.into_response();
         }
         match note.to_activity(&conn) {

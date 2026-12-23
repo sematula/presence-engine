@@ -27,7 +27,7 @@ use std::sync::Arc;
 #[table_name = "posts"]
 pub struct Note {
     pub id: i32,
-    pub blog_id: i32,
+    pub blog_id: Option<i32>,
     pub slug: String,
     pub title: String,
     pub content: SafeString,
@@ -43,12 +43,13 @@ pub struct Note {
     pub url: Option<String>,
     pub article_id: Option<i32>,
     pub organization_id: Option<i32>,
+    pub application_id: Option<i32>,
 }
 
 #[derive(Insertable)]
 #[table_name = "posts"]
 pub struct NewNote {
-    pub blog_id: i32,
+    pub blog_id: Option<i32>,
     pub slug: String,
     pub title: String,
     pub content: SafeString,
@@ -64,6 +65,7 @@ pub struct NewNote {
     pub url: Option<String>,
     pub article_id: Option<i32>,
     pub organization_id: Option<i32>,
+    pub application_id: Option<i32>,
 }
 
 impl Note {
@@ -120,7 +122,7 @@ impl Note {
         let now = Utc::now().naive_utc();
         diesel::insert_into(posts::table)
             .values(NewNote {
-                blog_id: blog.id,
+                blog_id: Some(blog.id),
                 slug: format!("note-{}", now.timestamp()),
                 title: statement.chars().take(500).collect(),
                 content: SafeString::new(&statement),
@@ -136,6 +138,7 @@ impl Note {
                 url,
                 article_id,
                 organization_id,
+                application_id: None,
             })
             .execute(conn)?;
         let mut note = Self::last(conn)?;
@@ -228,7 +231,7 @@ impl Note {
     }
 
     pub fn get_blog(&self, conn: &Connection) -> Result<Blog> {
-        Blog::get(conn, self.blog_id)
+        Blog::get(conn, self.blog_id.ok_or(Error::NotFound)?)
     }
 
     pub fn get_author(&self, conn: &Connection) -> Result<User> {
@@ -243,19 +246,31 @@ impl Note {
     }
 
     pub fn to_activity(&self, conn: &Connection) -> Result<AsNote> {
-        let author = self.get_author(conn)?;
-        let blog = self.get_blog(conn)?;
+        let mut attributed = Vec::new();
+        if let Some(application_id) = self.application_id {
+            attributed.push(
+                crate::applications::Application::get(conn, application_id)?
+                    .ap_url
+                    .parse::<IriString>()?,
+            );
+        } else {
+            let author = self.get_author(conn)?;
+            let blog = self.get_blog(conn)?;
+            attributed.push(author.ap_url.parse::<IriString>()?);
+            attributed.push(blog.ap_url.parse::<IriString>()?);
+        }
         let mut note = AsNote::new();
         note.set_id(self.ap_url.parse::<IriString>()?);
-        note.set_content(self.source.clone());
+        if self.application_id.is_some() {
+            note.set_content(self.content.get().clone());
+        } else {
+            note.set_content(self.source.clone());
+        }
         note.set_published(
             OffsetDateTime::from_unix_timestamp_nanos(self.creation_date.timestamp_nanos().into())
                 .expect("OffsetDateTime"),
         );
-        note.set_many_attributed_tos(vec![
-            author.ap_url.parse::<IriString>()?,
-            blog.ap_url.parse::<IriString>()?,
-        ]);
+        note.set_many_attributed_tos(attributed);
         note.set_many_tos(vec![PUBLIC_VISIBILITY.parse::<IriString>()?]);
         if let Some(url) = &self.url {
             note.set_url(url.parse::<IriString>()?);

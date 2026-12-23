@@ -69,7 +69,20 @@ Create a local organization with `./script/dev.sh prs organizations new -n acme 
 
 Create a local Application with `./script/dev.sh prs applications new -n demo -t 'Demo Application'`. Application actor documents are served at `/a/<name>/`. WebFinger resolves `acct:<name>@<host>` to that actor.
 
-Loco serves `/_ping`, `/_health`, and `/_readiness`. Remounted ActivityPub routes include Person, Blog, Organization, and Application actor documents, Person and Blog outboxes, article, note, and comment objects, Person and shared inboxes, WebFinger, NodeInfo, and host-meta. Canonical actor and article IDs keep their trailing slash. Unsigned GET of those documents returns ActivityPub.
+Publish Application articles and notes with `prs`, without a blog:
+
+```sh
+./script/dev.sh prs applications article -n demo -t 'Hello Application' -c 'Body of the article' --slug hello-application
+./script/dev.sh prs applications note -n demo -c 'A short Application update'
+./script/dev.sh prs applications update -n demo --slug hello-application -t 'Updated title' -c 'Updated body'
+./script/dev.sh prs applications update -n demo --note 1 -c 'Updated note'
+./script/dev.sh prs applications delete -n demo --slug hello-application
+./script/dev.sh prs applications delete -n demo --note 1
+```
+
+GET `/a/<name>/<slug>/` returns the Article, GET `/a/<name>/log/<id>/` returns the Note, and GET `/a/<name>/outbox` lists those published objects.
+
+Loco serves `/_ping`, `/_health`, and `/_readiness`. Remounted ActivityPub routes include Person, Blog, Organization, and Application actor documents, Person, Blog, and Application outboxes, article, note, and comment objects, Person and shared inboxes, WebFinger, NodeInfo, and host-meta. Canonical actor and article IDs keep their trailing slash. Unsigned GET of those documents returns ActivityPub.
 
 ## Local stack
 

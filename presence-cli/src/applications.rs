@@ -15,6 +15,83 @@ pub fn command<'a, 'b>() -> App<'a, 'b> {
                         .takes_value(true),
                 ),
         )
+        .subcommand(
+            SubCommand::with_name("article")
+                .about("Publish an article on an Application")
+                .arg(
+                    Arg::with_name("name")
+                        .short("n")
+                        .long("name")
+                        .takes_value(true)
+                        .required(true),
+                )
+                .arg(
+                    Arg::with_name("title")
+                        .short("t")
+                        .long("title")
+                        .takes_value(true)
+                        .required(true),
+                )
+                .arg(
+                    Arg::with_name("content")
+                        .short("c")
+                        .long("content")
+                        .takes_value(true)
+                        .required(true),
+                )
+                .arg(Arg::with_name("slug").long("slug").takes_value(true)),
+        )
+        .subcommand(
+            SubCommand::with_name("note")
+                .about("Publish a note on an Application")
+                .arg(
+                    Arg::with_name("name")
+                        .short("n")
+                        .long("name")
+                        .takes_value(true)
+                        .required(true),
+                )
+                .arg(
+                    Arg::with_name("content")
+                        .short("c")
+                        .long("content")
+                        .takes_value(true)
+                        .required(true),
+                ),
+        )
+        .subcommand(
+            SubCommand::with_name("update")
+                .about("Update an Application article or note")
+                .arg(
+                    Arg::with_name("name")
+                        .short("n")
+                        .long("name")
+                        .takes_value(true)
+                        .required(true),
+                )
+                .arg(Arg::with_name("slug").long("slug").takes_value(true))
+                .arg(Arg::with_name("note").long("note").takes_value(true))
+                .arg(Arg::with_name("title").short("t").long("title").takes_value(true))
+                .arg(
+                    Arg::with_name("content")
+                        .short("c")
+                        .long("content")
+                        .takes_value(true),
+                ),
+        )
+        .subcommand(
+            SubCommand::with_name("delete")
+                .about("Delete an Application article or note")
+                .arg(
+                    Arg::with_name("name")
+                        .short("n")
+                        .long("name")
+                        .takes_value(true)
+                        .required(true),
+                )
+                .arg(Arg::with_name("slug").long("slug").takes_value(true))
+                .arg(Arg::with_name("note").long("note").takes_value(true)),
+        )
 }
 
 pub fn run(args: &ArgMatches<'_>, conn: &Connection) {
@@ -35,6 +112,70 @@ pub fn run(args: &ArgMatches<'_>, conn: &Connection) {
             )
             .expect("insert application");
             println!("Created Application {}", application.fqn);
+        }
+        ("article", Some(args)) => {
+            let application =
+                Application::find_by_fqn(conn, args.value_of("name").expect("name")).expect("application");
+            let article = application
+                .publish_article(
+                    conn,
+                    args.value_of("title").expect("title").to_string(),
+                    args.value_of("content").expect("content").to_string(),
+                    args.value_of("slug").map(str::to_string),
+                )
+                .expect("publish article");
+            println!("Published article {}", article.ap_url);
+        }
+        ("note", Some(args)) => {
+            let application =
+                Application::find_by_fqn(conn, args.value_of("name").expect("name")).expect("application");
+            let note = application
+                .publish_note(conn, args.value_of("content").expect("content").to_string())
+                .expect("publish note");
+            println!("Published note {}", note.ap_url);
+        }
+        ("update", Some(args)) => {
+            let application =
+                Application::find_by_fqn(conn, args.value_of("name").expect("name")).expect("application");
+            if let Some(slug) = args.value_of("slug") {
+                let article = application
+                    .update_article(
+                        conn,
+                        slug,
+                        args.value_of("title").map(str::to_string),
+                        args.value_of("content").map(str::to_string),
+                    )
+                    .expect("update article");
+                println!("Updated article {}", article.ap_url);
+            } else if let Some(note_id) = args.value_of("note") {
+                let note = application
+                    .update_note(
+                        conn,
+                        note_id.parse().expect("note id"),
+                        args.value_of("content").expect("content").to_string(),
+                    )
+                    .expect("update note");
+                println!("Updated note {}", note.ap_url);
+            } else {
+                panic!("update needs --slug or --note");
+            }
+        }
+        ("delete", Some(args)) => {
+            let application =
+                Application::find_by_fqn(conn, args.value_of("name").expect("name")).expect("application");
+            if let Some(slug) = args.value_of("slug") {
+                application
+                    .delete_article(conn, slug)
+                    .expect("delete article");
+                println!("Deleted article {}", slug);
+            } else if let Some(note_id) = args.value_of("note") {
+                application
+                    .delete_note(conn, note_id.parse().expect("note id"))
+                    .expect("delete note");
+                println!("Deleted note {}", note_id);
+            } else {
+                panic!("delete needs --slug or --note");
+            }
         }
         _ => println!("Unknown applications command"),
     }

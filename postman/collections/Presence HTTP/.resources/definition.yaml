@@ -9,3 +9,7 @@ variables:
     value: admin
   - key: application
     value: demo
+  - key: article_slug
+    value: hello-application
+  - key: note_id
+    value: '6201'
