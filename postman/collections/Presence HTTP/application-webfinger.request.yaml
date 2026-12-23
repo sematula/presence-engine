@@ -1,0 +1,20 @@
+$kind: http-request
+method: GET
+url: '{{base_url}}/.well-known/webfinger?resource=acct:{{application}}@{{host}}'
+order: 7500
+queryParams:
+  - key: resource
+    value: 'acct:{{application}}@{{host}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('WebFinger advertises the canonical Application ID', () => {
+        pm.response.to.have.status(200);
+        const name = pm.environment.get('application') || pm.collectionVariables.get('application') || 'demo';
+        pm.expect(pm.response.json().subject).to.eql('acct:' + name + '@' + (pm.environment.get('host') || '127.0.0.1:7878'));
+        const self = (pm.response.json().links || []).find((link) => link.rel === 'self');
+        pm.expect(self).to.exist;
+        pm.expect(self.type).to.eql('application/activity+json');
+        pm.expect(self.href).to.include('/a/' + name + '/');
+      });

@@ -9,3 +9,6 @@ values:
   - key: person
     value: admin
     description: Local Person preferred username
+  - key: application
+    value: demo
+    description: Local Application preferred username

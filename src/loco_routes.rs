@@ -13,6 +13,7 @@ use axum::{
 use presence_common::activity_pub::{context, request::Digest, wants_activitypub};
 use presence_common::headers::HeaderMap as PresenceHeaders;
 use presence_models::{
+    applications::Application,
     blogs::Blog,
     comments::Comment,
     db_conn::DbConn,
@@ -52,6 +53,8 @@ pub fn router() -> Router {
         .route("/~/{blog}/{slug}/comment/{id}/", get(comment))
         .route("/o/{name}", get(organization))
         .route("/o/{name}/", get(organization))
+        .route("/a/{name}", get(application))
+        .route("/a/{name}/", get(application))
         .route("/inbox", post(shared_inbox))
         .route("/inbox/", post(shared_inbox))
         .route("/.well-known/webfinger", get(webfinger))
@@ -94,6 +97,10 @@ async fn organization(Path(name): Path<String>, headers: HeaderMap) -> Response 
     actor_document(&headers, || organization_activity(&name))
 }
 
+async fn application(Path(name): Path<String>, headers: HeaderMap) -> Response {
+    actor_document(&headers, || application_activity(&name))
+}
+
 fn person_activity(name: &str) -> Response {
     let Some(conn) = crate::db_conn() else {
         return StatusCode::SERVICE_UNAVAILABLE.into_response();
@@ -128,6 +135,19 @@ fn organization_activity(name: &str) -> Response {
         return StatusCode::NOT_FOUND.into_response();
     };
     match org.to_activity() {
+        Ok(activity) => activity_json(activity),
+        Err(_) => StatusCode::INTERNAL_SERVER_ERROR.into_response(),
+    }
+}
+
+fn application_activity(name: &str) -> Response {
+    let Some(conn) = crate::db_conn() else {
+        return StatusCode::SERVICE_UNAVAILABLE.into_response();
+    };
+    let Ok(application) = Application::find_by_fqn(&conn, name) else {
+        return StatusCode::NOT_FOUND.into_response();
+    };
+    match application.to_activity() {
         Ok(activity) => activity_json(activity),
         Err(_) => StatusCode::INTERNAL_SERVER_ERROR.into_response(),
     }

@@ -3,6 +3,7 @@ use diesel::Connection;
 use presence_models::{instance::Instance, Connection as Conn, CONFIG};
 use std::io::{self, prelude::*};
 
+mod applications;
 mod instance;
 mod list;
 mod migration;
@@ -22,6 +23,7 @@ fn main() {
         .subcommand(timeline::command())
         .subcommand(list::command())
         .subcommand(organizations::command())
+        .subcommand(applications::command())
         .subcommand(users::command());
     let matches = app.clone().get_matches();
 
@@ -49,6 +51,9 @@ fn main() {
         ("lists", Some(args)) => list::run(args, &conn.expect("Couldn't connect to the database.")),
         ("organizations", Some(args)) => {
             organizations::run(args, &conn.expect("Couldn't connect to the database."))
+        }
+        ("applications", Some(args)) => {
+            applications::run(args, &conn.expect("Couldn't connect to the database."))
         }
         ("users", Some(args)) => {
             users::run(args, &conn.expect("Couldn't connect to the database."))

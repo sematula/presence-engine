@@ -63,7 +63,7 @@ paths:
             type: string
       responses:
         '200':
-          description: JRD for a local Person or Blog
+          description: JRD for a local Person, Blog, or Application
           content:
             application/jrd+json:
               schema:
@@ -119,6 +119,26 @@ paths:
             application/activity+json:
               schema:
                 $ref: '#/components/schemas/Actor'
+  /a/{name}/:
+    get:
+      summary: Application actor document
+      parameters:
+        - $ref: '#/components/parameters/ActorName'
+        - $ref: '#/components/parameters/ActivityPubAccept'
+      responses:
+        '200':
+          description: Application ActivityStreams document. Canonical IDs use the trailing slash. Unsigned local GET succeeds.
+          content:
+            application/activity+json:
+              schema:
+                $ref: '#/components/schemas/ApplicationActor'
+              example:
+                type: Application
+                preferredUsername: demo
+                inbox: http://127.0.0.1:7878/a/demo/inbox
+                outbox: http://127.0.0.1:7878/a/demo/outbox
+        '406':
+          description: HTML Accept is not served
   /inbox:
     post:
       summary: Shared inbox
@@ -163,6 +183,29 @@ components:
           type: string
         preferredUsername:
           type: string
+    ApplicationActor:
+      type: object
+      required: [type, preferredUsername, inbox, outbox, publicKey]
+      properties:
+        type:
+          type: string
+          enum: [Application]
+        preferredUsername:
+          type: string
+        inbox:
+          type: string
+        outbox:
+          type: string
+        publicKey:
+          type: object
+          required: [publicKeyPem]
+          properties:
+            id:
+              type: string
+            owner:
+              type: string
+            publicKeyPem:
+              type: string
     OrderedCollection:
       type: object
       required: [type]

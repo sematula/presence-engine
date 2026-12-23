@@ -63,6 +63,7 @@ Person WebFinger also still advertises an OStatus subscribe template at `/remote
 | `GET /~/{blog}/log/{id}` and the trailing-slash variant | Note object |
 | `GET /~/{blog}/{slug}/comment/{id}` and the trailing-slash variant | Comment object |
 | `GET /o/{name}` and `/o/{name}/` | Organization actor |
+| `GET /a/{name}` and `/a/{name}/` | Application actor |
 | `GET /.well-known/webfinger` | WebFinger |
 | `GET /.well-known/nodeinfo`, `/nodeinfo/{version}` | NodeInfo |
 | `GET /.well-known/host-meta` | host-meta |

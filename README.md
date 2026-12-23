@@ -8,7 +8,7 @@ Credit for the inherited design, implementation, translations, documentation, an
 
 Presence Engine has no long-term intent to maintain Plume's original design philosophy. The inherited architecture, product assumptions, and project identity are historical context for the current code. Presence Engine will follow its own product direction as features are added and the application is reshaped.
 
-The current tree stores articles and notes in one `content` table; that storage layout is subject to change. Notes federate as ActivityPub `Note` objects. Comments stay replies on articles. Blogs are a publication container and the ActivityPub `Group`. An Application is a separate publication container; that actor is not in the HTTP surface yet. Organizations are ActivityPub `Organization` actors; members may attach an organization to content. Canonical ActivityPub ids stay on the instance domain as path IDs.
+The current tree stores articles and notes in one `content` table; that storage layout is subject to change. Notes federate as ActivityPub `Note` objects. Comments stay replies on articles. Blogs are a publication container and the ActivityPub `Group`. An Application is a separate publication container and the ActivityPub `Application` actor. Organizations are ActivityPub `Organization` actors; members may attach an organization to content. Canonical ActivityPub ids stay on the instance domain as path IDs.
 
 GUI and public HTML are out of the current increment. Inherited Ructe templates, the WASM front end, and SCSS still build, but Loco does not serve login, admin, or organization HTML.
 
@@ -67,7 +67,9 @@ docker compose stop presence        # if the image container is running
 
 Create a local organization with `./script/dev.sh prs organizations new -n acme -t 'Acme' -u admin`, attach a hostname with `./script/dev.sh prs organizations domain -n acme -d orgdomain.com`, and add a member with `./script/dev.sh prs organizations member -n acme -u admin`. Organization actor documents are served at `/o/<name>/`. The inherited aliased-host HTML view is not served.
 
-Loco serves `/_ping`, `/_health`, and `/_readiness`. Remounted ActivityPub routes include Person, Blog, and Organization actor documents, outboxes, article, note, and comment objects, Person and shared inboxes, WebFinger, NodeInfo, and host-meta. Canonical actor and article IDs keep their trailing slash. Unsigned GET of those documents returns ActivityPub.
+Create a local Application with `./script/dev.sh prs applications new -n demo -t 'Demo Application'`. Application actor documents are served at `/a/<name>/`. WebFinger resolves `acct:<name>@<host>` to that actor.
+
+Loco serves `/_ping`, `/_health`, and `/_readiness`. Remounted ActivityPub routes include Person, Blog, Organization, and Application actor documents, Person and Blog outboxes, article, note, and comment objects, Person and shared inboxes, WebFinger, NodeInfo, and host-meta. Canonical actor and article IDs keep their trailing slash. Unsigned GET of those documents returns ActivityPub.
 
 ## Local stack
 

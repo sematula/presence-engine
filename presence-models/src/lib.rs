@@ -386,6 +386,7 @@ mod tests {
 pub mod admin;
 pub mod api_tokens;
 pub mod apps;
+pub mod applications;
 pub mod blocklisted_emails;
 pub mod blog_authors;
 pub mod blogs;

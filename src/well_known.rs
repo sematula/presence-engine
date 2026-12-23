@@ -1,6 +1,8 @@
 use ::webfinger::{Prefix, Resolver, ResolverError, Webfinger};
 
-use presence_models::{ap_url, blogs::Blog, db_conn::DbConn, users::User, CONFIG};
+use presence_models::{
+    ap_url, applications::Application, blogs::Blog, db_conn::DbConn, users::User, CONFIG,
+};
 
 pub fn nodeinfo_links() -> String {
     json!({
@@ -44,6 +46,10 @@ impl Resolver<DbConn> for WebfingerResolver {
         match prefix {
             Prefix::Acct => User::find_by_fqn(&conn, &acct)
                 .and_then(|usr| usr.webfinger(&conn))
+                .or_else(|_| {
+                    Application::find_by_fqn(&conn, &acct)
+                        .and_then(|application| application.webfinger(&conn))
+                })
                 .or(Err(ResolverError::NotFound)),
             Prefix::Group => Blog::find_by_fqn(&conn, &acct)
                 .and_then(|blog| blog.webfinger(&conn))

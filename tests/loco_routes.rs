@@ -4,6 +4,7 @@ use presence::app::App;
 use presence_common::utils::random_hex;
 use std::sync::{Mutex, MutexGuard};
 use presence_models::{
+    applications::Application,
     blogs::{Blog, NewBlog},
     instance::Instance,
     organizations::Organization,
@@ -76,6 +77,25 @@ fn seed_organization() -> String {
     org.fqn
 }
 
+fn seed_application() -> String {
+    let conn = db();
+    Instance::cache_local(&conn);
+    let actor_id = format!("a{}", &random_hex()[..12]);
+    let instance = Instance::get_local().expect("local instance");
+    let application = Application::insert(
+        &conn,
+        Application::new_local(
+            actor_id.clone(),
+            actor_id.clone(),
+            String::new(),
+            instance.id,
+        )
+        .expect("local Application"),
+    )
+    .expect("insert Application");
+    application.fqn
+}
+
 const AP_ACCEPT: &str = "application/activity+json";
 
 #[tokio::test]
@@ -140,6 +160,52 @@ async fn loco_serves_organization_actor_document() {
 }
 
 #[tokio::test]
+async fn loco_serves_application_actor_document() {
+    let _serial = serial_test();
+    let actor_id = seed_application();
+    request::<App, _, _>(|request, _ctx| async move {
+        let response = request
+            .get(&format!("/a/{actor_id}/"))
+            .add_header("Accept", AP_ACCEPT)
+            .await;
+        response.assert_status_ok();
+        assert_eq!(response.content_type(), "application/activity+json");
+        let body: serde_json::Value = serde_json::from_str(&response.text()).unwrap();
+        assert_eq!(body["type"], "Application");
+        assert_eq!(body["preferredUsername"], actor_id);
+        assert!(
+            body["inbox"]
+                .as_str()
+                .expect("Application inbox")
+                .contains(&format!("/a/{actor_id}/inbox")),
+            "actor document advertises inbox"
+        );
+        assert!(
+            body["outbox"]
+                .as_str()
+                .expect("Application outbox")
+                .contains(&format!("/a/{actor_id}/outbox")),
+            "actor document advertises outbox"
+        );
+        assert!(
+            body["publicKey"]["publicKeyPem"]
+                .as_str()
+                .expect("Application public key")
+                .contains("BEGIN PUBLIC KEY"),
+            "actor document advertises the Application public key"
+        );
+
+        let slashless = request
+            .get(&format!("/a/{actor_id}"))
+            .add_header("Accept", AP_ACCEPT)
+            .await;
+        slashless.assert_status_ok();
+        assert_eq!(slashless.content_type(), "application/activity+json");
+    })
+    .await;
+}
+
+#[tokio::test]
 async fn loco_serves_person_outbox() {
     let _serial = serial_test();
     let username = seed_person();
@@ -170,6 +236,39 @@ async fn loco_serves_blog_outbox() {
         assert_eq!(response.content_type(), "application/activity+json");
         let body: serde_json::Value = serde_json::from_str(&response.text()).unwrap();
         assert_eq!(body["type"], "OrderedCollection");
+    })
+    .await;
+}
+
+#[tokio::test]
+async fn loco_serves_application_webfinger() {
+    let _serial = serial_test();
+    let actor_id = seed_application();
+    let resource = format!("acct:{actor_id}@{}", CONFIG.base_url);
+    request::<App, _, _>(|request, _ctx| async move {
+        let response = request
+            .get(&format!("/.well-known/webfinger?resource={resource}"))
+            .await;
+        response.assert_status_ok();
+        let body: serde_json::Value = serde_json::from_str(&response.text()).unwrap();
+        assert_eq!(
+            body["subject"],
+            format!("acct:{actor_id}@{}", CONFIG.base_url)
+        );
+        let self_link = body["links"]
+            .as_array()
+            .expect("WebFinger links")
+            .iter()
+            .find(|link| link["rel"] == "self")
+            .expect("Application self link");
+        assert_eq!(self_link["type"], "application/activity+json");
+        assert!(
+            self_link["href"]
+                .as_str()
+                .expect("Application actor ID")
+                .contains(&format!("/a/{actor_id}/")),
+            "WebFinger self link is the canonical Application ID"
+        );
     })
     .await;
 }
@@ -238,6 +337,21 @@ async fn loco_shared_inbox_rejects_unknown_actor_without_closing() {
             !response.text().is_empty(),
             "inbox should answer instead of dropping the connection"
         );
+    })
+    .await;
+}
+
+#[tokio::test]
+async fn loco_unsigned_application_get_returns_activitypub() {
+    let _serial = serial_test();
+    let actor_id = seed_application();
+    request::<App, _, _>(|request, _ctx| async move {
+        let response = request.get(&format!("/a/{actor_id}/")).await;
+        response.assert_status_ok();
+        assert_eq!(response.content_type(), "application/activity+json");
+        let body: serde_json::Value = serde_json::from_str(&response.text()).unwrap();
+        assert_eq!(body["type"], "Application");
+        assert_eq!(body["preferredUsername"], actor_id);
     })
     .await;
 }
