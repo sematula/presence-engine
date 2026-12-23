@@ -1,0 +1,15 @@
+$kind: http-request
+method: GET
+url: '{{base_url}}/.well-known/nodeinfo'
+order: 4000
+headers:
+  - key: Host
+    value: '127.0.0.1:7878'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Rocket still serves nodeinfo through Loco', () => {
+        pm.response.to.have.status(200);
+        pm.expect(pm.response.text()).to.include('http://nodeinfo.diaspora.software/ns/schema/2.0');
+      });

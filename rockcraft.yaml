@@ -75,6 +75,7 @@ parts:
       cargo install --locked --path presence-cli --force --no-default-features --features postgres --root "$CRAFT_PART_INSTALL"
       mkdir -p "$CRAFT_PART_INSTALL/app/static/media" "$CRAFT_PART_INSTALL/app/search_index"
       cp -a migrations "$CRAFT_PART_INSTALL/app/"
+      cp -a config "$CRAFT_PART_INSTALL/app/"
       cp -a static/. "$CRAFT_PART_INSTALL/app/static/"
       chmod -R a+rwX "$CRAFT_PART_INSTALL/app"
 

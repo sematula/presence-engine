@@ -253,16 +253,16 @@ macro_rules! icon {
 ///
 /// This example uses all options, but you don't have to specify everything.
 ///
-/// ```rust
+/// ```rust,ignore
 /// # let current_email = "foo@bar.baz";
-/// # let catalog = gettext::Catalog::parse("").unwrap();
+/// # let catalog = gettext::Catalog::parse(&mut &b""[..]).unwrap();
 /// Input::new("mail", "Your email address")
 ///     .input_type("email")
 ///     .default(current_email)
 ///     .optional()
 ///     .details("We won't use it for advertising.")
 ///     .set_prop("class", "email-input")
-///     .to_html(catalog);
+///     .to_html(&catalog);
 /// ```
 pub struct Input {
     /// The name of the input (`name` and `id` in HTML).

@@ -1,0 +1,16 @@
+logger:
+  enable: true
+  pretty_backtrace: true
+  level: <%= get_env(name="RUST_LOG", default="info") %>
+  format: compact
+
+server:
+  port: <%= get_env(name="ROCKET_PORT", default="7878") %>
+  binding: <%= get_env(name="ROCKET_ADDRESS", default="127.0.0.1") %>
+  host: <%= get_env(name="BASE_URL", default="127.0.0.1:7878") %>
+  middlewares:
+    limit_payload:
+      body_limit: 40mb
+
+workers:
+  mode: BackgroundAsync

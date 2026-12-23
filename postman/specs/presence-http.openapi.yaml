@@ -1,0 +1,63 @@
+openapi: 3.0.3
+info:
+  title: Presence HTTP
+  version: 0.7.3-dev
+  description: Loco health routes and the existing Rocket nodeinfo surface during the Loco expand step.
+servers:
+  - url: http://127.0.0.1:7878
+paths:
+  /_ping:
+    get:
+      summary: Loco ping
+      responses:
+        '200':
+          description: Process is up
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ok'
+              example:
+                ok: true
+  /_health:
+    get:
+      summary: Loco health
+      responses:
+        '200':
+          description: Process is healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ok'
+              example:
+                ok: true
+  /_readiness:
+    get:
+      summary: Loco readiness
+      responses:
+        '200':
+          description: Process is ready
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ok'
+              example:
+                ok: true
+  /.well-known/nodeinfo:
+    get:
+      summary: NodeInfo discovery
+      responses:
+        '200':
+          description: NodeInfo links served by Rocket through the Loco listener
+          content:
+            application/jrd+json:
+              schema:
+                type: object
+components:
+  schemas:
+    Ok:
+      type: object
+      required: [ok]
+      properties:
+        ok:
+          type: boolean
+          enum: [true]

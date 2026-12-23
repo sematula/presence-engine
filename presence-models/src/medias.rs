@@ -491,9 +491,12 @@ pub(crate) mod tests {
 
     pub(crate) fn fill_database(conn: &Conn) -> (Vec<User>, Vec<Media>) {
         let mut wd = current_dir().unwrap();
-        while wd.pop() {
-            if wd.join(".git").exists() || wd.join("migrations").join("postgres").is_dir() {
-                set_current_dir(wd).unwrap();
+        loop {
+            if wd.join("migrations").join("postgres").is_dir() {
+                set_current_dir(&wd).unwrap();
+                break;
+            }
+            if !wd.pop() {
                 break;
             }
         }

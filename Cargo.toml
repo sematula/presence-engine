@@ -5,9 +5,12 @@ version = "0.7.3-dev"
 repository = "https://github.com/sematula/presence"
 edition = "2018"
 
+[lib]
+name = "presence"
+path = "src/lib.rs"
+
 [dependencies]
 atom_syndication = "0.12.0"
-clap = "2.33"
 dotenv = "0.15.0"
 gettext = "0.4.0"
 gettext-macros = "0.6.1"
@@ -15,7 +18,11 @@ gettext-utils = "0.1.0"
 guid-create = "0.2"
 lettre_email = "0.9.2"
 num_cpus = "1.10"
+axum = "0.8"
+loco-rs = { version = "1.4.0", default-features = false, features = ["cli", "cache_inmem", "compression"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
 rocket = { version = "0.5.4", features = ["json", "secrets"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal"] }
 scheduled-thread-pool = "0.2.6"
 serde = "1.0.137"
 serde_json = "1.0.81"
@@ -68,6 +75,10 @@ debug-mailer = []
 test = []
 search-lindera = ["presence-models/search-lindera"]
 s3 = ["presence-models/s3"]
+
+[dev-dependencies]
+loco-rs = { version = "1.4.0", default-features = false, features = ["cli", "cache_inmem", "compression", "testing-core"] }
+serde_json = "1.0.81"
 
 [workspace]
 members = ["presence-api", "presence-cli", "presence-models", "presence-common", "presence-front", "presence-macro"]
