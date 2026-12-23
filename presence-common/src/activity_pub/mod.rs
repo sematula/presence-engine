@@ -1,5 +1,5 @@
 use activitystreams::{
-    actor::{ApActor, Group, Person},
+    actor::{ApActor, Application, Group, Person},
     base::{AnyBase, Base, Extends},
     iri_string::types::IriString,
     kind,
@@ -254,6 +254,7 @@ where
 }
 
 pub type CustomPerson = Ext1<ApActor<Person>, ApSignature>;
+pub type CustomApplication = Ext1<ApActor<Application>, ApSignature>;
 pub type CustomGroup = Ext2<ApActor<Group>, ApSignature, SourceProperty>;
 
 kind!(HashtagType, Hashtag);

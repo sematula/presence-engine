@@ -57,6 +57,10 @@ pub fn router() -> Router {
         .route("/a/{name}/", get(application))
         .route("/a/{name}/outbox", get(application_outbox))
         .route("/a/{name}/outbox/", get(application_outbox))
+        .route("/a/{name}/followers", get(application_followers))
+        .route("/a/{name}/followers/", get(application_followers))
+        .route("/a/{name}/inbox", post(application_inbox))
+        .route("/a/{name}/inbox/", post(application_inbox))
         .route("/a/{name}/log/{id}", get(application_note))
         .route("/a/{name}/log/{id}/", get(application_note))
         .route("/a/{name}/{slug}", get(application_article))
@@ -221,6 +225,42 @@ async fn person_followers(Path(name): Path<String>, headers: HeaderMap) -> Respo
         collection.set_many_items(followers);
         activity_json(collection)
     })
+}
+
+async fn application_followers(Path(name): Path<String>, headers: HeaderMap) -> Response {
+    actor_document(&headers, || {
+        let Some(conn) = crate::db_conn() else {
+            return StatusCode::SERVICE_UNAVAILABLE.into_response();
+        };
+        let Ok(application) = Application::find_by_fqn(&conn, &name) else {
+            return StatusCode::NOT_FOUND.into_response();
+        };
+        let Ok(followers) = application.followers(&conn) else {
+            return StatusCode::INTERNAL_SERVER_ERROR.into_response();
+        };
+        let followers = followers
+            .into_iter()
+            .filter_map(|follower| follower.follower_id.parse::<IriString>().ok())
+            .collect::<Vec<IriString>>();
+        let Ok(id) = format!("{}followers", application.ap_url).parse::<IriString>() else {
+            return StatusCode::INTERNAL_SERVER_ERROR.into_response();
+        };
+        let mut collection = OrderedCollection::new();
+        collection.set_id(id);
+        collection.set_total_items(followers.len() as u64);
+        collection.set_many_items(followers);
+        activity_json(collection)
+    })
+}
+
+async fn application_inbox(Path(name): Path<String>, request: Request) -> Response {
+    let Some(conn) = crate::db_conn() else {
+        return StatusCode::SERVICE_UNAVAILABLE.into_response();
+    };
+    let Ok(application) = Application::find_by_fqn(&conn, &name) else {
+        return (StatusCode::BAD_REQUEST, "Application not found").into_response();
+    };
+    inbox_response_for(conn, request, Some(application.ap_url)).await
 }
 
 async fn application_outbox(Path(name): Path<String>, Query(query): Query<OutboxQuery>) -> Response {
@@ -456,6 +496,14 @@ async fn shared_inbox(request: Request) -> Response {
 }
 
 async fn inbox_response(conn: DbConn, request: Request) -> Response {
+    inbox_response_for(conn, request, None).await
+}
+
+async fn inbox_response_for(
+    conn: DbConn,
+    request: Request,
+    expected_follow_target: Option<String>,
+) -> Response {
     let (parts, body) = request.into_parts();
     let bytes = match axum::body::to_bytes(body, BODY_LIMIT).await {
         Ok(bytes) => bytes,
@@ -463,7 +511,11 @@ async fn inbox_response(conn: DbConn, request: Request) -> Response {
     };
     // Inbox handling dereferences actors with blocking reqwest. That client
     // cannot start on the Tokio runtime that serves Axum.
-    match tokio::task::spawn_blocking(move || handle_inbox_bytes(conn, parts, bytes)).await {
+    match tokio::task::spawn_blocking(move || {
+        handle_inbox_bytes(conn, parts, bytes, expected_follow_target)
+    })
+    .await
+    {
         Ok(Ok(body)) => (StatusCode::OK, body).into_response(),
         Ok(Err(message)) => (StatusCode::BAD_REQUEST, message).into_response(),
         Err(_) => StatusCode::INTERNAL_SERVER_ERROR.into_response(),
@@ -474,12 +526,19 @@ fn handle_inbox_bytes(
     conn: DbConn,
     parts: axum::http::request::Parts,
     bytes: axum::body::Bytes,
+    expected_follow_target: Option<String>,
 ) -> Result<String, &'static str> {
     let body = std::str::from_utf8(&bytes).map_err(|_| "Invalid JSON")?;
     let value: serde_json::Value = serde_json::from_str(body).map_err(|_| "Invalid JSON")?;
     let digest = Digest::from_body(body);
     let headers = request_headers(&parts);
-    crate::inbox::handle_incoming(conn, value, digest, headers)
+    crate::inbox::handle_incoming(
+        conn,
+        value,
+        digest,
+        headers,
+        expected_follow_target.as_deref(),
+    )
 }
 
 fn request_headers(parts: &axum::http::request::Parts) -> Headers {

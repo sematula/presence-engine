@@ -40,6 +40,25 @@ table! {
 }
 
 table! {
+    application_authorized_followers (id) {
+        id -> Int4,
+        application_id -> Int4,
+        follower_id -> Text,
+    }
+}
+
+table! {
+    application_follows (id) {
+        id -> Int4,
+        application_id -> Int4,
+        follower_id -> Text,
+        follower_inbox -> Text,
+        instance_id -> Int4,
+        ap_url -> Text,
+    }
+}
+
+table! {
     blog_authors (id) {
         id -> Int4,
         blog_id -> Int4,
@@ -341,6 +360,9 @@ table! {
 joinable!(api_tokens -> apps (app_id));
 joinable!(api_tokens -> users (user_id));
 joinable!(applications -> instances (instance_id));
+joinable!(application_authorized_followers -> applications (application_id));
+joinable!(application_follows -> applications (application_id));
+joinable!(application_follows -> instances (instance_id));
 joinable!(blog_authors -> blogs (blog_id));
 joinable!(blog_authors -> users (author_id));
 joinable!(blogs -> instances (instance_id));
@@ -381,6 +403,8 @@ allow_tables_to_appear_in_same_query!(
     api_tokens,
     apps,
     applications,
+    application_authorized_followers,
+    application_follows,
     blog_authors,
     blogs,
     comments,

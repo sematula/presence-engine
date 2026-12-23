@@ -1,0 +1,18 @@
+$kind: http-request
+method: GET
+url: '{{base_url}}/a/{{application}}/followers'
+order: 5700
+headers:
+  - key: Accept
+    value: application/activity+json
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Application followers is an OrderedCollection', () => {
+        pm.response.to.have.status(200);
+        pm.expect(pm.response.headers.get('Content-Type')).to.include('application/activity+json');
+        const body = pm.response.json();
+        pm.expect(body.type).to.eql('OrderedCollection');
+        pm.expect(body.totalItems).to.be.a('number');
+      });

@@ -80,6 +80,23 @@ pub fn command<'a, 'b>() -> App<'a, 'b> {
                 ),
         )
         .subcommand(
+            SubCommand::with_name("authorize")
+                .about("Authorize a remote actor to Follow an Application")
+                .arg(
+                    Arg::with_name("name")
+                        .short("n")
+                        .long("name")
+                        .takes_value(true)
+                        .required(true),
+                )
+                .arg(
+                    Arg::with_name("follower")
+                        .long("follower")
+                        .takes_value(true)
+                        .required(true),
+                ),
+        )
+        .subcommand(
             SubCommand::with_name("delete")
                 .about("Delete an Application article or note")
                 .arg(
@@ -159,6 +176,15 @@ pub fn run(args: &ArgMatches<'_>, conn: &Connection) {
             } else {
                 panic!("update needs --slug or --note");
             }
+        }
+        ("authorize", Some(args)) => {
+            let application =
+                Application::find_by_fqn(conn, args.value_of("name").expect("name")).expect("application");
+            let follower = args.value_of("follower").expect("follower");
+            application
+                .authorize_follower(conn, follower)
+                .expect("authorize follower");
+            println!("Authorized follower {}", follower);
         }
         ("delete", Some(args)) => {
             let application =

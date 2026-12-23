@@ -69,6 +69,8 @@ Create a local organization with `./script/dev.sh prs organizations new -n acme 
 
 Create a local Application with `./script/dev.sh prs applications new -n demo -t 'Demo Application'`. Application actor documents are served at `/a/<name>/`. WebFinger resolves `acct:<name>@<host>` to that actor.
 
+Authorize a remote actor to Follow that Application with `./script/dev.sh prs applications authorize -n demo --follower 'https://remote.example/a/reader/'`. POST Follow to `/a/<name>/inbox`. An authorized Follow is auto-Accepted and listed at GET `/a/<name>/followers`. An unauthorized Follow is refused.
+
 Publish Application articles and notes with `prs`, without a blog:
 
 ```sh
@@ -82,7 +84,7 @@ Publish Application articles and notes with `prs`, without a blog:
 
 GET `/a/<name>/<slug>/` returns the Article, GET `/a/<name>/log/<id>/` returns the Note, and GET `/a/<name>/outbox` lists those published objects.
 
-Loco serves `/_ping`, `/_health`, and `/_readiness`. Remounted ActivityPub routes include Person, Blog, Organization, and Application actor documents, Person, Blog, and Application outboxes, article, note, and comment objects, Person and shared inboxes, WebFinger, NodeInfo, and host-meta. Canonical actor and article IDs keep their trailing slash. Unsigned GET of those documents returns ActivityPub.
+Loco serves `/_ping`, `/_health`, and `/_readiness`. Remounted ActivityPub routes include Person, Blog, Organization, and Application actor documents, Person, Blog, and Application outboxes, article, note, and comment objects, Person, Application, and shared inboxes, Application followers, WebFinger, NodeInfo, and host-meta. Canonical actor and article IDs keep their trailing slash. Unsigned GET of those documents returns ActivityPub.
 
 ## Local stack
 

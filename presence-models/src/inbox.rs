@@ -1,6 +1,8 @@
 use activitystreams::activity::{Announce, Create, Delete, Follow, Like, Undo, Update};
 
 use crate::{
+    application_follows::ApplicationFollow,
+    applications::Application,
     comments::Comment,
     follows, likes,
     notes::Note,
@@ -24,6 +26,7 @@ macro_rules! impl_into_inbox_result {
 }
 
 pub enum InboxResult {
+    ApplicationFollowed(ApplicationFollow),
     Commented(Comment),
     Followed(follows::Follow),
     Liked(likes::Like),
@@ -40,6 +43,7 @@ impl From<()> for InboxResult {
 }
 
 impl_into_inbox_result! {
+    ApplicationFollow => ApplicationFollowed,
     Comment => Commented,
     follows::Follow => Followed,
     likes::Like => Liked,
@@ -59,6 +63,7 @@ pub fn inbox(conn: &Connection, act: serde_json::Value) -> Result<InboxResult, E
         .with::<User, Delete, Post>(CONFIG.proxy())
         .with::<User, Delete, User>(CONFIG.proxy())
         .with::<User, Follow, User>(CONFIG.proxy())
+        .with::<Application, Follow, Application>(CONFIG.proxy())
         .with::<User, Like, Post>(CONFIG.proxy())
         .with::<User, Undo, Reshare>(CONFIG.proxy())
         .with::<User, Undo, follows::Follow>(CONFIG.proxy())

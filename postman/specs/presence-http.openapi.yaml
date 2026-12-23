@@ -2,7 +2,7 @@ openapi: 3.0.3
 info:
   title: Presence HTTP
   version: 0.7.3-dev
-  description: Loco health, NodeInfo discovery, remounted ActivityPub routes, and Application articles, notes, and outbox.
+  description: Loco health, NodeInfo discovery, remounted ActivityPub routes, Application articles, notes, outbox, inbox Follow, and followers.
 servers:
   - url: http://127.0.0.1:7878
 paths:
@@ -139,6 +139,39 @@ paths:
                 outbox: http://127.0.0.1:7878/a/demo/outbox
         '406':
           description: HTML Accept is not served
+  /a/{name}/followers:
+    get:
+      summary: Application followers
+      parameters:
+        - $ref: '#/components/parameters/ActorName'
+        - $ref: '#/components/parameters/ActivityPubAccept'
+      responses:
+        '200':
+          description: OrderedCollection of recorded Application follower actor IDs. Unsigned local GET succeeds.
+          content:
+            application/activity+json:
+              schema:
+                $ref: '#/components/schemas/OrderedCollection'
+        '404':
+          description: Application not found
+        '406':
+          description: HTML Accept is not served
+  /a/{name}/inbox:
+    post:
+      summary: Application inbox
+      parameters:
+        - $ref: '#/components/parameters/ActorName'
+      requestBody:
+        required: true
+        content:
+          application/activity+json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Activity accepted as inbox delivery. An authorized Follow is auto-Accepted and the follower is recorded. An unauthorized Follow is refused and is not recorded.
+        '400':
+          description: Missing actor, unknown actor, invalid signature, unknown Application, or Follow of another Application
   /a/{name}/outbox:
     get:
       summary: Application outbox

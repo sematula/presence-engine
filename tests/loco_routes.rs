@@ -1,10 +1,27 @@
+use chrono::{DateTime, Utc};
 use diesel::Connection;
 use loco_rs::testing::prelude::*;
+use openssl::{
+    hash::MessageDigest,
+    pkey::PKey,
+    rsa::Rsa,
+    sign::Verifier,
+};
 use presence::app::App;
-use presence_common::utils::random_hex;
+use presence_common::{
+    activity_pub::{
+        request::{signature, Digest},
+        sign::{gen_keypair, Signer},
+    },
+    utils::random_hex,
+};
+use std::io::{Read, Write};
+use std::net::{TcpListener, TcpStream};
 use std::path::PathBuf;
 use std::process::Command;
-use std::sync::{Mutex, MutexGuard};
+use std::sync::{Arc, Mutex, MutexGuard};
+use std::thread;
+use std::time::{Duration, SystemTime};
 use presence_models::{
     applications::Application,
     blogs::{Blog, NewBlog},
@@ -876,4 +893,477 @@ async fn loco_does_not_serve_inherited_login_html() {
         );
     })
     .await;
+}
+
+struct TestSigner {
+    key_id: String,
+    public_key: String,
+    private_key: String,
+}
+
+impl TestSigner {
+    fn generate(key_id: String) -> Self {
+        let (public_key, private_key) = gen_keypair();
+        Self {
+            key_id,
+            public_key: String::from_utf8(public_key).expect("public key"),
+            private_key: String::from_utf8(private_key).expect("private key"),
+        }
+    }
+}
+
+impl Signer for TestSigner {
+    fn get_key_id(&self) -> String {
+        self.key_id.clone()
+    }
+
+    fn sign(&self, to_sign: &str) -> presence_common::activity_pub::sign::Result<Vec<u8>> {
+        let key = PKey::from_rsa(
+            Rsa::private_key_from_pem(self.private_key.as_ref()).expect("private key"),
+        )
+        .expect("private key");
+        let mut signer = openssl::sign::Signer::new(MessageDigest::sha256(), &key)
+            .expect("signer");
+        signer.update(to_sign.as_bytes()).expect("sign update");
+        signer
+            .sign_to_vec()
+            .map_err(|_| presence_common::activity_pub::sign::Error())
+    }
+
+    fn verify(
+        &self,
+        data: &str,
+        signature: &[u8],
+    ) -> presence_common::activity_pub::sign::Result<bool> {
+        let key =
+            PKey::from_rsa(Rsa::public_key_from_pem(self.public_key.as_ref()).expect("public key"))
+                .expect("public key");
+        let mut verifier = Verifier::new(MessageDigest::sha256(), &key).expect("verifier");
+        verifier.update(data.as_bytes()).expect("verify update");
+        verifier
+            .verify(signature)
+            .map_err(|_| presence_common::activity_pub::sign::Error())
+    }
+}
+
+struct RemoteApplication {
+    actor_id: String,
+    signer: TestSigner,
+    received: Arc<Mutex<Vec<serde_json::Value>>>,
+}
+
+impl RemoteApplication {
+    fn start() -> Self {
+        let listener = TcpListener::bind("127.0.0.2:0").expect("remote Application bind");
+        listener
+            .set_nonblocking(false)
+            .expect("remote Application blocking");
+        let addr = listener.local_addr().expect("remote Application addr");
+        let name = format!("f{}", &random_hex()[..12]);
+        let actor_id = format!("http://{addr}/a/{name}/");
+        let inbox_url = format!("http://{addr}/a/{name}/inbox");
+        let outbox_url = format!("http://{addr}/a/{name}/outbox");
+        let signer = TestSigner::generate(format!("{actor_id}#main-key"));
+        let received = Arc::new(Mutex::new(Vec::new()));
+        let actor_doc = serde_json::json!({
+            "@context": "https://www.w3.org/ns/activitystreams",
+            "type": "Application",
+            "id": actor_id,
+            "preferredUsername": name,
+            "inbox": inbox_url,
+            "outbox": outbox_url,
+            "publicKey": {
+                "id": format!("{actor_id}#main-key"),
+                "owner": actor_id,
+                "publicKeyPem": signer.public_key,
+            }
+        })
+        .to_string();
+        let received_clone = received.clone();
+        let actor_path = format!("/a/{name}");
+        let inbox_path = format!("/a/{name}/inbox");
+        thread::spawn(move || {
+            for incoming in listener.incoming() {
+                let Ok(stream) = incoming else { continue };
+                let _ = handle_remote_connection(
+                    stream,
+                    &actor_path,
+                    &inbox_path,
+                    &actor_doc,
+                    &received_clone,
+                );
+            }
+        });
+        Self {
+            actor_id,
+            signer,
+            received,
+        }
+    }
+
+    fn accepted_follow(&self) -> bool {
+        self.received
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
+            .iter()
+            .any(|activity| activity["type"] == "Accept")
+    }
+}
+
+fn handle_remote_connection(
+    mut stream: TcpStream,
+    actor_path: &str,
+    inbox_path: &str,
+    actor_doc: &str,
+    received: &Arc<Mutex<Vec<serde_json::Value>>>,
+) -> std::io::Result<()> {
+    stream.set_read_timeout(Some(Duration::from_secs(5)))?;
+    let mut buf = Vec::new();
+    let mut chunk = [0; 1024];
+    loop {
+        let n = stream.read(&mut chunk)?;
+        if n == 0 {
+            break;
+        }
+        buf.extend_from_slice(&chunk[..n]);
+        if buf.windows(4).any(|window| window == b"\r\n\r\n") {
+            break;
+        }
+    }
+    let header_end = buf
+        .windows(4)
+        .position(|window| window == b"\r\n\r\n")
+        .map(|idx| idx + 4)
+        .unwrap_or(buf.len());
+    let headers = String::from_utf8_lossy(&buf[..header_end]).into_owned();
+    let mut lines = headers.lines();
+    let request_line = lines.next().unwrap_or("");
+    let mut parts = request_line.split_whitespace();
+    let method = parts.next().unwrap_or("").to_string();
+    let path = parts.next().unwrap_or("").to_string();
+    let content_length = lines
+        .find_map(|line| {
+            let (name, value) = line.split_once(':')?;
+            if name.eq_ignore_ascii_case("content-length") {
+                value.trim().parse::<usize>().ok()
+            } else {
+                None
+            }
+        })
+        .unwrap_or(0);
+    while buf.len() < header_end + content_length {
+        let n = stream.read(&mut chunk)?;
+        if n == 0 {
+            break;
+        }
+        buf.extend_from_slice(&chunk[..n]);
+    }
+    let body = String::from_utf8_lossy(
+        &buf[header_end..header_end + content_length.min(buf.len().saturating_sub(header_end))],
+    )
+    .into_owned();
+    let path = path.split('?').next().unwrap_or(&path).to_string();
+    if method == "GET" && (path == actor_path || path == format!("{actor_path}/")) {
+        write_http(&mut stream, 200, "application/activity+json", actor_doc)?;
+    } else if method == "POST" && (path == inbox_path || path == format!("{inbox_path}/")) {
+        if let Ok(activity) = serde_json::from_str::<serde_json::Value>(&body) {
+            received
+                .lock()
+                .unwrap_or_else(|poisoned| poisoned.into_inner())
+                .push(activity);
+        }
+        write_http(&mut stream, 200, "text/plain", "")?;
+    } else {
+        write_http(&mut stream, 404, "text/plain", "not found")?;
+    }
+    Ok(())
+}
+
+fn write_http(stream: &mut TcpStream, status: u16, content_type: &str, body: &str) -> std::io::Result<()> {
+    let reason = if status == 200 { "OK" } else { "Not Found" };
+    write!(
+        stream,
+        "HTTP/1.1 {status} {reason}\r\nContent-Type: {content_type}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+        body.len()
+    )?;
+    stream.flush()
+}
+
+fn local_application_id(actor_id: &str) -> String {
+    let conn = db();
+    Application::find_by_fqn(&conn, actor_id)
+        .expect("local Application")
+        .ap_url
+}
+
+fn follow_activity(follower: &RemoteApplication, target_id: &str) -> String {
+    serde_json::json!({
+        "@context": "https://www.w3.org/ns/activitystreams",
+        "id": format!("{}#follow/{}", follower.actor_id, random_hex()),
+        "type": "Follow",
+        "actor": follower.actor_id,
+        "object": target_id,
+    })
+    .to_string()
+}
+
+fn signed_follow_headers(
+    follower: &RemoteApplication,
+    path: &str,
+    body: &str,
+) -> Vec<(String, String)> {
+    let date: DateTime<Utc> = SystemTime::now().into();
+    let date = format!("{}", date.format("%a, %d %b %Y %T GMT"));
+    let digest_header = Digest::digest(body)
+        .to_str()
+        .expect("Digest header")
+        .to_string();
+    let mut headers = reqwest::header::HeaderMap::new();
+    headers.insert(
+        reqwest::header::HOST,
+        CONFIG.base_url.parse().expect("Host header"),
+    );
+    headers.insert(
+        reqwest::header::DATE,
+        date.parse().expect("Date header"),
+    );
+    headers.insert(
+        "Digest",
+        digest_header.parse().expect("Digest header"),
+    );
+    let signature = signature(&follower.signer, &headers, ("post", path, None))
+        .expect("Follow signature")
+        .to_str()
+        .expect("Signature header")
+        .to_string();
+    vec![
+        ("Host".into(), CONFIG.base_url.clone()),
+        ("Date".into(), date),
+        ("Digest".into(), digest_header),
+        ("Signature".into(), signature),
+    ]
+}
+
+#[tokio::test]
+async fn authorized_application_follow_is_accepted_and_recorded() {
+    let _serial = serial_test();
+    let actor_id = seed_application();
+    let follower = RemoteApplication::start();
+    run_prs(&[
+        "applications",
+        "authorize",
+        "-n",
+        &actor_id,
+        "--follower",
+        &follower.actor_id,
+    ]);
+    let target_id = local_application_id(&actor_id);
+    let body = follow_activity(&follower, &target_id);
+    let path = format!("/a/{actor_id}/inbox");
+    let headers = signed_follow_headers(&follower, &path, &body);
+    request::<App, _, _>({
+        let actor_id = actor_id.clone();
+        let follower_id = follower.actor_id.clone();
+        |request, _ctx| async move {
+            let mut post = request
+                .post(&path)
+                .content_type("application/activity+json")
+                .text(&body);
+            for (name, value) in headers {
+                post = post.add_header(name, value);
+            }
+            let response = post.await;
+            response.assert_status_ok();
+            assert!(
+                response.text().is_empty(),
+                "authorized Follow is accepted as inbox delivery: {}",
+                response.text()
+            );
+
+            let followers = request
+                .get(&format!("/a/{actor_id}/followers"))
+                .add_header("Accept", AP_ACCEPT)
+                .await;
+            followers.assert_status_ok();
+            let followers_body: serde_json::Value =
+                serde_json::from_str(&followers.text()).unwrap();
+            assert_eq!(followers_body["type"], "OrderedCollection");
+            assert!(
+                json_contains_id(&followers_body, &follower_id),
+                "authorized follower is recorded"
+            );
+        }
+    })
+    .await;
+    assert!(
+        follower.accepted_follow(),
+        "authorized Follow is auto-Accepted at the follower inbox"
+    );
+    let conn = db();
+    Instance::find_by_domain(&conn, "127.0.0.2").expect("remote instance of the follower");
+}
+
+#[tokio::test]
+async fn unauthorized_application_follow_is_refused() {
+    let _serial = serial_test();
+    let actor_id = seed_application();
+    let follower = RemoteApplication::start();
+    let target_id = local_application_id(&actor_id);
+    let body = follow_activity(&follower, &target_id);
+    let path = format!("/a/{actor_id}/inbox");
+    let headers = signed_follow_headers(&follower, &path, &body);
+    request::<App, _, _>({
+        let actor_id = actor_id.clone();
+        let follower_id = follower.actor_id.clone();
+        |request, _ctx| async move {
+            let mut post = request
+                .post(&path)
+                .content_type("application/activity+json")
+                .text(&body);
+            for (name, value) in headers {
+                post = post.add_header(name, value);
+            }
+            let response = post.await;
+            response.assert_status_ok();
+
+            let followers = request
+                .get(&format!("/a/{actor_id}/followers"))
+                .add_header("Accept", AP_ACCEPT)
+                .await;
+            followers.assert_status_ok();
+            let followers_body: serde_json::Value =
+                serde_json::from_str(&followers.text()).unwrap();
+            assert!(
+                !json_contains_id(&followers_body, &follower_id),
+                "unauthorized follower is not recorded"
+            );
+        }
+    })
+    .await;
+    assert!(
+        !follower.accepted_follow(),
+        "unauthorized Follow is not Accepted"
+    );
+}
+
+#[tokio::test]
+async fn application_inbox_rejects_follow_with_invalid_signature() {
+    let _serial = serial_test();
+    let actor_id = seed_application();
+    let follower = RemoteApplication::start();
+    run_prs(&[
+        "applications",
+        "authorize",
+        "-n",
+        &actor_id,
+        "--follower",
+        &follower.actor_id,
+    ]);
+    let target_id = local_application_id(&actor_id);
+    let body = follow_activity(&follower, &target_id);
+    let path = format!("/a/{actor_id}/inbox");
+    let mut headers = signed_follow_headers(&follower, &path, &body);
+    if let Some((_, signature)) = headers.iter_mut().find(|(name, _)| name == "Signature") {
+        signature.push_str("tampered");
+    }
+    request::<App, _, _>({
+        let actor_id = actor_id.clone();
+        let follower_id = follower.actor_id.clone();
+        |request, _ctx| async move {
+            let mut post = request
+                .post(&path)
+                .content_type("application/activity+json")
+                .text(&body);
+            for (name, value) in headers {
+                post = post.add_header(name, value);
+            }
+            let response = post.await;
+            response.assert_status_bad_request();
+            assert!(response.text().contains("Invalid signature"));
+
+            let followers = request
+                .get(&format!("/a/{actor_id}/followers"))
+                .add_header("Accept", AP_ACCEPT)
+                .await;
+            followers.assert_status_ok();
+            let followers_body: serde_json::Value =
+                serde_json::from_str(&followers.text()).unwrap();
+            assert!(
+                !json_contains_id(&followers_body, &follower_id),
+                "Follow with an invalid signature is not recorded"
+            );
+        }
+    })
+    .await;
+}
+
+#[tokio::test]
+async fn application_inbox_rejects_activity_without_actor() {
+    let _serial = serial_test();
+    let actor_id = seed_application();
+    request::<App, _, _>({
+        let actor_id = actor_id.clone();
+        |request, _ctx| async move {
+            let missing = request
+                .post(&format!("/a/{actor_id}/inbox"))
+                .content_type("application/activity+json")
+                .text("{}")
+                .await;
+            missing.assert_status_bad_request();
+            assert!(missing.text().contains("Missing actor id"));
+        }
+    })
+    .await;
+}
+
+#[tokio::test]
+async fn application_inbox_refuses_follow_of_another_application() {
+    let _serial = serial_test();
+    let inbox_actor = seed_application();
+    let followed_actor = seed_application();
+    let follower = RemoteApplication::start();
+    run_prs(&[
+        "applications",
+        "authorize",
+        "-n",
+        &followed_actor,
+        "--follower",
+        &follower.actor_id,
+    ]);
+    let target_id = local_application_id(&followed_actor);
+    let body = follow_activity(&follower, &target_id);
+    let path = format!("/a/{inbox_actor}/inbox");
+    let headers = signed_follow_headers(&follower, &path, &body);
+    request::<App, _, _>({
+        let followed_actor = followed_actor.clone();
+        let follower_id = follower.actor_id.clone();
+        |request, _ctx| async move {
+            let mut post = request
+                .post(&path)
+                .content_type("application/activity+json")
+                .text(&body);
+            for (name, value) in headers {
+                post = post.add_header(name, value);
+            }
+            let response = post.await;
+            response.assert_status_bad_request();
+
+            let followers = request
+                .get(&format!("/a/{followed_actor}/followers"))
+                .add_header("Accept", AP_ACCEPT)
+                .await;
+            followers.assert_status_ok();
+            let followers_body: serde_json::Value =
+                serde_json::from_str(&followers.text()).unwrap();
+            assert!(
+                !json_contains_id(&followers_body, &follower_id),
+                "Follow of another Application is not recorded"
+            );
+        }
+    })
+    .await;
+    assert!(
+        !follower.accepted_follow(),
+        "Follow of another Application is not Accepted"
+    );
 }

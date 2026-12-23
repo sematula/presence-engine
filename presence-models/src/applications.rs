@@ -1,6 +1,6 @@
 use crate::{
     ap_url,
-    instance::Instance,
+    instance::{Instance, NewInstance},
     notes::Note,
     posts::Post,
     safe_string::SafeString,
@@ -8,11 +8,16 @@ use crate::{
     Connection, Error, Result, CONFIG, ITEMS_PER_PAGE,
 };
 use activitystreams::{
-    actor::{ApActor, Application as AsApplication},
+    actor::{ApActor, Application as AsApplication, AsApActor},
     base::AnyBase,
     collection::{OrderedCollection, OrderedCollectionPage},
     iri_string::types::IriString,
     prelude::*,
+};
+use presence_common::activity_pub::{
+    inbox::FromId,
+    request::get,
+    CustomApplication,
 };
 use chrono::{NaiveDateTime, Utc};
 use diesel::{self, ExpressionMethods, QueryDsl, RunQueryDsl, SaveChangesDsl};
@@ -114,7 +119,13 @@ impl Application {
         diesel::insert_into(applications::table)
             .values(&new)
             .execute(conn)?;
-        let mut application = Self::last(conn)?;
+        let mut application = if !new.fqn.is_empty() {
+            Self::find_by_fqn(conn, &new.fqn)?
+        } else if !new.ap_url.is_empty() {
+            Self::find_by_ap_url(conn, &new.ap_url)?
+        } else {
+            Self::last(conn)?
+        };
         let instance = Instance::get(conn, application.instance_id)?;
         if application.outbox_url.is_empty() {
             application.outbox_url =
@@ -145,6 +156,25 @@ impl Application {
             .filter(applications::fqn.eq(fqn))
             .first(conn)
             .map_err(Error::from)
+    }
+
+    pub fn find_by_ap_url(conn: &Connection, ap_url: &str) -> Result<Self> {
+        applications::table
+            .filter(applications::ap_url.eq(ap_url))
+            .first(conn)
+            .map_err(Error::from)
+    }
+
+    pub fn refetch(&self, conn: &Connection) -> Result<Self> {
+        let activity = Self::fetch(&self.ap_url)?;
+        let refreshed = Self::from_activity(conn, activity)?;
+        Self::get(conn, refreshed.id)
+    }
+
+    fn fetch(url: &str) -> Result<CustomApplication> {
+        let res = get(url, Self::get_sender(), CONFIG.proxy().cloned())?;
+        let text = res.text()?;
+        serde_json::from_str::<CustomApplication>(&text).map_err(|_| Error::SerDe)
     }
 
     pub fn get(conn: &Connection, id: i32) -> Result<Self> {
@@ -428,6 +458,102 @@ impl Application {
             .map_err(|_| Error::Signature)?,
         )
         .map_err(|_| Error::Signature)
+    }
+}
+
+impl FromId<Connection> for Application {
+    type Error = Error;
+    type Object = CustomApplication;
+
+    fn from_db(conn: &Connection, id: &str) -> Result<Self> {
+        Self::find_by_ap_url(conn, id)
+    }
+
+    fn from_activity(conn: &Connection, activity: CustomApplication) -> Result<Self> {
+        let actor = activity.ap_actor_ref();
+        let username = actor
+            .preferred_username()
+            .ok_or(Error::MissingApProperty)?
+            .to_string();
+        if username.contains(&['<', '>', '&', '@', '\'', '"', ' ', '\t'][..]) {
+            return Err(Error::InvalidValue);
+        }
+        let public_key = activity.ext_one.public_key.public_key_pem.to_string();
+        let inbox_url = actor.inbox()?.to_string();
+        let outbox_url = actor
+            .outbox()?
+            .ok_or(Error::MissingApProperty)?
+            .to_string();
+        let summary = activity
+            .summary()
+            .and_then(|prop| prop.as_single_xsd_string().map(str::to_string))
+            .unwrap_or_default();
+        let title = activity
+            .name()
+            .and_then(|prop| prop.as_single_xsd_string().map(str::to_string))
+            .unwrap_or_else(|| username.clone());
+        let (id, host) = {
+            let any_base = activity.into_any_base()?;
+            let id = any_base.id().ok_or(Error::MissingApProperty)?;
+            (
+                id.to_string(),
+                id.authority_components()
+                    .ok_or(Error::Url)?
+                    .host()
+                    .to_string(),
+            )
+        };
+        if let Ok(existing) = Self::find_by_ap_url(conn, &id) {
+            diesel::update(applications::table.filter(applications::id.eq(existing.id)))
+                .set((
+                    applications::public_key.eq(public_key),
+                    applications::inbox_url.eq(inbox_url),
+                    applications::outbox_url.eq(outbox_url),
+                ))
+                .execute(conn)?;
+            return Self::get(conn, existing.id);
+        }
+        let instance = Instance::find_by_domain(conn, &host).or_else(|_| {
+            Instance::insert(
+                conn,
+                NewInstance {
+                    name: host.clone(),
+                    public_domain: host.clone(),
+                    local: false,
+                    long_description: SafeString::new(""),
+                    short_description: SafeString::new(""),
+                    default_license: String::new(),
+                    open_registrations: true,
+                    short_description_html: String::new(),
+                    long_description_html: String::new(),
+                },
+            )
+        })?;
+        let fqn = if instance.local {
+            username.clone()
+        } else {
+            format!("{}@{}", username, instance.public_domain)
+        };
+        Self::insert(
+            conn,
+            NewApplication {
+                actor_id: username,
+                title,
+                summary: summary.clone(),
+                outbox_url,
+                inbox_url,
+                instance_id: instance.id,
+                ap_url: id,
+                private_key: None,
+                public_key,
+                fqn,
+                summary_html: SafeString::new(&summary),
+            },
+        )
+    }
+
+    fn get_sender() -> &'static dyn presence_common::activity_pub::sign::Signer {
+        Instance::get_local_instance_user().expect("Failed to local instance user")
     }
 }
 
