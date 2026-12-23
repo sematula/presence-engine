@@ -30,6 +30,7 @@ init_i18n!(
 );
 
 pub mod app;
+pub use rocket_bridge::set_rocket_proxy_enabled;
 mod api;
 mod rocket_bridge;
 mod csrf;
@@ -38,6 +39,7 @@ mod mail;
 mod utils;
 #[macro_use]
 mod template_utils;
+mod loco_routes;
 mod routes;
 #[macro_use]
 extern crate shrinkwraprs;
@@ -63,6 +65,14 @@ pub fn load_environment() {
         Err(ref e) if e.not_found() => eprintln!("no .env was found"),
         e => e.map(|_| ()).unwrap(),
     }
+}
+
+pub(crate) fn db_conn() -> Option<presence_models::db_conn::DbConn> {
+    init_presence_runtime()
+        .dbpool
+        .get()
+        .ok()
+        .map(presence_models::db_conn::DbConn)
 }
 
 /// Connect Diesel to Yugabyte and start search, actors, and mail.

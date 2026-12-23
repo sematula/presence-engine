@@ -59,21 +59,22 @@ impl Resolver<DbConn> for WebfingerResolver {
     }
 }
 
+pub fn webfinger_body(resource: String, conn: DbConn) -> Result<String, &'static str> {
+    WebfingerResolver::endpoint(resource, conn)
+        .and_then(|wf| serde_json::to_string(&wf).map_err(|_| ResolverError::NotFound))
+        .map_err(|err| match err {
+            ResolverError::InvalidResource => {
+                "Invalid resource. Make sure to request an acct: URI"
+            }
+            ResolverError::NotFound => "Requested resource was not found",
+            ResolverError::WrongDomain => "This is not the instance of the requested resource",
+        })
+}
+
 #[get("/.well-known/webfinger?<resource>")]
 pub fn webfinger(resource: String, conn: DbConn) -> (ContentType, String) {
-    match WebfingerResolver::endpoint(resource, conn)
-        .and_then(|wf| serde_json::to_string(&wf).map_err(|_| ResolverError::NotFound))
-    {
+    match webfinger_body(resource, conn) {
         Ok(wf) => (ContentType::new("application", "jrd+json"), wf),
-        Err(err) => (
-            ContentType::new("text", "plain"),
-            String::from(match err {
-                ResolverError::InvalidResource => {
-                    "Invalid resource. Make sure to request an acct: URI"
-                }
-                ResolverError::NotFound => "Requested resource was not found",
-                ResolverError::WrongDomain => "This is not the instance of the requested resource",
-            }),
-        ),
+        Err(err) => (ContentType::new("text", "plain"), String::from(err)),
     }
 }

@@ -7,14 +7,23 @@ use axum::{
 use presence_models::CONFIG;
 use std::{
     net::TcpStream,
-    sync::OnceLock,
+    sync::{
+        atomic::{AtomicBool, Ordering},
+        OnceLock,
+    },
     thread,
     time::{Duration, Instant},
 };
 
 static ROCKET_PORT: OnceLock<u16> = OnceLock::new();
+static PROXY_ENABLED: AtomicBool = AtomicBool::new(true);
 /// Media upload accepts 32 MiB; leave room for multipart overhead.
-const PROXY_BODY_LIMIT: usize = 40 * 1024 * 1024;
+pub(crate) const PROXY_BODY_LIMIT: usize = 40 * 1024 * 1024;
+
+/// Lets request tests prove a route is mounted on Loco rather than proxied.
+pub fn set_rocket_proxy_enabled(enabled: bool) {
+    PROXY_ENABLED.store(enabled, Ordering::SeqCst);
+}
 
 pub fn rocket_internal_port() -> u16 {
     *ROCKET_PORT.get_or_init(|| {
@@ -59,6 +68,12 @@ pub fn start_rocket_beside_loco() {
 }
 
 pub async fn proxy_to_rocket(request: Request) -> Response {
+    if !PROXY_ENABLED.load(Ordering::SeqCst) {
+        return Response::builder()
+            .status(StatusCode::BAD_GATEWAY)
+            .body(Body::from("Rocket proxy disabled"))
+            .unwrap();
+    }
     let port = rocket_internal_port();
     let path_and_query = request
         .uri()
@@ -93,7 +108,10 @@ async fn forward(
     headers: HeaderMap,
     body: Bytes,
 ) -> Result<Response, reqwest::Error> {
-    let client = reqwest::Client::new();
+    let client = reqwest::Client::builder()
+        .redirect(reqwest::redirect::Policy::none())
+        .build()
+        .expect("Rocket proxy client");
     let mut builder = client.request(method, url);
     for (name, value) in headers.iter() {
         if is_hop_by_hop(name) {

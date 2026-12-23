@@ -44,7 +44,9 @@ impl Hooks for App {
         router: axum::Router,
         _ctx: &AppContext,
     ) -> Result<axum::Router> {
-        Ok(router.fallback(crate::rocket_bridge::proxy_to_rocket))
+        Ok(router
+            .merge(crate::loco_routes::router())
+            .fallback(crate::rocket_bridge::proxy_to_rocket))
     }
 
     async fn connect_workers(_ctx: &AppContext, _queue: &Queue) -> Result<()> {
