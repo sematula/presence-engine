@@ -127,7 +127,7 @@ paths:
         - $ref: '#/components/parameters/ActivityPubAccept'
       responses:
         '200':
-          description: Application ActivityStreams document. Canonical IDs use the trailing slash. Unsigned local GET succeeds.
+          description: Application ActivityStreams document. Canonical IDs use the trailing slash. Local Application IDs follow BASE_URL, and USE_HTTPS=0 selects http. Unsigned local GET succeeds.
           content:
             application/activity+json:
               schema:

@@ -39,6 +39,16 @@ use webfinger::*;
 const APPLICATION_PREFIX: &str = "a";
 const RESERVED_SLUGS: &[&str] = &["inbox", "outbox", "followers", "log"];
 
+fn local_application_box(name: &str, box_name: &str) -> String {
+    ap_url(&format!(
+        "{}/{}/{}/{}",
+        CONFIG.base_url,
+        APPLICATION_PREFIX,
+        iri_percent_encode_seg(name),
+        box_name
+    ))
+}
+
 #[derive(Insertable)]
 #[table_name = "posts"]
 struct NewApplicationContent {
@@ -129,17 +139,14 @@ impl Application {
         } else {
             Self::last(conn)?
         };
-        let instance = Instance::get(conn, application.instance_id)?;
         if application.outbox_url.is_empty() {
-            application.outbox_url =
-                instance.compute_box(APPLICATION_PREFIX, &application.actor_id, "outbox");
+            application.outbox_url = local_application_box(&application.actor_id, "outbox");
         }
         if application.inbox_url.is_empty() {
-            application.inbox_url =
-                instance.compute_box(APPLICATION_PREFIX, &application.actor_id, "inbox");
+            application.inbox_url = local_application_box(&application.actor_id, "inbox");
         }
         if application.ap_url.is_empty() {
-            application.ap_url = instance.compute_box(APPLICATION_PREFIX, &application.actor_id, "");
+            application.ap_url = local_application_box(&application.actor_id, "");
         }
         if application.fqn.is_empty() {
             application.fqn = iri_percent_encode_seg(&application.actor_id);
@@ -215,6 +222,16 @@ impl Application {
             "publicKeyPem": self.public_key,
         });
         Ok(value)
+    }
+
+    pub fn refresh_local_urls(&mut self, conn: &Connection) -> Result<()> {
+        if !self.is_local() {
+            return Ok(());
+        }
+        self.ap_url = local_application_box(&self.actor_id, "");
+        self.inbox_url = local_application_box(&self.actor_id, "inbox");
+        self.outbox_url = local_application_box(&self.actor_id, "outbox");
+        self.save_changes::<Self>(conn).map(|_| ()).map_err(Error::from)
     }
 
     pub fn article_url(&self, slug: &str) -> String {

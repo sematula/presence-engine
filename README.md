@@ -67,7 +67,7 @@ docker compose stop presence        # if the image container is running
 
 Create a local organization with `./script/dev.sh prs organizations new -n acme -t 'Acme' -u admin`, attach a hostname with `./script/dev.sh prs organizations domain -n acme -d orgdomain.com`, and add a member with `./script/dev.sh prs organizations member -n acme -u admin`. Organization actor documents are served at `/o/<name>/`. The inherited aliased-host HTML view is not served.
 
-Create a local Application with `./script/dev.sh prs applications new -n demo -t 'Demo Application'`. Application actor documents are served at `/a/<name>/`. WebFinger resolves `acct:<name>@<host>` to that actor.
+Create a local Application with `./script/dev.sh prs applications new -n demo -t 'Demo Application'`. Re-running `applications new` for the same name refreshes that local Application's actor, inbox, and outbox IDs from `BASE_URL`. Application actor documents are served at `/a/<name>/`. WebFinger resolves `acct:<name>@<host>` to that actor. When `USE_HTTPS=0`, those IDs use `http`.
 
 Authorize a remote actor to Follow that Application with `./script/dev.sh prs applications authorize -n demo --follower 'https://remote.example/a/reader/'`. POST Follow to `/a/<name>/inbox`. An authorized Follow is auto-Accepted and listed at GET `/a/<name>/followers`. An unauthorized Follow is refused.
 

@@ -115,6 +115,13 @@ pub fn run(args: &ArgMatches<'_>, conn: &Connection) {
     match args.subcommand() {
         ("new", Some(args)) => {
             let name = args.value_of("name").expect("name");
+            if let Ok(mut application) = Application::find_by_fqn(conn, name) {
+                application
+                    .refresh_local_urls(conn)
+                    .expect("refresh application");
+                println!("Application {} already exists", application.fqn);
+                return;
+            }
             let title = args.value_of("title").unwrap_or(name);
             let summary = args.value_of("summary").unwrap_or("");
             let application = Application::insert(

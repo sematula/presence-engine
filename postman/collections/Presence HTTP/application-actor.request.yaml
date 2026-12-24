@@ -16,6 +16,7 @@ scripts:
         const name = pm.collectionVariables.get('application') || pm.environment.get('application');
         pm.expect(body.type).to.eql('Application');
         pm.expect(body.preferredUsername).to.eql(name);
+        pm.expect(body.id).to.include('/a/' + name + '/');
         pm.expect(body.inbox).to.include('/a/' + name + '/inbox');
         pm.expect(body.outbox).to.include('/a/' + name + '/outbox');
         pm.expect(body.publicKey.publicKeyPem).to.include('BEGIN PUBLIC KEY');

@@ -301,7 +301,18 @@ mod config;
 pub use config::CONFIG;
 
 pub fn ap_url(url: &str) -> String {
-    format!("https://{}", url)
+    if url.starts_with("http://") || url.starts_with("https://") {
+        url.to_owned()
+    } else {
+        format!("{}://{}", ap_scheme(), url)
+    }
+}
+
+fn ap_scheme() -> &'static str {
+    match std::env::var("USE_HTTPS") {
+        Ok(value) if value == "0" || value.eq_ignore_ascii_case("false") => "http",
+        _ => "https",
+    }
 }
 
 pub trait SmtpNewWithAddr {
