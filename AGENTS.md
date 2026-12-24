@@ -1,8 +1,8 @@
 ## Presence Engine
 
-Presence Engine is standalone ActivityPub infrastructure, forked from Plume. It is independent of any consuming application, including fedblog (`sematula/fedblog`, first deployed as seanmatula.com), which is developed alongside it in the parent repository `sematula/dev-seanmatula.com`. Read `docs/architecture-direction.md` before making design decisions; it is intent, not a spec.
+Presence Engine is standalone ActivityPub infrastructure, forked from Plume. It is independent of any participating application, including fedblog (`sematula/fedblog`, first deployed as seanmatula.com), which is developed alongside it in the parent repository `sematula/dev-seanmatula.com`. Read `docs/architecture-direction.md` before making design decisions; it is intent, not a spec. Then read the focused note that matches the change: `docs/persistence.md`, `docs/authorization.md`, `docs/representation-and-projection.md`, or `docs/interop-profile.md`.
 
-Everything about Presence Engine lives in this repository, not the parent: issues, research, ADRs, glossary and agent config.
+Issues, research, ADRs, and the glossary live in this repository, not the parent. Project skills for this workspace live in the parent `.agents/skills/` tree.
 
 ## Agent skills
 
@@ -17,6 +17,10 @@ Default triage labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-f
 ### Domain docs
 
 Single-context: one root `GLOSSARY.md` and `docs/adr/`. See `docs/agents/domain.md`.
+
+### Semantic architecture
+
+When this repository is opened on its own, load the parent skill that matches the change: `../.agents/skills/semantic-modeling`, `activitypub-conformance`, `application-boundary-review`, `representation-and-projection`, or `semantic-authorization`. Skip them for routine work with no semantic, federation, persistence-boundary, representation, or authorization consequence.
 
 ### Research
 

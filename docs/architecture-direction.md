@@ -1,6 +1,6 @@
 # Presence Engine: architectural direction
 
-This is architectural intent, not a finalized technical specification. Distinguish established requirements from proposed design patterns. Record significant decisions as ADRs in [`adr/`](adr/).
+This is architectural intent, not a finalized technical specification. Distinguish principles, decisions, design objectives, research questions, and implementation requirements. Record significant decisions as ADRs in [`adr/`](adr/). Focused notes: [persistence](persistence.md), [authorization](authorization.md), [representation and projection](representation-and-projection.md), and the [Presence Engine profile](interop-profile.md).
 
 ## 1. Background: Holarchy and holons
 
@@ -17,7 +17,9 @@ A holon may possess its own:
 - Delegated capabilities and authority.
 - Constituent systems or subordinate holons.
 
-A holon is not synonymous with an AI agent. An AI agent, its execution harness and its computational resources may be parts of a holon, but a holon's identity need not depend on any particular implementation, language model or execution environment.
+A holon is a unit of activity in Holarchy. A holon is not synonymous with an AI agent. An AI agent, its execution harness and its computational resources may be parts of a holon, but a holon's identity need not depend on any particular implementation, language model or execution environment.
+
+A holon is conceptually similar to an ActivityStreams actor. That similarity does not require a one-to-one identity mapping. A holon representing an organization or informal group need not be modeled identically to an individual authenticated user. Keep holon, Presence principal, ActivityStreams actor, organization or group, and participating application distinct.
 
 Holarchy is under active architectural development. Presence Engine should accommodate these concepts without assuming the existence of mature holon management APIs, identity systems, execution harnesses or other integrations that have not been explicitly established.
 
@@ -45,7 +47,9 @@ It is not intended to be:
 - A monolithic social media application.
 - A comprehensive implementation of Holarchy itself.
 
-It is foundational infrastructure on which independently developed applications and services may depend. It must remain useful as a standalone ActivityPub implementation, without requiring other Holarchy systems.
+It is foundational infrastructure on which independently developed participating applications and services may depend. It must remain useful as a standalone ActivityPub implementation, without requiring other Holarchy systems.
+
+Presence records and communicates participation. Participating applications provide domain-specific behavior and experiences. Presence should not accumulate every capability those applications need, and it should not duplicate specialized semantic systems such as PSP or Axonn before a concrete requirement and integration design exist. Compatibility with XML-native semantic documents, persistent addressability, and preservation under partial comprehension is a design objective. It is not a dependency on those projects.
 
 ## 3. Transitioning Plume into Presence Engine
 
@@ -57,7 +61,7 @@ Plume provides an initial Rust-based ActivityPub implementation: federation, con
 | Blog posts | Activity Streams objects |
 | Blog interactions | Generalized activities |
 | Federated blogging | Private and selective federation |
-| Integrated blog frontend | Independent consuming applications |
+| Integrated blog frontend | Independent participating applications |
 | Blogging-oriented data model | Generalized social and informational graph |
 
 ### Core responsibilities (eventual)
@@ -76,7 +80,7 @@ Prefer existing Activity Streams actor types (Person, Organization, Group, Appli
 
 ### Implementation philosophy
 
-Preserve and reuse functional portions of Plume wherever practical. Do not rewrite wholesale for conceptual purity. The existing Plume application and frontend may remain as reference implementations or test interfaces during the transition. Over time, blogging-specific functionality should become an application consuming the engine rather than defining it.
+Preserve and reuse functional portions of Plume wherever practical. Do not rewrite wholesale for conceptual purity. The existing Plume application and frontend may remain as reference implementations or test interfaces during the transition. Over time, blogging-specific functionality should become a participating application of the engine rather than defining it.
 
 Research should identify:
 
@@ -98,13 +102,13 @@ The remaining build-time pull of this kind is Plume's `pulldown-cmark` fork at `
 
 YugabyteDB YSQL is Presence Engine's current authoritative store. See [ADR 0005](adr/0005-yugabyte-ysql-is-the-authoritative-store.md). Local Compose runs a single-node YSQL universe and database `presence`. Multi-node topology, replication factor, tablespaces, and backup tooling are later infrastructure work. The public protocol stays independent of database topology, partitioning, and replication.
 
-Consuming programs, including fedblog, ride that store through ActivityPub. They keep their own stores. fedblog stores ingested articles and notes as XML in its own BaseX. Readers of a consuming program query that program's store. External applications must not require direct access to Presence Engine's database. A later shared Yugabyte cluster is an operations choice. Presence still connects only to its own database.
+Participating applications, including fedblog, ride that store through ActivityPub. They keep their own stores. fedblog stores ingested articles and notes as XML in its own BaseX. Readers of a participating application query that application's store. Participating applications must not require direct access to Presence Engine's database. A later shared Yugabyte cluster is an operations choice. Presence still connects only to its own database.
 
-Presence ActivityPub reads of actors, outboxes, articles, and notes come from the authoritative YSQL store. Tantivy `search_index` is already a local Presence search copy. A later Presence BaseX, if added, would be a separate Presence-owned copy rebuilt from YSQL. It would stay distinct from any consuming program's BaseX. Copies must be reconstructible from authoritative records. The mechanism that later updates those copies stays undecided. Yugabyte facts for XML, partitioning, change propagation, and topology live in [`docs/research/`](research/).
+Presence ActivityPub reads of actors, outboxes, articles, and notes come from the authoritative YSQL store. Tantivy `search_index` is already a local Presence search copy. A later Presence BaseX, if added, would be a separate Presence-owned copy rebuilt from YSQL. It would stay distinct from any participating application's BaseX. Copies must be reconstructible from authoritative records. The mechanism that later updates those copies stays undecided. Yugabyte facts for XML, partitioning, change propagation, and topology live in [`docs/research/`](research/).
 
 Current tables remain the inherited Plume relational schema, including `content` for articles and notes. Leave those tables unpartitioned. Yugabyte already splits table data into tablets as tables grow. Candidate partition dimensions, named only: Instance, then the owning Person, Blog, or Application. An Organization stays an attachment on content.
 
-XML envelopes are provisional future direction: relational columns for identity, ownership, uniqueness, versioning, lifecycle, placement, and indexing, with XML as the substantive record where that fits. Existing Plume rows stay unconverted until a later migration decision. Storage and wire representation stay distinct, as in [section 5](#storage-and-representation).
+XML envelopes are a design objective: relational columns for identity, ownership, uniqueness, versioning, lifecycle, placement, and indexing, with XML as the substantive record where that fits. Existing Plume rows stay unconverted until a later migration decision. Storage and wire representation stay distinct, as in [section 5](#storage-and-representation). Details: [persistence](persistence.md).
 
 Cheap-early constraints for later schema work: keep YSQL and database `presence`; leave tables unpartitioned; keep current identity keys; leave Plume rows unconverted in this increment; leave change-data-capture, Presence BaseX, API keys, and consumer database access for later decisions.
 
@@ -128,11 +132,13 @@ ActivityPub is the basis for federation. Additional security policies and conven
 
 How content is stored and how it is represented on the wire are distinct. An actor may keep a rich internal document, including XML, while inbox and outbox exchange a representation suited to the consumer. The default federated representation is HTML in standard ActivityStreams `content`, which ordinary Fediverse servers can read. A later Presence Engine profile may offer a raw or XML representation when two parties that understand the stored document need the full object. That extension is mid-term. Near-term federation uses existing ActivityPub and ActivityStreams concepts. Federation authentication stays HTTP Signature and actor identity.
 
-A consuming program writes back through ActivityPub to the Presence inbox. Presence updates its authoritative store, then delivers Create, Update, or Delete to authorized followers. Each consuming program refreshes its own store from that delivery.
+Participating-application write-back is not yet decided. ActivityPub distinguishes client-to-server submission to an actor outbox from server-to-server delivery to an inbox. Inbox delivery does not by itself grant authority to modify a Presence-managed document. Presence updates its authoritative store only after shared authorization, then delivers Create, Update, or Delete to authorized followers. Each participating application refreshes its own store from that delivery. See [authorization](authorization.md) and the [Presence Engine profile](interop-profile.md).
+
+Document-level, deny-by-default, owner-only writes are an early implementation requirement. See [ADR 0006](adr/0006-owner-only-document-writes.md).
 
 ## 6. Reference consumer application: seanmatula.com
 
-seanmatula.com is an early example of an independently developed application consuming Presence Engine. It is served by **fedblog** (`sematula/fedblog`), a generic federated blog application whose first deployment is seanmatula.com. fedblog and this repository are developed together for now, as submodules of the parent development repository `sematula/dev-seanmatula.com`, but remain independent. The application is not a frontend tightly coupled to Presence Engine, and Presence Engine must not acquire functionality specific to the blog.
+seanmatula.com is an early example of an independently developed participating application of Presence Engine. It is served by **fedblog** (`sematula/fedblog`), a generic federated blog application whose first deployment is seanmatula.com. fedblog and this repository are developed together for now, as submodules of the parent development repository `sematula/dev-seanmatula.com`, but remain independent. The application is not a frontend tightly coupled to Presence Engine, and Presence Engine must not acquire functionality specific to the blog.
 
 Sean and authorized collaborating holons develop, exchange, review and refine material within the private network. Selected material is made available to the blog through explicitly authorized publication activities.
 
@@ -203,7 +209,9 @@ Presence Engine provides the social and informational fabric; independent applic
 - Prefer ordinary ActivityPub mechanisms over proprietary abstractions where the standard is sufficient.
 - Validate assumptions against the Plume codebase and primary specifications.
 - Make architectural decisions incrementally, recording significant decisions and their rationale.
-- Preserve the independence of Presence Engine and its consuming applications.
+- Preserve the independence of Presence Engine and its participating applications.
 - Keep Yugabyte YSQL as the authoritative store. Leave XML conversion, SQL partitioning, Presence BaseX, and change-data-capture until a later decision asks for them.
+- Design against foreseeable constraints. Implement against demonstrated requirements.
+- Treat ActivityStreams as a semantic contract. Keep meaning independent of representation.
 
 The near-term objective is a useful, demonstrable foundation on which the broader architecture can evolve. Avoid prematurely implementing all anticipated Holarchy functionality.
