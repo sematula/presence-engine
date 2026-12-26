@@ -3978,7 +3978,7 @@ dependencies = [
 
 [[package]]
 name = "presence-api"
-version = "0.7.2"
+version = "0.7.3-dev"
 dependencies = [
  "serde 1.0.230",
  "serde_derive",
@@ -3986,7 +3986,7 @@ dependencies = [
 
 [[package]]
 name = "presence-cli"
-version = "0.7.2"
+version = "0.7.3-dev"
 dependencies = [
  "clap 2.34.0",
  "diesel",
@@ -3997,7 +3997,7 @@ dependencies = [
 
 [[package]]
 name = "presence-common"
-version = "0.7.2"
+version = "0.7.3-dev"
 dependencies = [
  "activitystreams",
  "activitystreams-ext",
@@ -4026,7 +4026,7 @@ dependencies = [
 
 [[package]]
 name = "presence-front"
-version = "0.7.2"
+version = "0.7.3-dev"
 dependencies = [
  "console_error_panic_hook",
  "gettext",
@@ -4043,7 +4043,7 @@ dependencies = [
 
 [[package]]
 name = "presence-macro"
-version = "0.7.2"
+version = "0.7.3-dev"
 dependencies = [
  "proc-macro2 0.4.30",
  "quote 0.6.13",
@@ -4052,7 +4052,7 @@ dependencies = [
 
 [[package]]
 name = "presence-models"
-version = "0.7.2"
+version = "0.7.3-dev"
 dependencies = [
  "activitystreams",
  "ammonia",

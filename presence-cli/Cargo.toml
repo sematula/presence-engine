@@ -1,6 +1,7 @@
 [package]
 name = "presence-cli"
-version = "0.7.2"
+version = "0.7.3-dev"
+publish = false
 authors = ["Plume contributors"]
 edition = "2018"
 

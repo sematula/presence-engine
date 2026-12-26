@@ -1,5 +1,7 @@
 # Presence Engine
 
+Presence Engine is alpha. Expect breaking changes.
+
 Presence Engine is a Collaboration Network: a social network focused on collaborative, productive efforts. This repository is the working codebase.
 
 The starting tree is [Plume](https://github.com/Plume-org/Plume), the federated ActivityPub blogging engine written by the Plume contributors. Plume already runs, stores posts, serves an admin interface, and federates. Presence Engine uses that running application as a functional basis from which features can be iterated.

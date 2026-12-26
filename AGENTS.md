@@ -26,6 +26,10 @@ When this repository is opened on its own, load the parent skill that matches th
 
 Research notes go in `docs/research/`, one Markdown file per question, citing primary sources.
 
+### Release maturity
+
+Presence Engine is alpha. Load the parent skill `../.agents/skills/release-maturity` before changing version numbers, tags, GitHub Releases, changelogs, README maturity text, `SECURITY.md` supported versions, or crates.io publish flags, and before judging whether Presence is ready to leave alpha, beta, or RC. Policy: `../docs/release-maturity.md`.
+
 ### Commits
 
 Commit and push here first. The parent repository then records the new submodule commit in its own commit. Never edit the parent's files from a Presence task.

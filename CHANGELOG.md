@@ -1,5 +1,7 @@
 # Changelog
 
+Presence Engine is alpha. Expect breaking changes. The entries below include inherited Plume history. New Presence Engine releases will be recorded here.
+
 <!-- next-header -->
 
 ## [Unreleased] - ReleaseDate
